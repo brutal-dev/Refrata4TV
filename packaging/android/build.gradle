@@ -1,0 +1,19 @@
+// Refrata4TV — projeto Android TV (esqueleto Fase 0)
+// A integração do runtime Qt for Android / python-for-android entra na Fase 0.1
+// (ver docs/android-tv.md). Este build.gradle declara apenas o wrapper do módulo.
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.5.2'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}

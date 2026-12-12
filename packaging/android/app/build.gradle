@@ -1,0 +1,35 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.brutal.refrata4tv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "dev.brutal.refrata4tv"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "2.2.1-tv.1"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // TODO(Fase 3): assinar com chave própria do fork (NUNCA a chave Ed25519 do
+            // updater upstream — ver docs/android-tv.md, risco 4).
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // TODO(Fase 0.1): wiring do runtime PySide6/Qt for Android (AAR/gradle plugin do Qt ou
+    // receita python-for-android). O shell TvActivity referencia as bindings da Qt, que
+    // só existem no classpath após esse wiring.
+}
