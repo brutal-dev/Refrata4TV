@@ -34,3 +34,11 @@ error fill `#E5484D` / error text `#F2555A` · video-area `#101114` · glass `#1
 
 Exceções registradas: ícone de marca (Brasa, persistência entre modos); overlays sobre mídia escura;
 traços de glifo zero-dim com stroke.
+
+## Log de atualizações do baseline
+
+- **2026-12-12** — congelamento inicial (locks + capturas + census v1) após revert da herança do Claro.
+- **2026-12-13** — census v2 + re-captura de 7 telas (02, 03, 04, 07, 10, 12, 20) após fix on-accent ink:
+  ícones de play e knob de toggle em containers Brasa sólidos migraram de branco/`#F5F5F7` para `#0C0D10`.
+- **Pendente** — ícone verde do chip HDR10+ (nó original apagado do arquivo; aguardando screenshot antigo
+  do usuário para reconstruir a forma).
