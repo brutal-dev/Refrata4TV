@@ -53,3 +53,13 @@ traços de glifo zero-dim com stroke.
   novo frame **21 · Player · buffering** (id 132:198, clone do 16 com camada de controles oculta + scrim
   glass 0.70 + spinner arc accent + "Carregando…"); 16 revertido ao estado aprovado (playing). Capturas
   20 telas + census v5. UI nova usa on-accent auditado `#0C0D10` (7.49:1), não o branco congelado.
+- **2026-12-13 (e)** — bugfix da feature buffering (reportado pelo usuário):
+  - **21 · Player · buffering:** o mark de marca (6 vectors) ficava visível através do scrim 0.70 —
+    agora `visible=false` nos 6 vectors (estado de loading não exibe a marca). Os vectors continuam na
+    árvore e o census os conta (metodologia "conta todos os nós"); o PNG é o ground truth visual.
+  - **10 · Ajustes · Reprodução:** os 4 pills de largura fixa colapsavam o texto nas bordas (auto-layout
+    reduziu 92/84/96/88 → hug 36/36/54/57). Substituídos pelo **padrão segmented de `09 · Ajustes`**
+    (Decodificação & Chromecast): container único `1f2026` r20 h40 + textos Inter/Medium 16 (gap 20,
+    padding 16) + destaque do ativo `2a2b32` (surface-3) por trás + texto `ffffff`; inativos `f5f5f7`.
+    Auto ativo. Sem hex novo; contrastes: ffffff/2a2b32 = 14.1:1, f5f5f7/1f2026 = 14.9:1 (AA+).
+  - Capturas re-feitas de 10 e 21; census v6 (só 10 mudou; 21 igual por conta de nó oculto).
