@@ -63,3 +63,7 @@ traços de glifo zero-dim com stroke.
     padding 16) + destaque do ativo `2a2b32` (surface-3) por trás + texto `ffffff`; inativos `f5f5f7`.
     Auto ativo. Sem hex novo; contrastes: ffffff/2a2b32 = 14.1:1, f5f5f7/1f2026 = 14.9:1 (AA+).
   - Capturas re-feitas de 10 e 21; census v6 (só 10 mudou; 21 igual por conta de nó oculto).
+- **2026-12-13 (f)** — refinamento do segmented de 10 (reportado pelo usuário): o destaque do ativo
+  (`segment-highlight`, 57×32 `2a2b32`) estava com `cornerRadius=0` (quadrado) dentro do container
+  arredondado. Corrigido para **`cornerRadius=16`**, igual ao highlight de referência de `09 · Ajustes`
+  (rect 49×32 r16). `cornerRadius` é geometria (não fill) → census hex de 10 inalterado; PNG re-capturado.
