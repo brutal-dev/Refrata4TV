@@ -1,36 +1,37 @@
 # Baseline congelado — Tema Escuro (Refrata4TV)
 
-**Data do congelamento:** 2026-12-12 · **File Figma:** `wh52BNYV7Z7gChOkzSweRf` · **Página:** `03 · Telas` (1:28)
+**Congelamento:** 2026-12-12 · **Restore do usuário:** 2026-12-13 (Figma version `2432184978923915303`) ·
+**File Figma:** `wh52BNYV7Z7gChOkzSweRf` · **Página:** `03 · Telas` (1:28)
 
-## Política
+## Política (vigente desde 2026-12-13)
 
-O tema escuro é **baseline view-only**: as 19 telas (02–20) e a frame de documentação `01 · Tokens` estão
-**locked** no Figma. Alterações de design passam a ocorrer **somente no tema Claro**. Qualquer necessidade
-de mudar o dark exige desbloqueio supervisionado e registro neste arquivo.
+O tema escuro é **view-only**: as 19 telas (02–20) e a frame `01 · Tokens` estão **locked** no Figma.
+Nenhuma alteração no dark sem aprovação explícita do usuário para um item específico. Alterações de
+design correm pelo tema Claro. Dano/regressão em tela dark: reportar e pedir desbloqueio supervisionado.
 
-## Estado capturado
+## Estado capturado (baseline restaurado, "as-found")
 
-- `*.png` — screenshot 1920×1080 (render 1024×576) de cada tela dark no momento do congelamento.
-- `census.json` — censo estrutural por tela: id do frame, flag `locked`, root fill e histograma de
-  hex@opacidade de todos os fills/strokes sólidos (validação de paleta e regressões futuras).
+- `*.png` — screenshot 1920×1080 (render 1024×576) de cada tela dark após o restore.
+- `census.json` — id, `locked`, root fill e histograma hex@opacidade de fills/strokes sólidos por tela.
 
-## Revert aplicado antes do congelamento (herança indevida do Claro)
+O restore do usuário retornou o dark ao estado **pré-fixes de auditoria**. Valores congelados como estão:
 
-1. **12 · Ajustes · Legendas (dark):** row "Cor do texto" reconstruída por papel —
-   `[F5F5F7, FF7A2F, A3A3AD, 8A8A94, 0C0D10]` (removido `#C2410C` herdado do Claro + shift de papéis).
-   Decisão do usuário: no dark, `#0C0D10` substitui o branco como ink padrão do papel (espelho da
-   opção branca do row Claro); on-accent também é `#0C0D10`.
-2. **12 · Ajustes · Legendas (Claro):** slot 4 `#6E6F78` (off-token) → `#66676F`.
-3. **16/17 · Player (Claro):** chip HDR10+ texto `#08150D`/artefato → `#16171A`; metadata sobre mídia
-   mantida em `#A3A3AD` (superfícies de mídia permanecem escuras).
-4. **01 · Tokens (dark):** on-accent `#FFFFFF` → `#0C0D10` (7.49:1), faint `#6A6A74` → `#8A8A94`,
-   nota unificada (removido `#82828C` órfão).
+- on-accent: branco `#FFFFFF` sobre Brasa (**2.60:1 — flag WCAG AA pendente de aprovação**; alternativa
+  auditada `#0C0D10` = 7.49:1, não reaplicada sem aprovação explícita).
+- text-faint: `#6A6A74` (valor pré-auditoria; a auditada era `#8A8A94`).
+- 12 · Legendas: row "Cor do texto" original com `#3ECF7A` e `#F0B43C` (status colors).
+- 16 · Player · vídeo: ícone HDR10+ verde `#3ECF7A` + texto HDR off-token `#08150D` (as-found).
+- 02/03 · Home: scrims de 760px no hero (residuais de layout anterior, as-found).
 
-## Paleta dark canônica (theme.py / auditada)
+Esses itens **não são bugs a corrigir agora** — são o baseline escolhido pelo usuário. Flags de
+contraste/higiene ficam registrados como pendentes de aprovação explícita.
+
+## Paleta dark (congelada as-found)
 
 bg `#0C0D10` · surface `#17181D` · surface-2 `#1F2026` · surface-3 `#2A2B32` ·
-text `#F5F5F7` / `#A3A3AD` / `#8A8A94` · accent `#FF7A2F` · on-accent `#0C0D10` ·
-error fill `#E5484D` / error text `#F2555A` · video-area `#101114` · glass `#181A20`/`#1A1B21`.
+text `#F5F5F7` / `#A3A3AD` / `#6A6A74` · accent `#FF7A2F` · on-accent `#FFFFFF` (flag) ·
+status-success `#3ECF7A` · status-warning `#F0B43C` · video-area `#101114` · glass `#181A20`/`#1A1B21` ·
+accents configuráveis `#FF5A5F #3E91FF #6C63FF #22C3A6 #E8A33D #F25C9A #8E8E93`.
 
 Exceções registradas: ícone de marca (Brasa, persistência entre modos); overlays sobre mídia escura;
 traços de glifo zero-dim com stroke.
@@ -38,7 +39,8 @@ traços de glifo zero-dim com stroke.
 ## Log de atualizações do baseline
 
 - **2026-12-12** — congelamento inicial (locks + capturas + census v1) após revert da herança do Claro.
-- **2026-12-13** — census v2 + re-captura de 7 telas (02, 03, 04, 07, 10, 12, 20) após fix on-accent ink:
-  ícones de play e knob de toggle em containers Brasa sólidos migraram de branco/`#F5F5F7` para `#0C0D10`.
-- **Pendente** — ícone verde do chip HDR10+ (nó original apagado do arquivo; aguardando screenshot antigo
-  do usuário para reconstruir a forma).
+- **2026-12-13 (a)** — census v2 + re-captura de 7 telas após fix on-accent ink (ícones/knob em Brasa).
+- **2026-12-13 (b)** — restore client-side pelo usuário para `2432184978923915303`; locks re-aplicados
+  (19 telas + `01 · Tokens`); capturas + census v3 re-feitos; política view-only reafirmada.
+- **Apólice** — capturas do Claro (19 telas + tokens) em `../claro/` (commit 4482a83); o restore manteve
+  os frames Claro no arquivo (ids 90:293, 96:xxx), então a apólice serve de referência extra, não de resgate.
