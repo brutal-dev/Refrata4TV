@@ -67,3 +67,13 @@ traços de glifo zero-dim com stroke.
   (`segment-highlight`, 57×32 `2a2b32`) estava com `cornerRadius=0` (quadrado) dentro do container
   arredondado. Corrigido para **`cornerRadius=16`**, igual ao highlight de referência de `09 · Ajustes`
   (rect 49×32 r16). `cornerRadius` é geometria (não fill) → census hex de 10 inalterado; PNG re-capturado.
+- **2026-12-13 (g)** — feature **legendas** (aprovação explícita do usuário sobre a view-only): em
+  `12 · Ajustes · Legendas`, card "Aparência da legenda" 430→610 (5 rows, pitch 90px) com duas rows novas
+  após "Caixa de fundo":
+  - **"Cor da caixa"** — 4 swatches `ELLIPSE 40×40` (Preto `#000000`, Branco `#FFFFFF`, Carbono `#17181D`,
+    Grafite `#2A2B32`), right-rail 1080. Carbono = fill do card → invisível sem borda; aplicado **anel
+    `text-faint #6A6A74` 2px** em todos os swatches (color-chip padrão) para legibilidade sobre o card.
+  - **"Tamanho da caixa"** — slider percentual (track `2a2b32` r3, fill `ff7a2f`, knob `ffffff` 24×24,
+    label `100%`), geometria idêntica ao slider "Tamanho" do texto.
+  - Sem token novo fora de `#000000`/`#FFFFFF` (canônicos, cores de renderização da legenda). Captura 12
+    re-feita; census v7. Paridade no rebuild do Claro.

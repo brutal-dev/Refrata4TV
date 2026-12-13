@@ -60,3 +60,14 @@ Configuracao em Ajustes > Reproducao > `Streaming de rede` (segmented: Auto/Leve
   glass 0.70, spinner accent + `Carregando…`); no player Android TV, overlay equivalente sobre o
   SurfaceView, D-pad permanece ativo, sem uso de status-error (role neutro de loading).
 - v2 fora do escopo: cache adaptativo em stall, hint de stream na tela Streams.
+
+## Legendas: cor e tamanho da caixa de fundo (2026-12-13)
+
+Em Ajustes > Legendas > "Aparencia da legenda", alem de "Caixa de fundo" (Nenhuma/Caixa/Half):
+- "Cor da caixa": swatches Preto/Branco/Carbono/Grafite (cor do fundo atras do texto da legenda).
+- "Tamanho da caixa": slider percentual (extensao/padding do fundo ao redor do texto).
+
+Mapeamento (port): cor e padding sao aplicados pelo renderizador de legendas no player (estilo
+ASS/SSA ou overlay Qt, conforme a implementacao do fork). Persistencia QSettings
+"subtitles/background-color" e "subtitles/background-size". "Caixa de fundo" controla
+presenca/opacidade; cor e tamanho sao ortogonais (aplicados com a caixa ativa).
