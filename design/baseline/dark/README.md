@@ -42,5 +42,9 @@ traços de glifo zero-dim com stroke.
 - **2026-12-13 (a)** — census v2 + re-captura de 7 telas após fix on-accent ink (ícones/knob em Brasa).
 - **2026-12-13 (b)** — restore client-side pelo usuário para `2432184978923915303`; locks re-aplicados
   (19 telas + `01 · Tokens`); capturas + census v3 re-feitos; política view-only reafirmada.
-- **Apólice** — capturas do Claro (19 telas + tokens) em `../claro/` (commit 4482a83); o restore manteve
-  os frames Claro no arquivo (ids 90:293, 96:xxx), então a apólice serve de referência extra, não de resgate.
+- **Apólice** — capturas do Claro (19 telas + tokens) em `../claro/` (commit 4482a83). Os frames Claro
+  **saíram do canvas** após o restore (página 1:28 tem apenas as 19 dark); o rebuild do Claro sairá da
+  spec + apólice PNGs, em fase supervisionada própria.
+- **2026-12-13 (c)** — ícone de marca replicado nas 18 telas dark que não o tinham (aprovação explícita
+  do usuário; clone dos 6 vectors de `02 · Home` em (85,32)-(123,58)); capturas + census v4 re-feitos;
+  census 19/19 `HAS`. Verificação visual zoom 4× em 04/12/16 ok.
