@@ -48,3 +48,8 @@ traços de glifo zero-dim com stroke.
 - **2026-12-13 (c)** — ícone de marca replicado nas 18 telas dark que não o tinham (aprovação explícita
   do usuário; clone dos 6 vectors de `02 · Home` em (85,32)-(123,58)); capturas + census v4 re-feitos;
   census 19/19 `HAS`. Verificação visual zoom 4× em 04/12/16 ok.
+- **2026-12-13 (d)** — feature **buffering de rede** (aprovação explícita do usuário sobre a view-only):
+  row "Streaming de rede" com segmented pills Auto/Leve/Padrão/Pesado em 10 · Reprodução (card 430→520);
+  novo frame **21 · Player · buffering** (id 132:198, clone do 16 com camada de controles oculta + scrim
+  glass 0.70 + spinner arc accent + "Carregando…"); 16 revertido ao estado aprovado (playing). Capturas
+  20 telas + census v5. UI nova usa on-accent auditado `#0C0D10` (7.49:1), não o branco congelado.

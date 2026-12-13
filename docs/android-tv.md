@@ -50,3 +50,13 @@ reaproveita o design system mapeado no protótipo (tokens, pills, cards, tabs).
 - Contraste WCAG AA+: texto ≥4.5:1, componentes ≥3:1; estado nunca só por cor.
 - Marca: ícone do fork (play-prism com refração Brasa→âmbar) apenas em top bars e slots de
   identidade; nunca recolorir o prisma original; crédito "LucsLabs Studios" visível.
+## Buffering de rede (streaming)
+
+Configuracao em Ajustes > Reproducao > `Streaming de rede` (segmented: Auto/Leve/Padrao/Pesado).
+
+- Mapeamento libVLC: media option `:network-caching=<ms>` � Leve=300, Padrao=1000, Pesado=3000,
+  Auto=omitido (default do VLC). Aplicada na abertura da midia; QSettings `streaming/network-caching`.
+- Estado de carregamento: frame `21 � Player � buffering` do prototipo (controles ocultos, scrim
+  glass 0.70, spinner accent + `Carregando�`); no player Android TV, overlay equivalente sobre o
+  SurfaceView, D-pad permanece ativo, sem uso de status-error (role neutro de loading).
+- v2 fora do escopo: cache adaptativo em stall, hint de stream na tela Streams.
