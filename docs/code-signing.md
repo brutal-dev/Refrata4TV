@@ -1,41 +1,39 @@
-# Assinatura gratuita (SignPath Foundation)
+# Free code signing (SignPath Foundation)
 
-Sem assinatura confiável, o Windows mostra o aviso azul do SmartScreen ("Windows protegeu o
-computador") e o navegador desconfia do download. Projetos de **código aberto** podem receber um
-certificado de assinatura de graça pela [SignPath Foundation](https://signpath.org). O certificado
-fica em nome da fundação, e o projeto assina pelo serviço da SignPath a partir do build do GitHub
-Actions.
+Without trusted signing, Windows shows the SmartScreen blue warning ("Windows protected your PC")
+and browsers distrust the download. **Open source** projects can receive a signing certificate for
+free from the [SignPath Foundation](https://signpath.org). The certificate is in the foundation's
+name, and the project signs through SignPath's service from the GitHub Actions build.
 
-## Requisitos (resumo; confira a lista atual em signpath.org)
+## Requirements (summary; check the current list at signpath.org)
 
-- licença aprovada pela OSI: o Refrata usa **GPL-3.0** ([LICENSE](../LICENSE));
-- código público e mantido: <https://github.com/LucsLabsStudios/refrata>;
-- os binários assinados saem de um **build automatizado** a partir do código público
-  ([.github/workflows/build.yml](../.github/workflows/build.yml)), não de uma máquina pessoal;
-- uma **política de assinatura** publicada no site do projeto (seção "Assinatura de código" em
+- OSI-approved license: Refrata uses **GPL-3.0** ([LICENSE](../LICENSE));
+- public and maintained code: <https://github.com/LucsLabsStudios/refrata>;
+- signed binaries come from an **automated build** of the public code
+  ([.github/workflows/build.yml](../.github/workflows/build.yml)), not a personal machine;
+- a **signing policy** published on the project site ("Code signing" section at
   <https://refrata.vercel.app/#seguranca>);
-- autenticação em dois fatores (2FA) nas contas do GitHub de quem pode publicar;
-- nada de malware, adware ou instalação de software extra.
+- two-factor authentication (2FA) on the GitHub accounts of whoever can publish;
+- no malware, adware or extra software installation.
 
-## Passo a passo
+## Step by step
 
-1. Ative o 2FA na conta do GitHub (Settings › Password and authentication).
-2. Preencha o formulário em <https://signpath.org/apply> com:
-   - nome: Refrata · repositório: `https://github.com/LucsLabsStudios/refrata`;
+1. Enable 2FA on the GitHub account (Settings › Password and authentication).
+2. Fill the form at <https://signpath.org/apply> with:
+   - name: Refrata · repository: `https://github.com/LucsLabsStudios/refrata`;
    - site: `https://refrata.vercel.app`;
-   - descrição: player de mídia para Windows construído sobre o libVLC;
-   - artefatos: `Refrata.exe`, `Refrata-Setup-<versão>.exe` (Inno Setup) e o desinstalador.
-3. Depois da aprovação, a SignPath manda o ID da organização e do projeto. Instale o app
-   **SignPath** no repositório do GitHub e crie os segredos do repositório
-   `SIGNPATH_API_TOKEN` e a variável `SIGNPATH_ORGANIZATION_ID`.
-4. Descomente o passo "Assinar com a SignPath" em `.github/workflows/build.yml` (usa a action
-   oficial `signpath/github-action-submit-signing-request`).
-5. A partir daí, o lançamento usa os arquivos assinados que o workflow gera, no lugar dos
-   montados localmente.
+   - description: media player for Windows built on libVLC;
+   - artifacts: `Refrata.exe`, `Refrata-Setup-<version>.exe` (Inno Setup) and the uninstaller.
+3. After approval, SignPath sends the organization and project IDs. Install the **SignPath** app on
+   the GitHub repository and create the repository secret `SIGNPATH_API_TOKEN` and the variable
+   `SIGNPATH_ORGANIZATION_ID`.
+4. Uncomment the "Sign with SignPath" step in `.github/workflows/build.yml` (it uses the official
+   action `signpath/github-action-submit-signing-request`).
+5. From then on, releases use the signed files the workflow produces, instead of locally built ones.
 
-## Enquanto isso
+## Meanwhile
 
-- O app funciona normalmente; só aparecem os avisos no primeiro download e na instalação.
-- O site explica como passar pelo aviso ("Mais informações" › "Executar assim mesmo").
-- As atualizações feitas pelo próprio app conferem o **SHA-256** publicado no lançamento antes de
-  instalar qualquer coisa.
+- The app works normally; only the warnings on first download and install appear.
+- The site explains how to pass the warning ("More info" › "Run anyway").
+- Updates made by the app itself check the **SHA-256** published on the release before installing
+  anything.

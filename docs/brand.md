@@ -1,77 +1,78 @@
-# Refrata · identidade visual (LucsLabs Studios)
+# Refrata · visual identity (LucsLabs Studios)
 
-## Conceito
+## Concept
 
-**LucsLabs** = *lux* (luz) + *labs* (laboratório). O símbolo é um **prisma de vidro em forma de play**:
-um raio de luz branca entra pela esquerda e sai decomposto num espectro quente. É a ideia do produto em
-uma imagem: o motor do VLC (a luz) passando pelo laboratório da LucsLabs e saindo como uma experiência
-nova.
+**LucsLabs** = *lux* (light) + *labs* (laboratory). The symbol is a **glass prism in the shape of a
+play**: a white ray of light enters from the left and leaves decomposed into a warm spectrum. It is
+the product idea in a single image: the VLC engine (the light) passing through LucsLabs' laboratory
+and leaving as a new experience.
 
-| Peça | Arquivo | Uso |
+| Part | File | Use |
 |---|---|---|
-| Ícone mestre | `src/refrata/resources/brand/icon-1024.png` | lojas, site, materiais |
-| Ícone do Windows | `src/refrata/resources/icon.ico` (16–256 px) | exe, instalador, atalhos, barra de tarefas |
-| Ícone do app | `src/refrata/resources/icon.png`, `src/refrata/resources/brand/icon-256.png`, `icon-96.png` | janela, logo da barra lateral, cartão Sobre |
-| Símbolo sem bloco | `src/refrata/resources/brand/symbol.png` | sobre fundos escuros, splash, vídeos |
-| Key visual | `docs/images/hero.jpg` (1536×1024), `src/refrata/resources/brand/about.jpg` (faixa) | cartão Sobre, README, posts |
-| Instalador | `packaging/windows/installer/art/*.bmp` | lateral e cabeçalho do Inno Setup |
+| Master icon | `src/refrata/resources/brand/icon-1024.png` | stores, site, materials |
+| Windows icon | `src/refrata/resources/icon.ico` (16–256 px) | exe, installer, shortcuts, taskbar |
+| App icon | `src/refrata/resources/icon.png`, `src/refrata/resources/brand/icon-256.png`, `icon-96.png` | window, side bar logo, About card |
+| Block-less symbol | `src/refrata/resources/brand/symbol.png` | over dark backgrounds, splash, videos |
+| Key visual | `docs/images/hero.jpg` (1536×1024), `src/refrata/resources/brand/about.jpg` (band) | About card, README, posts |
+| Installer | `packaging/windows/installer/art/*.bmp` | Inno Setup side and header |
 
-Até 32 px o ícone usa uma versão vetorial simplificada (contorno grosso e feixe sólido), desenhada em
-`tools/brand/build_assets.py`. Os detalhes de vidro não sobrevivem a esses tamanhos.
+Down to 32 px the icon uses a simplified vector version (thick outline and solid beam), drawn in
+`tools/brand/build_assets.py`. The glass details do not survive those sizes.
 
-## Cores
+## Colors
 
-| Token | Hex | Papel |
+| Token | Hex | Role |
 |---|---|---|
-| Grafite | `#0B0A09` / `#1B1B1F` | fundo do bloco do ícone e do tema escuro |
-| Brasa (destaque) | `#FF7A2F` | cor de destaque padrão do app, botões, progresso |
-| Âmbar | `#FFB36B` | início do espectro, eyebrow "LUCSLABS STUDIOS" |
-| Magenta | `#E0398C` | fim do espectro, uso pontual |
-| Luz | `#FFFFFF` | raio de entrada, texto sobre o key visual |
-| Papel | `#F3EEE7` | fundo do tema claro (tons quentes) |
+| Graphite | `#0B0A09` / `#1B1B1F` | icon block background and dark theme |
+| Brasa (accent) | `#FF7A2F` | default accent color of the app, buttons, progress |
+| Amber | `#FFB36B` | spectrum start, "LUCSLABS STUDIOS" eyebrow |
+| Magenta | `#E0398C` | spectrum end, occasional use |
+| Light | `#FFFFFF` | entering ray, text over the key visual |
+| Paper | `#F3EEE7` | light theme background (warm tones) |
 
-## Tipografia
+## Typography
 
-Segoe UI Variable Display para títulos (peso Light nos grandes, no estilo "big text"), Segoe UI
-Variable Text para o corpo. A palavra de destaque vem na cor brasa, como em
-"Todo o motor do VLC, **refratado** numa experiência nova."
+Segoe UI Variable Display for titles (Light weight at large sizes, "big text" style), Segoe UI
+Variable Text for body. The highlight word comes in Brasa, as in the pt-BR tagline "Todo o motor do
+VLC, **refratado** numa experiência nova."
 
-## Regras
+## Rules
 
-- O prisma sempre aponta para a direita (é um play).
-- Não recolorir o símbolo: o espectro é a marca. Para usos de uma cor só, use o contorno branco.
-- Ao lado do símbolo, sempre "LucsLabs Studios" (assim mesmo), nunca "Lux Labs".
-- "VLC" é marca da VideoLAN: em materiais públicos, deixe claro que o Refrata é independente.
+- The prism always points right (it is a play).
+- Do not recolor the symbol: the spectrum is the brand. For single-color uses, use the white
+  outline.
+- Next to the symbol, always "LucsLabs Studios" (as such), never "Lux Labs".
+- "VLC" is a VideoLAN trademark: in public materials, make clear that Refrata is independent.
 
-## Refrata4TV — ícone do fork (decidido 2026-12-12, master no repo 2026-12-14)
+## Refrata4TV — fork icon (decided 2026-12-12, repo master 2026-12-14)
 
-O fork ganha uma composição própria que mantém o prisma da marca e o coloca dentro de uma TV:
+The fork gets its own composition that keeps the brand prism and puts it inside a TV:
 
-| Camada | Detalhe |
+| Layer | Detail |
 |---|---|
-| TV de LED minimalista | corpo rounded (rx 18) com bezel fino `surface-3` `#2A2B32` (stroke), tela `bg` `#0C0D10`, pé central + base arredondada `#2A2B32` |
-| Prisma (formato de player) | triângulo arredondado apontando à direita (play), stroke-linejoin round, fill+stroke Brasa `#FF7A2F` |
-| Refração | feixe incidente branco `#F5F5F7` (gradiente transparente→85%) entrando à esquerda; feixe de saída Brasa→âmbar (`#FF7A2F` 95% → `#F0B43C` 70% → transparente) |
-| Glow | drop-shadow Brasa @50% por trás do prisma (raio por variante) |
+| Minimal LED TV | rounded body (rx 18) with a thin `surface-3` `#2A2B32` bezel (stroke), `bg` `#0C0D10` screen, central foot + rounded base `#2A2B32` |
+| Prism (player shape) | rounded triangle pointing right (play), stroke-linejoin round, fill+stroke Brasa `#FF7A2F` |
+| Refraction | white entering beam `#F5F5F7` (transparent→85% gradient) from the left; exit beam Brasa→amber (`#FF7A2F` 95% → `#F0B43C` 70% → transparent) |
+| Glow | Brasa drop-shadow @50% behind the prism (radius per variant) |
 
-- **Master vetorial:** `src/refrata/resources/brand/refrata4tv-symbol.svg` — exportação vetorial exata
-  do mark do protótipo (6 paths + filtro de glow + 2 gradientes lineares). Variantes 256/96/48 são
-  rasterizadas dele; o frame Figma "Logo · Refrata4TV" saiu do canvas no restore de 2026-12-13, então
-  o master do repo é a fonte canônica até o frame ser recriado.
-- **Aplicação no produto:** top bars (tile da marca 48×48) e slots de identidade (cartão Sobre 96×96).
-  Headers de página permanecem limpos (sem ícone junto ao título).
-- **Regras:** nunca recolorir o prisma; Brasa/espectro persistem entre tema escuro e claro (o ícone não
-  tem versão clara); ao lado do símbolo, sempre "LucsLabs Studios"; crédito de independência da
-  VideoLAN visível nos materiais.
-- A composição completa e a decisão estão registradas em `docs/fork-draft-spec.md` §7.
+- **Vector master:** `src/refrata/resources/brand/refrata4tv-symbol.svg` — exact vector export of
+  the prototype mark (6 paths + glow filter + 2 linear gradients). Variants 256/96/48 are rasterized
+  from it; the Figma frame "Logo · Refrata4TV" left the canvas in the 2026-12-13 restore, so the repo
+  master is the canonical source until the frame is rebuilt.
+- **Application in the product:** top bars (48×48 brand tile) and identity slots (About card
+  96×96). Page headers stay clean (no icon next to the title).
+- **Rules:** never recolor the prism; Brasa/spectrum persist across dark and light themes (the icon
+  has no light version); next to the symbol, always "LucsLabs Studios"; the VideoLAN independence
+  credit stays visible in materials.
+- Full composition and decision are recorded in `docs/fork-draft-spec.md` §7.
 
-## Regerar
+## Regenerate
 
 ```powershell
-node tools/brand/generate.mjs --plan tools/brand/plan.json --out-dir build/brand/raw   # conceitos (gpt-image)
-node tools/brand/generate.mjs --plan tools/brand/plan2.json --out-dir build/brand/raw  # símbolo + key visual
-python tools/brand/build_assets.py --icon c1_prism                                       # todos os assets
+node tools/brand/generate.mjs --plan tools/brand/plan.json --out-dir build/brand/raw   # concepts (gpt-image)
+node tools/brand/generate.mjs --plan tools/brand/plan2.json --out-dir build/brand/raw  # symbol + key visual
+python tools/brand/build_assets.py --icon c1_prism                                      # all assets
 ```
 
-As chaves de API vêm do `.env` do estúdio Remotion (`D:\Remotion\Lab\.env`) e nunca são copiadas
-para este projeto. Os conceitos alternativos (frasco, monograma L, lente) ficam em `build/brand/raw/`.
+API keys come from the Remotion studio's `.env` (`D:\Remotion\Lab\.env`) and are never copied into
+this project. Alternative concepts (flask, L monogram, lens) live in `build/brand/raw/`.

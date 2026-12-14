@@ -15,7 +15,7 @@ navigation, focus rings instead of hover, overscan-safe margins and targets ≥5
 [![Fork of: Refrata 2.2.1](https://img.shields.io/badge/fork%20of-Refrata%202.2.1-FF7A2F)](https://github.com/LucsLabsStudios/refrata)
 [![Target: Android TV](https://img.shields.io/badge/target-Android%20TV%20%2F%20Google%20TV-555)](docs/android-tv.md)
 
-[Proposal](docs/fork-draft-spec.md) · [Port plan](docs/android-tv.md) · [Brand](docs/brand.md) · [Português](README.pt-BR.md)
+[Proposal](docs/fork-draft-spec.md) · [Port plan](docs/android-tv.md) · [Brand](docs/brand.md)
 
 </div>
 
@@ -35,17 +35,20 @@ engineering phase (Android toolchain on an emulator) is queued. Nothing ships to
 - **Desktop base:** upstream Refrata 2.2.1 stays the reference for engine, codecs and i18n; the fork
   carries its own design system and its own update key.
 
+> Prototype screenshots show the Portuguese (pt-BR) localization; documentation prose is English and
+> pt-BR UI literals appear in code spans.
+
 ## What it will offer
 
 | Area | What you get |
 |---|---|
-| **Living-room UI** | Top-bar navigation (Início · Vídeos · Músicas · A seguir · Streams · Histórico · Ajustes), D-pad focus ring (accent + scale), rails and grids navigable without a pointer, overscan-safe margins, targets ≥56 px, 10-foot type scale |
+| **Living-room UI** | Top-bar navigation (Home · Videos · Music · Up next · Streams · History · Settings), D-pad focus ring (accent + scale), rails and grids navigable without a pointer, overscan-safe margins, targets ≥56 px, 10-foot type scale |
 | **Screens** | Home with hero + focusable rails · video grid · music rows with now-playing dock · queue · stream entry with TV keyboard · history grouped by day · 7-tab settings · video and music players · buffering state · dialogs · empty states — 21 screens |
 | **Playback** | libVLC engine inherited from Refrata: hardware decode, HDR10/HDR10+/HLG with badge, resume where you left off, speed control, chapters, queue |
 | **AV1 first** | AV1 as the default codec with the full MediaCodec selector (Auto/AV1/VP9/HEVC/H.264/MPEG-2/VC-1), unavailable codecs shown faint; a codec chip in the player meta line |
 | **Chromecast** | Dedicated cast button in the player and a device picker in settings (DIAL/Cast discovery), with direct-stream fallback when no device is around |
-| **Network buffering** | `Streaming de rede` presets Auto/Leve/Padrão/Pesado mapped to libVLC `network-caching` (300/1000/3000 ms) and a dedicated loading state over the video |
-| **Subtitles** | OpenSubtitles search, delay, and a configurable background box: color (preto/branco/carbono/grafite) and size (percent slider) |
+| **Network buffering** | Network-streaming presets Auto/Light/Standard/Heavy mapped to libVLC `network-caching` (300/1000/3000 ms) and a dedicated loading state over the video |
+| **Subtitles** | OpenSubtitles search, delay, and a configurable background box: color (black/white/carbon/graphite) and size (percent slider) |
 | **Library & network** | Folder scanning with thumbnails and durations, streams through yt-dlp, HTTP/HLS/RTSP/RTMP/SMB, playlists M3U/PLS/XSPF |
 | **Audio** | Output device selection, normalization, equalizer and passthrough inherited from the desktop engine |
 | **Themes** | Dark (default, frozen baseline) and a warm light theme; semantic tokens only, contrast audited node by node against WCAG AA+ |
@@ -55,7 +58,7 @@ engineering phase (Android toolchain on an emulator) is queued. Nothing ships to
 
 The fork's mark keeps the Refrata prism — light entering, refracting into a warm spectrum — and puts
 it inside a **minimal LED TV**: rounded body with a thin bezel, central foot, the play-prism in
-Brasa `#FF7A2F` with a soft Brasa glow, and the refracted beam exiting Brasa→âmbar to the right.
+Brasa `#FF7A2F` with a soft Brasa glow, and the refracted beam exiting Brasa→amber to the right.
 Master vector in
 [`src/refrata/resources/brand/refrata4tv-symbol.svg`](src/refrata/resources/brand/refrata4tv-symbol.svg)
 (variants 256/96/48 rasterized from it). It lives in every top bar and identity slot, is never

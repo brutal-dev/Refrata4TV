@@ -1,16 +1,18 @@
-# Publicar o Refrata na Microsoft Store
+# Publishing Refrata on the Microsoft Store
 
-Pela Store, quem assina o pacote é a própria Microsoft. Quem instala por lá não vê o alerta do
-SmartScreen, e você não precisa comprar um certificado.
+Through the Store, Microsoft itself signs the package. People who install from there do not see the
+SmartScreen alert, and you do not need to buy a certificate.
 
-## 1. Conta e nome (uma vez)
+## 1. Account and name (once)
 
-1. Crie a conta de desenvolvedor em <https://storedeveloper.microsoft.com>. Conta individual é
-   gratuita. Conta de empresa (em nome da LucsLabs Studios) passa por verificação da empresa.
-2. No Partner Center, em **Apps e jogos › Novo produto › Aplicativo MSIX ou PWA**, reserve o nome
-   **Refrata**. Se o nome estiver livre, a reserva já garante que ninguém mais publica com ele na Store.
-3. Abra **Gerenciamento de produtos › Identidade do produto** e copie os três valores para
-   `packaging/windows/msix/store.json`, seguindo o modelo de `packaging/windows/msix/store.example.json`:
+1. Create the developer account at <https://storedeveloper.microsoft.com>. Individual accounts are
+   free. Company accounts (in LucsLabs Studios' name) go through company verification.
+2. In Partner Center, under **Apps and games › New product › MSIX or PWA app**, reserve the name
+   **Refrata**. If the name is free, the reservation already guarantees that nobody else publishes
+   with it on the Store.
+3. Open **Product management › Product identity** and copy the three values into
+   `packaging/windows/msix/store.json`, following the model of
+   `packaging/windows/msix/store.example.json`:
 
    | Partner Center | store.json |
    |---|---|
@@ -18,48 +20,48 @@ SmartScreen, e você não precisa comprar um certificado.
    | Package/Identity/Publisher (`CN=…`) | `publisher` |
    | Package/Properties/PublisherDisplayName | `publisherDisplayName` |
 
-## 2. Gerar o pacote
+## 2. Generate the package
 
 ```powershell
-python tools/build.py           # gera também dist\Refrata-1.0.0.0-x64-store.msix
+python tools/build.py           # also produces dist\Refrata-1.0.0.0-x64-store.msix
 ```
 
-O pacote da Store sai **sem assinatura**, porque a Microsoft assina na publicação. A cada nova versão,
-aumente `__version__` em `src/refrata/__init__.py`. A Store exige que o último número da versão seja 0, e
-o build já cuida disso.
+The Store package ships **unsigned**, because Microsoft signs it at publication. For each new
+version, bump `__version__` in `src/refrata/__init__.py`. The Store requires the last version number
+to be 0, and the build already takes care of that.
 
-## 3. Envio
+## 3. Submission
 
-| Seção | O que preencher |
+| Section | What to fill |
 |---|---|
-| Preços e disponibilidade | Gratuito; mercados à sua escolha |
-| Propriedades | Categoria **Multimídia** (ou Música e vídeo); marque "acessa a internet" (streams) |
-| Classificação etária | Questionário rápido: o app não tem conteúdo próprio |
-| Pacotes | Envie `Refrata-1.0.0.0-x64-store.msix` |
-| Listagem (pt-BR) | Descrição, no mínimo uma captura de 1366×768 ou maior, palavras-chave |
-| Capacidade restrita `runFullTrust` | Justificativa: "Aplicativo de desktop Win32 (PySide6/Qt) empacotado em MSIX; precisa de confiança total para reproduzir mídia com o libVLC." |
+| Pricing and availability | Free; markets of your choice |
+| Properties | Category **Multimedia** (or Music & video); tick "accesses the internet" (streams) |
+| Age rating | Quick questionnaire: the app has no own content |
+| Packages | Submit `Refrata-1.0.0.0-x64-store.msix` |
+| Listing (pt-BR) | Description, at least one screenshot 1366×768 or larger, keywords |
+| Restricted capability `runFullTrust` | Justification: "Win32 desktop application (PySide6/Qt) packaged in MSIX; needs full trust to play media with libVLC." |
 
-A certificação costuma levar de algumas horas a três dias úteis.
+Certification usually takes from a few hours to three business days.
 
-## 4. Pontos de atenção na revisão
+## 4. Review attention points
 
-- **Marca VLC:** na listagem, descreva como "baseado no libVLC (VideoLAN)". Não use "VLC" como nome,
-  ícone ou palavra-chave principal.
-- **Licenças:** o pacote leva o libVLC e os módulos do VLC (LGPL/GPL) e o Qt (LGPL), sem modificação.
-  Os textos de licença vão na pasta `LICENSES`. Na listagem ou no site, informe onde está o código-fonte
-  (<https://code.videolan.org/videolan/vlc>, versão 3.0.x).
-- **Política de privacidade:** a Store pede uma URL quando o app acessa a internet. Uma página simples
-  basta, dizendo que o Refrata não coleta dados.
+- **VLC brand:** in the listing, describe the app as "based on libVLC (VideoLAN)". Do not use "VLC"
+  as name, icon or main keyword.
+- **Licenses:** the package carries libVLC and the VLC modules (LGPL/GPL) and Qt (LGPL), unmodified.
+  License texts go in the `LICENSES` folder. In the listing or on the site, state where the source
+  code is (<https://code.videolan.org/videolan/vlc>, version 3.0.x).
+- **Privacy policy:** the Store asks for a URL when the app accesses the internet. A simple page
+  saying that Refrata collects no data is enough.
 
-## Testar o pacote neste PC
+## Test the package on this PC
 
-O pacote de teste (`-dev.msix`) é assinado com o certificado de desenvolvimento:
+The test package (`-dev.msix`) is signed with the development certificate:
 
 ```powershell
-python tests/test_msix.py --trust     # UAC: confia no certificado e roda o Kit de Certificação da Store
-python tests/test_msix.py             # instala, roda os 44 testes dentro do pacote, abre um arquivo, desinstala
-python tests/test_msix.py --untrust   # UAC: remove a confiança
+python tests/test_msix.py --trust     # UAC: trusts the certificate and runs the Store Certification Kit
+python tests/test_msix.py             # installs, runs the 44 tests inside the package, opens a file, uninstalls
+python tests/test_msix.py --untrust   # UAC: removes trust
 ```
 
-O Windows não aceita pacotes sem assinatura que contenham executáveis (erro 0x80073D2B), por isso o
-pacote de teste é assinado.
+Windows does not accept unsigned packages containing executables (error 0x80073D2B), which is why
+the test package is signed.

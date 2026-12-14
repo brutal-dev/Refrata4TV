@@ -1,79 +1,86 @@
-# Baseline congelado — Tema Escuro (Refrata4TV)
+# Frozen baseline — Dark theme (Refrata4TV)
 
-**Congelamento:** 2026-12-12 · **Restore do usuário:** 2026-12-13 (Figma version `2432184978923915303`) ·
-**File Figma:** `wh52BNYV7Z7gChOkzSweRf` · **Página:** `03 · Telas` (1:28)
+**Freeze:** 2026-12-12 · **User restore:** 2026-12-13 (Figma version `2432184978923915303`) ·
+**Figma file:** `wh52BNYV7Z7gChOkzSweRf` · **Page:** `03 · Telas` (1:28)
 
-## Política (vigente desde 2026-12-13)
+## Policy (in force since 2026-12-13)
 
-O tema escuro é **view-only**: as 19 telas (02–20) e a frame `01 · Tokens` estão **locked** no Figma.
-Nenhuma alteração no dark sem aprovação explícita do usuário para um item específico. Alterações de
-design correm pelo tema Claro. Dano/regressão em tela dark: reportar e pedir desbloqueio supervisionado.
+The dark theme is **view-only**: the 19 screens (02–20) and the `01 · Tokens` frame are **locked** in
+Figma. No change in dark without the user's explicit approval for a specific item. Design changes run
+through the light theme. Damage/regression on a dark screen: report and request a supervised unlock.
 
-## Estado capturado (baseline restaurado, "as-found")
+## Captured state (restored baseline, "as-found")
 
-- `*.png` — screenshot 1920×1080 (render 1024×576) de cada tela dark após o restore.
-- `census.json` — id, `locked`, root fill e histograma hex@opacidade de fills/strokes sólidos por tela.
+- `*.png` — 1920×1080 screenshot (render 1024×576) of each dark screen after the restore.
+- `census.json` — id, `locked`, root fill and hex@opacity histogram of solid fills/strokes per screen.
 
-O restore do usuário retornou o dark ao estado **pré-fixes de auditoria**. Valores congelados como estão:
+The user's restore returned dark to the **pre-audit-fixes** state. Values frozen as they are:
 
-- on-accent: branco `#FFFFFF` sobre Brasa (**2.60:1 — flag WCAG AA pendente de aprovação**; alternativa
-  auditada `#0C0D10` = 7.49:1, não reaplicada sem aprovação explícita).
-- text-faint: `#6A6A74` (valor pré-auditoria; a auditada era `#8A8A94`).
-- 12 · Legendas: row "Cor do texto" original com `#3ECF7A` e `#F0B43C` (status colors).
-- 16 · Player · vídeo: ícone HDR10+ verde `#3ECF7A` + texto HDR off-token `#08150D` (as-found).
-- 02/03 · Home: scrims de 760px no hero (residuais de layout anterior, as-found).
+- on-accent: white `#FFFFFF` over Brasa (**2.60:1 — WCAG AA flag pending approval**; audited
+  alternative `#0C0D10` = 7.49:1, not reapplied without explicit approval).
+- text-faint: `#6A6A74` (pre-audit value; the audited one was `#8A8A94`).
+- 12 · Legendas: original "Cor do texto" row with `#3ECF7A` and `#F0B43C` (status colors).
+- 16 · Player · vídeo: HDR10+ icon green `#3ECF7A` + off-token HDR text `#08150D` (as-found).
+- 02/03 · Home: 760px scrims on the hero (residuals of an earlier layout, as-found).
 
-Esses itens **não são bugs a corrigir agora** — são o baseline escolhido pelo usuário. Flags de
-contraste/higiene ficam registrados como pendentes de aprovação explícita.
+These items are **not bugs to fix now** — they are the baseline chosen by the user. Contrast/hygiene
+flags stay recorded as pending explicit approval.
 
-## Paleta dark (congelada as-found)
+## Dark palette (frozen as-found)
 
 bg `#0C0D10` · surface `#17181D` · surface-2 `#1F2026` · surface-3 `#2A2B32` ·
 text `#F5F5F7` / `#A3A3AD` / `#6A6A74` · accent `#FF7A2F` · on-accent `#FFFFFF` (flag) ·
 status-success `#3ECF7A` · status-warning `#F0B43C` · video-area `#101114` · glass `#181A20`/`#1A1B21` ·
-accents configuráveis `#FF5A5F #3E91FF #6C63FF #22C3A6 #E8A33D #F25C9A #8E8E93`.
+configurable accents `#FF5A5F #3E91FF #6C63FF #22C3A6 #E8A33D #F25C9A #8E8E93`.
 
-Exceções registradas: ícone de marca (Brasa, persistência entre modos); overlays sobre mídia escura;
-traços de glifo zero-dim com stroke.
+Registered exceptions: brand icon (Brasa, persistence across modes); overlays over dark media;
+zero-dim glyph traces with stroke.
 
-## Log de atualizações do baseline
+## Baseline update log
 
-- **2026-12-12** — congelamento inicial (locks + capturas + census v1) após revert da herança do Claro.
-- **2026-12-13 (a)** — census v2 + re-captura de 7 telas após fix on-accent ink (ícones/knob em Brasa).
-- **2026-12-13 (b)** — restore client-side pelo usuário para `2432184978923915303`; locks re-aplicados
-  (19 telas + `01 · Tokens`); capturas + census v3 re-feitos; política view-only reafirmada.
-- **Apólice** — capturas do Claro (19 telas + tokens) em `../claro/` (commit 4482a83). Os frames Claro
-  **saíram do canvas** após o restore (página 1:28 tem apenas as 19 dark); o rebuild do Claro sairá da
-  spec + apólice PNGs, em fase supervisionada própria.
-- **2026-12-13 (c)** — ícone de marca replicado nas 18 telas dark que não o tinham (aprovação explícita
-  do usuário; clone dos 6 vectors de `02 · Home` em (85,32)-(123,58)); capturas + census v4 re-feitos;
-  census 19/19 `HAS`. Verificação visual zoom 4× em 04/12/16 ok.
-- **2026-12-13 (d)** — feature **buffering de rede** (aprovação explícita do usuário sobre a view-only):
-  row "Streaming de rede" com segmented pills Auto/Leve/Padrão/Pesado em 10 · Reprodução (card 430→520);
-  novo frame **21 · Player · buffering** (id 132:198, clone do 16 com camada de controles oculta + scrim
-  glass 0.70 + spinner arc accent + "Carregando…"); 16 revertido ao estado aprovado (playing). Capturas
-  20 telas + census v5. UI nova usa on-accent auditado `#0C0D10` (7.49:1), não o branco congelado.
-- **2026-12-13 (e)** — bugfix da feature buffering (reportado pelo usuário):
-  - **21 · Player · buffering:** o mark de marca (6 vectors) ficava visível através do scrim 0.70 —
-    agora `visible=false` nos 6 vectors (estado de loading não exibe a marca). Os vectors continuam na
-    árvore e o census os conta (metodologia "conta todos os nós"); o PNG é o ground truth visual.
-  - **10 · Ajustes · Reprodução:** os 4 pills de largura fixa colapsavam o texto nas bordas (auto-layout
-    reduziu 92/84/96/88 → hug 36/36/54/57). Substituídos pelo **padrão segmented de `09 · Ajustes`**
-    (Decodificação & Chromecast): container único `1f2026` r20 h40 + textos Inter/Medium 16 (gap 20,
-    padding 16) + destaque do ativo `2a2b32` (surface-3) por trás + texto `ffffff`; inativos `f5f5f7`.
-    Auto ativo. Sem hex novo; contrastes: ffffff/2a2b32 = 14.1:1, f5f5f7/1f2026 = 14.9:1 (AA+).
-  - Capturas re-feitas de 10 e 21; census v6 (só 10 mudou; 21 igual por conta de nó oculto).
-- **2026-12-13 (f)** — refinamento do segmented de 10 (reportado pelo usuário): o destaque do ativo
-  (`segment-highlight`, 57×32 `2a2b32`) estava com `cornerRadius=0` (quadrado) dentro do container
-  arredondado. Corrigido para **`cornerRadius=16`**, igual ao highlight de referência de `09 · Ajustes`
-  (rect 49×32 r16). `cornerRadius` é geometria (não fill) → census hex de 10 inalterado; PNG re-capturado.
-- **2026-12-13 (g)** — feature **legendas** (aprovação explícita do usuário sobre a view-only): em
-  `12 · Ajustes · Legendas`, card "Aparência da legenda" 430→610 (5 rows, pitch 90px) com duas rows novas
-  após "Caixa de fundo":
-  - **"Cor da caixa"** — 4 swatches `ELLIPSE 40×40` (Preto `#000000`, Branco `#FFFFFF`, Carbono `#17181D`,
-    Grafite `#2A2B32`), right-rail 1080. Carbono = fill do card → invisível sem borda; aplicado **anel
-    `text-faint #6A6A74` 2px** em todos os swatches (color-chip padrão) para legibilidade sobre o card.
-  - **"Tamanho da caixa"** — slider percentual (track `2a2b32` r3, fill `ff7a2f`, knob `ffffff` 24×24,
-    label `100%`), geometria idêntica ao slider "Tamanho" do texto.
-  - Sem token novo fora de `#000000`/`#FFFFFF` (canônicos, cores de renderização da legenda). Captura 12
-    re-feita; census v7. Paridade no rebuild do Claro.
+- **2026-12-12** — initial freeze (locks + captures + census v1) after reverting the light inheritance.
+- **2026-12-13 (a)** — census v2 + re-capture of 7 screens after the on-accent ink fix (icons/knob in Brasa).
+- **2026-12-13 (b)** — client-side restore by the user to `2432184978923915303`; locks re-applied
+  (19 screens + `01 · Tokens`); captures + census v3 re-done; view-only policy reaffirmed.
+- **Policy captures** — light captures (19 screens + tokens) in `../claro/` (commit 4482a83). The
+  light frames **left the canvas** after the restore (page 1:28 has only the 19 dark); the light
+  rebuild will come from the spec + policy PNGs, in its own supervised phase.
+- **2026-12-13 (c)** — brand icon replicated in the 18 dark screens that lacked it (explicit user
+  approval; clone of the 6 vectors of `02 · Home` at (85,32)-(123,58)); captures + census v4 re-done;
+  census 19/19 `HAS`. Visual verification 4× zoom on 04/12/16 ok.
+- **2026-12-13 (d)** — **network buffering** feature (explicit user approval over view-only):
+  "Streaming de rede" row with segmented pills Auto/Leve/Padrão/Pesado on 10 · Reprodução (card
+  430→520); new frame **21 · Player · buffering** (id 132:198, clone of 16 with the control layer
+  hidden + glass scrim 0.70 + accent spinner arc + "Carregando…"); 16 reverted to the approved state
+  (playing). Captures 20 screens + census v5. New UI uses the audited on-accent `#0C0D10` (7.49:1),
+  not the frozen white.
+- **2026-12-13 (e)** — buffering feature bugfix (reported by the user):
+  - **21 · Player · buffering:** the brand mark (6 vectors) was visible through the 0.70 scrim —
+    now `visible=false` on the 6 vectors (the loading state does not show the mark). The vectors stay
+    in the tree and the census counts them ("counts all nodes" methodology); the PNG is the visual
+    ground truth.
+  - **10 · Ajustes · Reprodução:** the 4 fixed-width pills collapsed the text on the edges
+    (auto-layout reduced 92/84/96/88 → hug 36/36/54/57). Replaced by the **segmented pattern of
+    `09 · Ajustes`** (Decodificação & Chromecast): single container `1f2026` r20 h40 + texts
+    Inter/Medium 16 (gap 20, padding 16) + active highlight `2a2b32` (surface-3) behind + text
+    `ffffff`; inactive `f5f5f7`. Auto active. No new hex; contrasts: ffffff/2a2b32 = 14.1:1,
+    f5f5f7/1f2026 = 14.9:1 (AA+).
+  - Captures re-done for 10 and 21; census v6 (only 10 changed; 21 same due to the hidden node).
+- **2026-12-13 (f)** — refinement of the 10 segmented (reported by the user): the active highlight
+  (`segment-highlight`, 57×32 `2a2b32`) had `cornerRadius=0` (square) inside the rounded container.
+  Fixed to **`cornerRadius=16`**, same as the reference highlight of `09 · Ajustes` (rect 49×32 r16).
+  `cornerRadius` is geometry (not fill) → census hex of 10 unchanged; PNG re-captured.
+- **2026-12-13 (g)** — **subtitles** feature (explicit user approval over view-only): on
+  `12 · Ajustes · Legendas`, card "Aparência da legenda" 430→610 (5 rows, pitch 90px) with two new
+  rows after "Caixa de fundo":
+  - **"Cor da caixa"** — 4 swatches `ELLIPSE 40×40` (Preto `#000000`, Branco `#FFFFFF`, Carbono
+    `#17181D`, Grafite `#2A2B32`), right-rail 1080. Carbono = card fill → invisible without border;
+    applied **ring `text-faint #6A6A74` 2px** on all swatches (standard color-chip) for legibility
+    over the card.
+  - **"Tamanho da caixa"** — percent slider (track `2a2b32` r3, fill `ff7a2f`, knob `ffffff` 24×24,
+    label `100%`), geometry identical to the text "Tamanho" slider.
+  - No new token outside `#000000`/`#FFFFFF` (canonical, subtitle rendering colors). Capture 12
+    re-done; census v7. Parity in the light rebuild.
+- **2026-12-14** — documentation language unified to English (pt-BR mirror removed); this README
+  translated. pt-BR UI literals are kept in code spans (Figma node names, row labels) and in the
+  screenshots, which show the pt-BR localization.

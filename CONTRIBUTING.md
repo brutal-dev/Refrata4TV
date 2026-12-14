@@ -1,7 +1,5 @@
 # Contributing to Refrata
 
-*[Português abaixo](#contribuindo-com-o-refrata).*
-
 Refrata is **open source, but closed to code contributions** in this repository.
 
 ## Welcome
@@ -26,34 +24,3 @@ If you have a fix ready, describe the problem and the solution in an issue. It h
 
 Security problems go through [SECURITY.md](SECURITY.md), not public issues. Everyone taking part
 follows the [code of conduct](CODE_OF_CONDUCT.md).
-
----
-
-# Contribuindo com o Refrata
-
-O Refrata é **código aberto, mas não aceita contribuições de código** neste repositório.
-
-## O que é bem-vindo
-
-- **Relatos de bug.** Use o [formulário de bug](https://github.com/LucsLabsStudios/refrata/issues/new?template=bug_report.yml).
-  A versão do Refrata (**Ajustes › Sobre**), o sistema e os passos até o problema ajudam muito a
-  corrigir mais rápido.
-- **Ideias e sugestões.** Use o [formulário de sugestão](https://github.com/LucsLabsStudios/refrata/issues/new?template=feature_request.yml).
-  Todas são lidas, e as que fizerem sentido entram numa próxima versão.
-- **Forks.** Pela licença [GPL 3.0](LICENSE), você pode baixar, estudar, compilar, modificar e
-  redistribuir o código, inclusive criar a sua própria versão. Os forks também precisam seguir a
-  GPL 3.0 e não podem se apresentar como o Refrata oficial.
-
-## O que não é aceito
-
-**Pull requests.** O projeto é mantido por uma pessoa só, e cada atualização chega
-automaticamente a todos que têm o app instalado. Para garantir que nenhum código de origem
-desconhecida entre nessas atualizações, todo código do repositório oficial é escrito pelo próprio
-mantenedor. Pull requests abertos são fechados automaticamente, com um aviso apontando para as
-Issues.
-
-Se você tem uma correção pronta, descreva o problema e a solução numa issue. Ela ajuda do mesmo
-jeito.
-
-Problemas de segurança vão pelo [SECURITY.md](SECURITY.md), não por issues públicas. Todos seguem
-o [código de conduta](CODE_OF_CONDUCT.md).

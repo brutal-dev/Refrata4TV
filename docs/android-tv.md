@@ -1,78 +1,86 @@
-# Refrata4TV — Port para Android TV
+# Refrata4TV — Android TV port
 
-Fork do [Refrata](https://github.com/LucsLabsStudios/refrata) (GPL-3.0, © LucsLabs Studios) adaptado
-para Android TV com navegação D-pad e UI 10-foot. Este documento é o plano de port; o protótipo
-visual vive no Figma ("fork draft", página 03 · Telas, frames 02–21). A proposta de design completa
-está em [`fork-draft-spec.md`](fork-draft-spec.md).
+Fork of [Refrata](https://github.com/LucsLabsStudios/refrata) (GPL-3.0, © LucsLabs Studios) adapted
+for Android TV with D-pad navigation and a 10-foot UI. This document is the port plan; the visual
+prototype lives in Figma ("fork draft", page `03 · Telas`, frames 02–21). The full design proposal
+is in [`fork-draft-spec.md`](fork-draft-spec.md).
 
-## Estratégia (decidida 2026-12-12): opção A — PySide6-android
+> The prototype UI is localized in Portuguese (pt-BR): screenshots and Figma node names keep the
+> pt-BR literals. Documentation prose is English.
 
-Mantém o stack existente: PySide6 6.8.1 + QML (`src/refrata/ui/`), engine VLC
-(`src/refrata/engine.py`), tema semântico (`src/refrata/theme.py`). Menor reescrita possível e
-reaproveita o design system mapeado no protótipo (tokens, pills, cards, tabs).
+## Strategy (decided 2026-12-12): option A — PySide6-android
 
-**Riscos conhecidos**
+Keeps the existing stack: PySide6 6.8.1 + QML (`src/refrata/ui/`), VLC engine
+(`src/refrata/engine.py`), semantic theme (`src/refrata/theme.py`). Least rewrite possible and
+reuses the design system mapped in the prototype (tokens, pills, cards, tabs).
 
-1. Wheels PySide6 para Android não são publicadas oficialmente — o empacotamento exige build
-   próprio do Qt for Android ou receita python-for-android (Fase 0.1).
-2. libVLC no Android como backend de mídia (`vlcpath.py` / `engine.py`): decodificação HW e AV1
-   dependem do build do VLC Android.
-3. Paridade D-pad / 10-foot: o QML atual é desktop (mouse/teclado); foco e navegação são
-   construídos sobre ele (Fase 1).
-4. Updater Ed25519: releases do fork exigem chave própria (`ed25519.py`); nunca reutilizar a
-   chave do upstream.
+**Known risks**
 
-## Fases
+1. PySide6 Android wheels are not published officially — packaging requires a Qt for Android build
+   of our own or a python-for-android recipe (phase 0.1).
+2. libVLC on Android as media backend (`vlcpath.py` / `engine.py`): HW decode and AV1 depend on the
+   Android VLC build.
+3. D-pad / 10-foot parity: the current QML is desktop (mouse/keyboard); focus and navigation are
+   built on top of it (phase 1).
+4. Ed25519 updater: fork releases require their own key (`ed25519.py`); never reuse the upstream
+   key.
 
-| Fase | Escopo | Critério de pronto |
+## Phases
+
+| Phase | Scope | Done when |
 |---|---|---|
-| 0 · Esqueleto | `packaging/android/` (gradle + manifest TV + shell de activity), este doc | Projeto abre no Android Studio; manifest declara leanback |
-| 0.1 · Toolchain | Qt for Android ou p4a: PySide6 + QML rodam em emulator ARM | `Main.qml` renderiza no emulator |
-| 1 · Navegação TV | foco D-pad, rails horizontais, alvos ≥56px, escala 10-foot | Frames 02–08 navegáveis por controle |
-| 2 · Mídia | libVLC Android, HW decode, **AV1 default** (codecs indisponíveis faint), **Chromecast** no player | Frames 10–12 e 16–18 funcionais |
-| 3 · Ajustes TV | ports das telas 09–15 (tabs + cards), updater com chave própria | Frames 09–15 funcionais |
+| 0 · Skeleton | `packaging/android/` (gradle + TV manifest + activity shell), this doc | project opens in Android Studio; manifest declares leanback |
+| 0.1 · Toolchain | Qt for Android or p4a: PySide6 + QML run on an ARM emulator | `Main.qml` renders in the emulator |
+| 1 · TV navigation | D-pad focus, horizontal rails, ≥56px targets, 10-foot scale | frames 02–08 navigable by remote |
+| 2 · Media | libVLC Android, HW decode, **AV1 default** (unavailable codecs faint), **Chromecast** in player | frames 10–12 and 16–18 functional |
+| 3 · TV settings | ports of screens 09–15 (tabs + cards), updater with own key | frames 09–15 functional |
 
-## Mapeamento protótipo → código
+## Prototype → code mapping
 
-| Frame Figma | Fonte QML | Nota de port |
+Frame names keep the pt-BR literals: they are Figma node identifiers.
+
+| Figma frame | QML source | Port note |
 |---|---|---|
-| 02–03 · Home | `HomePage.qml`, `Shelf.qml` | linhas → rails horizontais com foco |
-| 04 · Vídeos / 05 · Músicas | `VideosPage.qml`, `MusicPage.qml` | grade/linhas com `FocusScope` |
-| 06 · A seguir / 07 · Streams / 08 · Histórico | `QueuePage.qml`, `NetworkPage.qml`, `HistoryPage.qml` | listas com D-pad |
-| 09–15 · Ajustes | `SettingsPage.qml` | tabs pills h72 + cards; conteúdo por aba |
-| 16–18 · Players | `PlayerView.qml`, `MusicStage.qml` | transporte 72/96/72; Chromecast; slider de velocidade 0.25–3× |
-| 19 · Diálogos | `Toast.qml`/menus | confirmar destrutiva com duplo passo |
-| 20 · Vazios | estados de `library.py` | 3 estados com CTA |
-| 21 · Player · buffering | `PlayerView.qml` (overlay) | estado de loading: scrim glass + spinner, controles ocultos |
+| 02–03 · Home | `HomePage.qml`, `Shelf.qml` | rows → horizontal rails with focus |
+| 04 · Vídeos / 05 · Músicas | `VideosPage.qml`, `MusicPage.qml` | grid/rows with `FocusScope` |
+| 06 · A seguir / 07 · Streams / 08 · Histórico | `QueuePage.qml`, `NetworkPage.qml`, `HistoryPage.qml` | lists with D-pad |
+| 09–15 · Ajustes | `SettingsPage.qml` | tab pills h72 + cards; content per tab |
+| 16–18 · Players | `PlayerView.qml`, `MusicStage.qml` | transport 72/96/72; Chromecast; speed slider 0.25–3× |
+| 19 · Diálogos | `Toast.qml`/menus | confirm destructive with two steps |
+| 20 · Vazios | states of `library.py` | 3 states with CTA |
+| 21 · Player · buffering | `PlayerView.qml` (overlay) | loading state: glass scrim + spinner, controls hidden |
 
-## Diretrizes de UI herdadas do protótipo
+## UI guidelines inherited from the prototype
 
-- Tokens semânticos de `theme.py` (bg/surface/text/accent/status); nada de hex solto.
-- Alvos de toque/foco ≥56px; espaçamento progressivo 4/8pt; um CTA primário por tela.
-- Contraste WCAG AA+: texto ≥4.5:1, componentes ≥3:1; estado nunca só por cor.
-- Marca: ícone do fork (play-prism com refração Brasa→âmbar) apenas em top bars e slots de
-  identidade; nunca recolorir o prisma original; crédito "LucsLabs Studios" visível.
+- Semantic tokens from `theme.py` (bg/surface/text/accent/status); no loose hex.
+- Touch/focus targets ≥56px; progressive spacing 4/8pt; one primary CTA per screen.
+- WCAG AA+ contrast: text ≥4.5:1, components ≥3:1; state never by color alone.
+- Brand: the fork icon (play-prism with Brasa→amber refraction) only in top bars and identity
+  slots; never recolor the original prism; "LucsLabs Studios" credit visible.
 
-## Buffering de rede (streaming)
+## Network buffering (streaming)
 
-Configuração em Ajustes › Reprodução › `Streaming de rede` (segmented: Auto/Leve/Padrão/Pesado).
+Settings › Playback › "Network streaming" (`Streaming de rede` in pt-BR), segmented:
+Auto/Light/Standard/Heavy.
 
-- Mapeamento libVLC: media option `:network-caching=<ms>` — Leve=300, Padrão=1000, Pesado=3000,
-  Auto=omitido (default do VLC). Aplicada na abertura da mídia; QSettings `streaming/network-caching`.
-- Estado de carregamento: frame `21 · Player · buffering` do protótipo (controles ocultos, scrim
-  glass 0.70, spinner accent + `Carregando…`); no player Android TV, overlay equivalente sobre o
-  SurfaceView, D-pad permanece ativo, sem uso de status-error (role neutro de loading).
-- v2 fora do escopo: cache adaptativo em stall, hint de stream na tela Streams.
+- libVLC mapping: media option `:network-caching=<ms>` — Light=300, Standard=1000, Heavy=3000,
+  Auto=omitted (VLC default). Applied when media opens; QSettings `streaming/network-caching`.
+- Loading state: prototype frame `21 · Player · buffering` (controls hidden, glass scrim 0.70,
+  accent spinner + "Loading…" (`Carregando…`)); on Android TV, an equivalent overlay over the
+  SurfaceView, D-pad stays active, no status-error role (neutral loading role).
+- v2 out of scope: adaptive cache on stall, stream hint on the Streams screen.
 
-## Legendas: cor e tamanho da caixa de fundo (2026-12-13)
+## Subtitles: background box color and size (2026-12-13)
 
-Em Ajustes › Legendas › "Aparência da legenda", além de "Caixa de fundo" (Nenhuma/Caixa/Half):
+In Settings › Subtitles › "Subtitle appearance" (`Aparência da legenda`), beyond "Background box"
+(`Caixa de fundo`: None/Box/Half):
 
-- "Cor da caixa": swatches Preto/Branco/Carbono/Grafite (cor do fundo atrás do texto da legenda);
-  anel text-faint nos swatches para legibilidade sobre o card.
-- "Tamanho da caixa": slider percentual (extensão/padding do fundo ao redor do texto).
+- "Box color" (`Cor da caixa`): swatches black/white/carbon/graphite (color of the background
+  behind the subtitle text); faint ring on the swatches for legibility over the card.
+- "Box size" (`Tamanho da caixa`): percent slider (extension/padding of the background around the
+  text).
 
-Mapeamento (port): cor e padding são aplicados pelo renderizador de legendas no player (estilo
-ASS/SSA ou overlay Qt, conforme a implementação do fork). Persistência QSettings
-`subtitles/background-color` e `subtitles/background-size`. "Caixa de fundo" controla
-presença/opacidade; cor e tamanho são ortogonais (aplicados com a caixa ativa).
+Mapping (port): color and padding are applied by the subtitle renderer in the player (ASS/SSA style
+or Qt overlay, per the fork's implementation). QSettings persistence `subtitles/background-color`
+and `subtitles/background-size`. "Background box" controls presence/opacity; color and size are
+orthogonal (applied while the box is on).
