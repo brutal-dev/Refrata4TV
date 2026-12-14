@@ -1,7 +1,8 @@
 # Documentation
 
-Documentation is English-only. The prototype UI is localized in Portuguese (pt-BR): screenshots and
-Figma node names keep the pt-BR literals.
+Documentation is English-only; a Portuguese README mirror lives at the repo root
+([`README.pt-BR.md`](../README.pt-BR.md)). The prototype UI is localized in Portuguese (pt-BR):
+screenshots and Figma node names keep the pt-BR literals.
 
 | Guide | Contents |
 |---|---|

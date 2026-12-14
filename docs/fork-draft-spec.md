@@ -421,8 +421,9 @@ Technical (port): color/padding via the subtitle renderer (ASS/SSA or Qt overlay
 
 - `README.md` rewritten for the fork: proposal, new icon, everything the project offers (10-foot UI,
   screens 02–21, AV1/Chromecast, buffering, subtitle box, themes, updater with own key), prototype
-  gallery and phase roadmap. Documentation is English-only (the pt-BR mirror was removed); the
-  prototype UI stays localized in pt-BR.
+  gallery and phase roadmap. Documentation prose is English; a pt-BR README mirror is kept at the repo
+  root by user decision (2026-12-14, linked after Brand in `README.md`). The prototype UI stays
+  localized in pt-BR.
 - This proposal brought into the repo as `docs/fork-draft-spec.md` (canonical source in the project).
 - `docs/brand.md` gains the Refrata4TV icon section; vector master in
   `src/refrata/resources/brand/refrata4tv-symbol.svg` (exported from the prototype on 2026-12-14).

@@ -15,7 +15,7 @@ navigation, focus rings instead of hover, overscan-safe margins and targets ≥5
 [![Fork of: Refrata 2.2.1](https://img.shields.io/badge/fork%20of-Refrata%202.2.1-FF7A2F)](https://github.com/LucsLabsStudios/refrata)
 [![Target: Android TV](https://img.shields.io/badge/target-Android%20TV%20%2F%20Google%20TV-555)](docs/android-tv.md)
 
-[Proposal](docs/fork-draft-spec.md) · [Port plan](docs/android-tv.md) · [Brand](docs/brand.md)
+[Proposal](docs/fork-draft-spec.md) · [Port plan](docs/android-tv.md) · [Brand](docs/brand.md) · [Português](README.pt-BR.md)
 
 </div>
 

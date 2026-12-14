@@ -84,3 +84,5 @@ zero-dim glyph traces with stroke.
 - **2026-12-14** — documentation language unified to English (pt-BR mirror removed); this README
   translated. pt-BR UI literals are kept in code spans (Figma node names, row labels) and in the
   screenshots, which show the pt-BR localization.
+- **2026-12-14 (b)** — pt-BR README mirror restored by user decision (`README.pt-BR.md`), linked
+  after Brand in `README.md`; docs remain English-only.
