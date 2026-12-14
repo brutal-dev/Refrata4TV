@@ -43,6 +43,28 @@ Variable Text para o corpo. A palavra de destaque vem na cor brasa, como em
 - Ao lado do símbolo, sempre "LucsLabs Studios" (assim mesmo), nunca "Lux Labs".
 - "VLC" é marca da VideoLAN: em materiais públicos, deixe claro que o Refrata é independente.
 
+## Refrata4TV — ícone do fork (decidido 2026-12-12, master no repo 2026-12-14)
+
+O fork ganha uma composição própria que mantém o prisma da marca e o coloca dentro de uma TV:
+
+| Camada | Detalhe |
+|---|---|
+| TV de LED minimalista | corpo rounded (rx 18) com bezel fino `surface-3` `#2A2B32` (stroke), tela `bg` `#0C0D10`, pé central + base arredondada `#2A2B32` |
+| Prisma (formato de player) | triângulo arredondado apontando à direita (play), stroke-linejoin round, fill+stroke Brasa `#FF7A2F` |
+| Refração | feixe incidente branco `#F5F5F7` (gradiente transparente→85%) entrando à esquerda; feixe de saída Brasa→âmbar (`#FF7A2F` 95% → `#F0B43C` 70% → transparente) |
+| Glow | drop-shadow Brasa @50% por trás do prisma (raio por variante) |
+
+- **Master vetorial:** `src/refrata/resources/brand/refrata4tv-symbol.svg` — exportação vetorial exata
+  do mark do protótipo (6 paths + filtro de glow + 2 gradientes lineares). Variantes 256/96/48 são
+  rasterizadas dele; o frame Figma "Logo · Refrata4TV" saiu do canvas no restore de 2026-12-13, então
+  o master do repo é a fonte canônica até o frame ser recriado.
+- **Aplicação no produto:** top bars (tile da marca 48×48) e slots de identidade (cartão Sobre 96×96).
+  Headers de página permanecem limpos (sem ícone junto ao título).
+- **Regras:** nunca recolorir o prisma; Brasa/espectro persistem entre tema escuro e claro (o ícone não
+  tem versão clara); ao lado do símbolo, sempre "LucsLabs Studios"; crédito de independência da
+  VideoLAN visível nos materiais.
+- A composição completa e a decisão estão registradas em `docs/fork-draft-spec.md` §7.
+
 ## Regerar
 
 ```powershell

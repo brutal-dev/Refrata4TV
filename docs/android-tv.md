@@ -2,7 +2,8 @@
 
 Fork do [Refrata](https://github.com/LucsLabsStudios/refrata) (GPL-3.0, © LucsLabs Studios) adaptado
 para Android TV com navegação D-pad e UI 10-foot. Este documento é o plano de port; o protótipo
-visual vive no Figma ("fork draft", página 03 · Telas, frames 02–20).
+visual vive no Figma ("fork draft", página 03 · Telas, frames 02–21). A proposta de design completa
+está em [`fork-draft-spec.md`](fork-draft-spec.md).
 
 ## Estratégia (decidida 2026-12-12): opção A — PySide6-android
 
@@ -42,6 +43,7 @@ reaproveita o design system mapeado no protótipo (tokens, pills, cards, tabs).
 | 16–18 · Players | `PlayerView.qml`, `MusicStage.qml` | transporte 72/96/72; Chromecast; slider de velocidade 0.25–3× |
 | 19 · Diálogos | `Toast.qml`/menus | confirmar destrutiva com duplo passo |
 | 20 · Vazios | estados de `library.py` | 3 estados com CTA |
+| 21 · Player · buffering | `PlayerView.qml` (overlay) | estado de loading: scrim glass + spinner, controles ocultos |
 
 ## Diretrizes de UI herdadas do protótipo
 
@@ -50,24 +52,27 @@ reaproveita o design system mapeado no protótipo (tokens, pills, cards, tabs).
 - Contraste WCAG AA+: texto ≥4.5:1, componentes ≥3:1; estado nunca só por cor.
 - Marca: ícone do fork (play-prism com refração Brasa→âmbar) apenas em top bars e slots de
   identidade; nunca recolorir o prisma original; crédito "LucsLabs Studios" visível.
+
 ## Buffering de rede (streaming)
 
-Configuracao em Ajustes > Reproducao > `Streaming de rede` (segmented: Auto/Leve/Padrao/Pesado).
+Configuração em Ajustes › Reprodução › `Streaming de rede` (segmented: Auto/Leve/Padrão/Pesado).
 
-- Mapeamento libVLC: media option `:network-caching=<ms>` � Leve=300, Padrao=1000, Pesado=3000,
-  Auto=omitido (default do VLC). Aplicada na abertura da midia; QSettings `streaming/network-caching`.
-- Estado de carregamento: frame `21 � Player � buffering` do prototipo (controles ocultos, scrim
-  glass 0.70, spinner accent + `Carregando�`); no player Android TV, overlay equivalente sobre o
+- Mapeamento libVLC: media option `:network-caching=<ms>` — Leve=300, Padrão=1000, Pesado=3000,
+  Auto=omitido (default do VLC). Aplicada na abertura da mídia; QSettings `streaming/network-caching`.
+- Estado de carregamento: frame `21 · Player · buffering` do protótipo (controles ocultos, scrim
+  glass 0.70, spinner accent + `Carregando…`); no player Android TV, overlay equivalente sobre o
   SurfaceView, D-pad permanece ativo, sem uso de status-error (role neutro de loading).
 - v2 fora do escopo: cache adaptativo em stall, hint de stream na tela Streams.
 
 ## Legendas: cor e tamanho da caixa de fundo (2026-12-13)
 
-Em Ajustes > Legendas > "Aparencia da legenda", alem de "Caixa de fundo" (Nenhuma/Caixa/Half):
-- "Cor da caixa": swatches Preto/Branco/Carbono/Grafite (cor do fundo atras do texto da legenda).
-- "Tamanho da caixa": slider percentual (extensao/padding do fundo ao redor do texto).
+Em Ajustes › Legendas › "Aparência da legenda", além de "Caixa de fundo" (Nenhuma/Caixa/Half):
 
-Mapeamento (port): cor e padding sao aplicados pelo renderizador de legendas no player (estilo
-ASS/SSA ou overlay Qt, conforme a implementacao do fork). Persistencia QSettings
-"subtitles/background-color" e "subtitles/background-size". "Caixa de fundo" controla
-presenca/opacidade; cor e tamanho sao ortogonais (aplicados com a caixa ativa).
+- "Cor da caixa": swatches Preto/Branco/Carbono/Grafite (cor do fundo atrás do texto da legenda);
+  anel text-faint nos swatches para legibilidade sobre o card.
+- "Tamanho da caixa": slider percentual (extensão/padding do fundo ao redor do texto).
+
+Mapeamento (port): cor e padding são aplicados pelo renderizador de legendas no player (estilo
+ASS/SSA ou overlay Qt, conforme a implementação do fork). Persistência QSettings
+`subtitles/background-color` e `subtitles/background-size`. "Caixa de fundo" controla
+presença/opacidade; cor e tamanho são ortogonais (aplicados com a caixa ativa).
