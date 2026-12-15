@@ -200,6 +200,14 @@
   **GEOMETRY PASSES COMPLETE (02/04/05/06/07/08/16/18 + top bar).** Remaining fidelity residuals
   are data floors only (real library/history/queue vs mock content), documented per screen.
   Next: user validation of the artifacts, then QA gates (sdlc-qa) and the S0.1 Android toolchain.
+- **Step-1 validation pass (2026-12-15, `29017c2`):** cross-validated every strip + targeted
+  ref-vs-capture crops (02 hero, 04 sort, 07 input, 08 header, 16 actions). Fixed: 04 Nome/
+  Tamanho icons un-swapped + bright chip labels + full-opacity icons; 16 action-row buttons
+  filled surface2 (frame shows filled, not outline); 08 day label bold. Title-weight
+  experiment: crops suggested heavier than Font.Light and the ink ratio (1.81x) pointed at
+  700, but whole-frame means AND title-band RMSE (Light 34-55, Demi/Bold 46-64) say Light is
+  the pixel truth — the crop impression was the reference's AA halo. Light kept. Best-so-far
+  means: 02 5.44 / 04 8.57 / 05 4.83 / 06 5.2 / 07 3.91 / 08 7.13 / 16 6.0 / 18 2.35.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
