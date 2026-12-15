@@ -377,7 +377,7 @@ pending approval, not fixed. The light frames and the icon frame left the canvas
 the light rebuild starts from the policy captures in `design/baseline/claro/` and the icon master
 lives in the repo.
 
-## Baseline v4–v7 and fixes (2026-12-13)
+## Baseline v4–v8 and fixes (2026-12-13/14)
 
 - **(c)** Brand icon replicated in the 18 dark screens that lacked it (clone of the 6 vectors of
   `02 · Home` at (85,32)–(123,58)); census v4; 4× zoom verified on 04/12/16.
@@ -389,6 +389,10 @@ lives in the repo.
 - **(f)** Highlight of the 10 segmented with `cornerRadius=16` (same as 09's highlight; geometry does
   not change the census).
 - **(g)** Subtitles feature (see section below); census v7.
+- **(h)** Brand mark removed from the 3 player screens (16/17/18): the mark floated over the media,
+  violating §7.3 (mark only in top bars and identity slots; players have no top bar). Explicit user
+  approval (reported on 16, scope extended to 17/18); 6 vectors deleted per screen; census v8;
+  Gate C (4× zoom top-left + full frames) passed on all three.
 
 ## Feature: network buffering (2026-12-13)
 

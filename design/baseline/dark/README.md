@@ -86,3 +86,12 @@ zero-dim glyph traces with stroke.
   screenshots, which show the pt-BR localization.
 - **2026-12-14 (b)** — pt-BR README mirror restored by user decision (`README.pt-BR.md`), linked
   after Brand in `README.md`; docs remain English-only.
+- **2026-12-14 (h)** — **brand mark removed from the 3 player screens** (bug reported by the user on
+  16, scope extended to 17/18 with explicit approval): the mark (6 vectors @ (85,32)–(123,58)
+  screen-relative) floated over the media, violating §7.3 (mark only in top bars and identity slots —
+  players have no top bar). The 6 vectors were deleted from `16 · Player · vídeo` (13:180),
+  `17 · Player · painéis` (13:205) and `18 · Player · música` (13:239). 21 · buffering already had
+  the mark hidden (`visible=false`, entry (e)) — left as-is. Gate C on all three: 4× zoom of the
+  top-left region clean; full frames intact. Census deltas per screen: `2a2b32` −3, `0c0d10` −1,
+  `ff7a2f` −2 (solid paints of the 6 vectors; the 2 gradient vectors contributed only strokes).
+  Captures re-done; census v8 = 20 frames.
