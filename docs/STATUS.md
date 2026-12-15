@@ -78,6 +78,18 @@
   until S4) and rescans once. Smoke: scan finds the demo wav; zero QML errors with library present
   and null; 53 tests + lint gate green. Still open in S2/S3: on-screen TV keyboard + streams slice,
   history day-grouping, RF-14/17/19, frames 17/18 panels, S4 Ajustes.
+- **Music stage + overlay-import fix (2026-12-15, `2afae98`):** audio now opens its own stage —
+  `MusicPlayer.qml` implements frame 18 (13:239: glow backdrop, 5-cover carousel 200/260/340/260/200
+  with centre ring, glass dock 1400×96 r32 with 78px accent play, now-playing well, eq, volume) and
+  TvShell routes by `player.isAudio`. Two real bugs surfaced: `PlayerOverlay.qml` imported
+  `"../VideoPipeline.qml"` — invalid QML (imports take no file path), so **the video overlay had
+  never loaded** since S3 (the engine smoke was Python-level only); now a directory import
+  (`import "../"`). Stub player methods were plain defs (invisible to QML without `@Slot`) and
+  `addSink` needed the Engine's `QObject` type; the overlay info line is assembled from
+  `videoWidth/Height/Fps` (Engine has no `videoInfo` string). Smoke: wav → music stage, gif →
+  video overlay, zero QML errors; 53 tests + lint gate green. Open: pixel-level visual diff of the
+  music stage (multi-monitor BitBlt/gdigrab capture returns zeros now — first capture did show the
+  stage; user re-test pending), dock shuffle/repeat/queue buttons are visual placeholders.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
