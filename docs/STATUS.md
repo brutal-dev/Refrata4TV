@@ -369,3 +369,26 @@
   cp311 (x86_64 + aarch64), NDK r28c + SDK via the pyside-setup download script. The
   Windows-side Android SDK (cmdline-tools for the x86_64 emulator + adb) download was
   interrupted by the reboot and resumes idempotently after it.
+
+- **S0.1 toolchain up (2026-12-15, post-reboot):** WSL2 Ubuntu live; deploy venv outside the
+  project on uv-managed CPython 3.11 (the 6.8.3 android_deploy tool refuses host Python > 3.11
+  and the 6.8.3 android wheels are cp311 — the whole 6.8.x leg is pinned to 3.11); wheels
+  6.8.3 (x86_64+aarch64) downloaded; NDK r28c + SDK via the pyside-setup **v6.8.3-tagged**
+  download script into `~/.pyside6_android_deploy`; Windows SDK + x86_64 AVD `refrata4tv`
+  (tv_1080p) created and **boot verified** (`sys.boot_completed=1`). `pyside6-android-deploy
+  --dry-run` passes with project_dir = `packaging/android-deploy/` (app ships as the refrata
+  wheel installed into the deploy venv; desktop-only modules therefore do not block packaging
+  — the 5.4 cleanup slice retires them for real) and `--extra-modules Quick,Controls,Layouts`
+  (the QML scanner cannot see QML inside the wheel). Known packaging wart recorded here until
+  5.4 lands: extra-modules is a guess-able list, and the tool's get_ast crashes with an
+  UnboundLocalError instead of reporting a SyntaxError (a UTF-8 BOM in the entry file tripped
+  it; the entry is now BOM-free). buildozer refuses to run as root (interactive prompt, EOF
+  under the tool's check_call, and stdin does not reach it even piped); the dev loop therefore
+  runs as a dedicated non-root WSL user `dev` (default user via /etc/wsl.conf), created by
+  copying the root caches (venv/wheels/NDK) instead of re-downloading. First real x86_64
+  build started with --keep-deployment-files for inspection. Dev-loop discipline recorded
+  after repeated PowerShell quote mangling (nested quotes / `$`): every WSL/su command that
+  contains `$` or quotes lives in a script file under build/ (dev_build.sh, dev_preinstall.sh,
+  wsl_bootstrap.sh, emulator_verify.ps1), invoked plainly. Also: buildozer 1.5.0 runs
+  `pip install --user` (venvs refuse) — dev_preinstall.sh pre-installs its host-tool list into
+  the deploy venv; p4a needs host `zlib1g-dev`.
