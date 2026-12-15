@@ -39,3 +39,4 @@ native/target/
 packaging/android-deploy/.buildozer/
 packaging/android-deploy/bin/
 packaging/android-deploy/.gradle/
+packaging/android-deploy/deployment/
