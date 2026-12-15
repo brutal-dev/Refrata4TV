@@ -1,5 +1,4 @@
 ﻿import QtQuick
-import "../"   // directory import: Icon (QML imports take no file path with ../)
 
 // Frame 18 · Player · música (13:239), geometry taken node by node from the frozen frame:
 // header 100/140/200 centred; carousel anchored on the centre cover at x=1010 (the frame's
@@ -17,22 +16,19 @@ Item {
 
     signal backRequested()
 
-    // ---- backdrop: bg + accent radial glow (design ellipse 13:240 @(410,-150) 1100) ----
+    // ---- backdrop: bg + the frame's own glow, exported from Figma WITH its gaussian blur
+    // (QtSvg does not support feGaussianBlur, so the asset is a baked PNG; design bounds
+    // x 210..1710, y 0..1080 — the frame clips the blur's top). Asset is half-res; the
+    // gradient is smooth, upscale is lossless in practice.
     Rectangle { anchors.fill: parent; color: theme.bg }
-    Item {
-        width: 1100
-        height: 1100
-        x: (parent.width - 1100) / 2
-        y: -150
-        Rectangle {
-            anchors.fill: parent
-            radius: 550
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.22) }
-                GradientStop { position: 0.55; color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.07) }
-                GradientStop { position: 1.0; color: "transparent" }
-            }
-        }
+    Image {
+        x: 210
+        y: 0
+        width: 1500
+        height: 1080
+        source: "assets/glow.png"
+        fillMode: Image.Stretch
+        smooth: true
     }
 
     // ---- header (13:241/242/243) ----
@@ -127,27 +123,25 @@ Item {
             radius: 28
             color: theme.glassStrong
             focus: true
-            Icon { anchors.centerIn: parent; name: "prev"; size: 24 }
+            Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/prev.svg" }
             Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
             Keys.onReturnPressed: player.previous()
             Keys.onEnterPressed: player.previous()
         }
 
-        // play: glow rings 78/66 + accent 54, centre (121,48) = canvas (381,878)
+        // play: the frame's glow-ring SVGs (38:304/303) + accent disc (38:305), centre (121,48)
         Item {
             x: 82; y: 9
             width: 78; height: 78
-            Rectangle { anchors.centerIn: parent; width: 78; height: 78; radius: 39; color: "transparent"
-                        border.width: 1; border.color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.45) }
-            Rectangle { anchors.centerIn: parent; width: 66; height: 66; radius: 33; color: "transparent"
-                        border.width: 2; border.color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.75) }
+            Image { anchors.centerIn: parent; width: 78; height: 78; source: "assets/ring-78.png" }
+            Image { anchors.centerIn: parent; width: 114; height: 114; source: "assets/ring-66.png" }  // export bounds include the -36% glow spread
             Rectangle {
                 id: playBtn
                 anchors.centerIn: parent
                 width: 54; height: 54; radius: 27
                 color: theme.accent
                 focus: true
-                Icon { anchors.centerIn: parent; name: player.playing ? "pause" : "play"; size: 20; iconColor: theme.onAccent }
+                Image { anchors.centerIn: parent; width: 20; height: 20; source: player.playing ? "assets/pause.svg" : "assets/play.svg" }
                 Rectangle { anchors.fill: parent; radius: 27; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
                 Keys.onReturnPressed: player.togglePlay()
                 Keys.onEnterPressed: player.togglePlay()
@@ -161,7 +155,7 @@ Item {
             radius: 28
             color: theme.glassStrong
             focus: true
-            Icon { anchors.centerIn: parent; name: "next"; size: 24 }
+            Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/next.svg" }
             Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
             Keys.onReturnPressed: player.next()
             Keys.onEnterPressed: player.next()
@@ -179,7 +173,7 @@ Item {
                 radius: 10
                 color: theme.surface2
                 Image { anchors.fill: parent; anchors.margins: 2; source: player.artwork; fillMode: Image.PreserveAspectCrop; visible: source !== "" }
-                Icon { anchors.centerIn: parent; name: "music"; size: 20; iconColor: theme.textFaint; visible: player.artwork === "" }
+                Image { anchors.centerIn: parent; width: 20; height: 20; source: "assets/note.svg"; visible: player.artwork === "" }
             }
             Text {   // title (38:319 @(568,854) -> 68,6)
                 x: 68; y: 6
@@ -245,7 +239,7 @@ Item {
                 width: 48; height: 48
                 radius: 24
                 color: theme.glassStrong
-                Icon { anchors.centerIn: parent; name: modelData; size: 24 }
+                Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/" + modelData + ".svg" }
             }
         }
 
@@ -255,7 +249,7 @@ Item {
             width: 44; height: 44
             radius: 22
             color: theme.glassStrong
-            Icon { anchors.centerIn: parent; name: "vol2"; size: 22 }
+            Image { anchors.centerIn: parent; width: 22; height: 22; source: "assets/volume.svg" }
         }
         Item {
             x: 1272; y: 46
