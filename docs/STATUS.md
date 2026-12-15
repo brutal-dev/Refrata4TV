@@ -153,6 +153,16 @@
   (real history != mock titles/days). Data gap: history rows carry no category ("Filmes"), so
   the mock's per-row category is omitted until the model exposes it. Next: 06-aseguir (7.81),
   16 (6.73), 05 (6.38), 02 (6.11), then the top-bar brand-mark pass.
+- **Frame-06 pass (2026-12-15, `2ef5174`):** Queue.qml rewritten node-by-node from 19:134 —
+  header 150/186/262; shuffle/repeat icon-only buttons (28px icons, 56px hits) @(1480/1540,196),
+  Limpar fila 168x56 @(1672,180); rows 1760x88 @(80, 320+100n): current line accent-soft +
+  equalizer bars (47:118-121) + accent title (measured on the reference), index @(32,30) 20px
+  elsewhere, thumb 56x56 @(88,16) + note 28, title 22 Bold @(170,16), sub 18 @(170,50); hint
+  @(80,850) 16px. Vectors as assets: note28/shuffle28/repeat28. The tvshell STUB now seeds the
+  demo queue at bootstrap (harness behavior) so queue screens capture with rows; the real engine
+  starts empty. Data gap: queue entries carry no artist, mock shows one. Fidelity:
+  **06 7.81 -> 5.21** (p95 11.67). Next: 04 (8.62, data-driven thumbs), 08 (7.15), 16 (6.73),
+  05 (6.26), 02 (6.11), then the top-bar brand-mark pass.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
