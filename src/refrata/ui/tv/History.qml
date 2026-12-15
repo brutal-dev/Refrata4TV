@@ -1,8 +1,13 @@
 import QtQuick
-import QtQuick.Layouts
 
-// Frame 08 · Histórico: real data — settings.historyAll (HistoryPageModel, paged from the
-// SQLite store, newest first). Resume chip + play count per row; Enter resumes the file.
+// Frame 08 · Histórico (19:240), geometry node by node from the frozen frame:
+// header 150/186/262; search box 419x56 @(1180,190) (icon 22 @(20,17), placeholder @(56,16) 20px);
+// Limpar histórico 217x56 @(1623,190) (icon 20 @(24,18), label @(54,17) 18px); day sections
+// ("Hoje"/"Ontem"/"Segunda-feira, 7 de dezembro") 26px at 288/587/808 with rows 1760x64 step 78
+// (thumb 84x47 @(18,8) + film icon 22, title @(130,9) 22 Bold, sub @(130,38) 18, resume chip
+// h36 ending x=1640, count @(1660,21.5) 18); hint @(80,1016) 16px. Real data — settings.historyAll
+// (HistoryPageModel, paged, role "day" = local YYYY-MM-DD). The mock's per-row category ("Filmes")
+// is not in the history rows; omitted until the model exposes it.
 Item {
     id: root
 
@@ -13,75 +18,148 @@ Item {
         var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60
         return (h > 0 ? h + ":" + (m < 10 ? "0" + m : m) : "" + m) + ":" + (r < 10 ? "0" + r : r)
     }
+    function hhmm(ts) {
+        if (!ts) return ""
+        return Qt.formatTime(new Date(ts * 1000), "HH:mm")
+    }
+    function dayLabel(day) {   // "YYYY-MM-DD" -> "Hoje" / "Ontem" / "Segunda-feira, 7 de dezembro"
+        if (!day) return ""
+        var d = new Date(day + "T00:00:00")
+        var now = new Date()
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+        var diff = Math.round((today - d) / 86400000)
+        if (diff === 0) return "Hoje"
+        if (diff === 1) return "Ontem"
+        var dias = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira",
+                    "Sexta-feira", "Sábado"]
+        var meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
+                     "setembro", "outubro", "novembro", "dezembro"]
+        return dias[d.getDay()] + ", " + d.getDate() + " de " + meses[d.getMonth()]
+    }
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 48
-        anchors.topMargin: 144   // 96 top bar (part of the frozen frame) + 48 margin
-        spacing: 16
+    // ---- header (19:263/264/265) ----
+    Text { x: 80; y: 150; text: "HISTÓRICO"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
+    Text { x: 80; y: 186; text: "Assistidos"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.tvDisplayFont }
+    Text {
+        x: 80; y: 262
+        text: (typeof settings !== "undefined" && settings.historyAll)
+              ? settings.historyAll.count + " itens, guardados para sempre neste dispositivo"
+              : "guardados para sempre neste dispositivo"
+        color: theme.textDim; font.pixelSize: 20
+    }
 
-        RowLayout {
-            Layout.fillWidth: true
-            ColumnLayout { spacing: 6
-                Text { text: "HISTÓRICO"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
-                Text { text: "Assistidos"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.tvDisplayFont }
-                Text { text: "guardado neste dispositivo"; color: theme.textDim; font.pixelSize: 22 }
+    // ---- search box (19:266 @(1180,190) 419x56) ----
+    Rectangle {
+        x: 1180; y: 190
+        width: 419; height: 56
+        radius: 28
+        color: theme.surface
+        border.width: 1
+        border.color: theme.strokeStrong
+        Image { x: 20; y: 17; width: 22; height: 22; source: "assets/search.svg" }
+        Text { x: 56; y: 16; text: "Buscar no histórico"; color: theme.textFaint; font.pixelSize: 20 }
+    }
+
+    // ---- clear history (52:116 @(1623,190) 217x56) — double confirm lands with the settings slice ----
+    Rectangle {
+        id: clearBtn
+        x: 1623; y: 190
+        width: 217; height: 56
+        radius: 28
+        color: "transparent"
+        border.width: 1
+        border.color: theme.strokeStrong
+        focus: true
+        Image { x: 24; y: 18; width: 20; height: 20; source: "assets/trash.svg" }
+        Text { x: 54; y: 17; text: "Limpar histórico"; color: theme.text; font.pixelSize: 18 }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+    }
+
+    // ---- day sections + rows (ListView section on role "day") ----
+    // The section delegate always carries 20px of top pad, so the list starts 20px above the
+    // first section (268) to land "Hoje" at the design y=288.
+    ListView {
+        id: histList
+        x: 80; y: 268
+        width: 1760; height: 732
+        clip: true
+        focus: true
+        spacing: 0
+        model: settings.historyAll
+
+        section.property: "day"
+        section.criteria: ViewSection.FirstItem
+        section.delegate: Item {
+            width: 1760
+            height: 65   // 20 top pad (0 for the first section via the list origin) + 31 label + 14 gap
+            Text {
+                y: 20
+                text: root.dayLabel(section)
+                color: theme.text; font.pixelSize: 26
             }
-            Item { Layout.fillWidth: true }
-            Rectangle { width: 320; height: 56; radius: 28; color: theme.surface; border.width: 1; border.color: theme.strokeStrong
-                RowLayout { anchors.fill: parent; anchors.margins: 16; spacing: 8
-                    Text { text: "⌕"; color: theme.textDim; font.pixelSize: 22 }
-                    Text { text: "Buscar no histórico"; color: theme.textFaint; font.pixelSize: 20 } } }
-            Rectangle { width: clearT.implicitWidth + 48; height: 56; radius: 28; color: "transparent"; border.width: 1; border.color: theme.strokeStrong
-                Text { id: clearT; anchors.centerIn: parent; text: "🗑  Limpar histórico"; color: theme.text; font.pixelSize: 22 } }
         }
 
-        ListView {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            focus: true
-            keyNavigationEnabled: true
-            spacing: 8
-            clip: true
-            model: settings.historyAll
-            delegate: Rectangle {
-                width: ListView.view.width
-                height: 72
-                radius: 12
+        delegate: Item {
+            required property int index
+            required property var modelData
+            width: 1760; height: 78   // 64 row + 14 gap to the next delegate
+            Rectangle {
+                width: 1760; height: 64
+                radius: 14
                 color: theme.surface
                 focus: true
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 14
-                    Rectangle { width: 48; height: 48; radius: 10; color: theme.surface2
-                        Text { anchors.centerIn: parent; text: "🎞"; color: theme.textFaint; font.pixelSize: 20 } }
-                    ColumnLayout { spacing: 2
-                        Text { text: modelData.title; color: theme.text; font.pixelSize: 22; font.weight: Font.Bold }
-                        Text {
-                            text: modelData.done ? "assistido até o fim"
-                                                 : "parou em " + root.fmt(modelData.pos) + " de " + root.fmt(modelData.len)
-                            color: theme.textDim; font.pixelSize: 18
-                        }
-                    }
-                    Item { Layout.fillWidth: true }
-                    Rectangle { visible: !modelData.done && modelData.len > 0
-                        width: chipT.implicitWidth + 24; height: 32; radius: 16; color: theme.accentSoft
-                        Text { id: chipT; anchors.centerIn: parent; text: root.fmt(modelData.pos); color: theme.accent; font.pixelSize: 18; font.weight: Font.Bold } }
-                    Text { text: modelData.plays + "×"; color: theme.textDim; font.pixelSize: 18 }
+                Rectangle {   // thumb 84x47 @(18,8) (19:272) + film icon 22 (22:231)
+                    x: 18; y: 8
+                    width: 84; height: 47
+                    radius: 10
+                    color: theme.surface2
+                    Image { anchors.centerIn: parent; width: 22; height: 22; source: "assets/filmframe.svg" }
                 }
-                Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+                Text {   // title @(130,9) h27 -> 22 Bold (19:273)
+                    x: 130; y: 9
+                    text: modelData.title
+                    color: theme.text; font.pixelSize: 22; font.weight: Font.Bold
+                }
+                Text {   // sub @(130,38) h21 -> 18 (19:274)
+                    x: 130; y: 38
+                    text: root.hhmm(modelData.last) + " · " +
+                          (modelData.done ? "assistido até o fim"
+                                          : "parou em " + root.fmt(modelData.pos) + " de " + root.fmt(modelData.len))
+                    color: theme.textDim; font.pixelSize: 18
+                }
+                Rectangle {   // resume chip, ends x=1640 (19:275 @(1575,14) 65x36)
+                    visible: !modelData.done && modelData.len > 0
+                    height: 36
+                    width: chipT.implicitWidth + 32
+                    x: 1640 - width
+                    y: 14
+                    radius: 18
+                    color: theme.accentSoft
+                    Text { id: chipT; anchors.centerIn: parent; text: root.fmt(modelData.pos); color: theme.accent; font.pixelSize: 16; font.weight: Font.Bold }
+                }
+                Text {   // count @(1660,21.5) h21 -> 18 (19:277)
+                    x: 1660; y: 21.5
+                    text: modelData.plays + "×"
+                    color: theme.textDim; font.pixelSize: 18
+                }
+                Rectangle { anchors.fill: parent; radius: 14; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
                 Keys.onReturnPressed: root.playRequested(modelData.path)
                 Keys.onEnterPressed: root.playRequested(modelData.path)
             }
         }
+    }
 
-        Text {
-            visible: settings.historyAll.rowCount === 0
-            Layout.fillWidth: true
-            text: "Nada assistido ainda — o histórico guarda posições e contagens neste dispositivo."
-            color: theme.textDim
-            font.pixelSize: 22
-        }
+    Text {
+        visible: typeof settings !== "undefined" && settings.historyAll && settings.historyAll.rowCount === 0
+        x: 80; y: 333
+        text: "Nada assistido ainda — o histórico guarda posições e contagens neste dispositivo."
+        color: theme.textDim; font.pixelSize: 20
+    }
+
+    // ---- hint (19:316 @(80,1016) h19 -> 16px) ----
+    Text {
+        x: 80; y: 1016
+        text: "Retomar: OK na entrada continua do ponto salvo. Dupla confirmação para limpar tudo."
+        color: theme.textDim; font.pixelSize: 16
     }
 }
