@@ -1,16 +1,16 @@
-# Refrata4TV — "fork draft": screen analysis and Android TV adaptation spec
+# Refrata4TV — "fork project": screen analysis and Android TV adaptation spec
 
 > **Mandatory QA:** verification gates (node-by-node WCAG contrast, geometric sanity, visual scale)
 > live in `ui-ux-agent-spec.md` (same directory as the working draft). No delivery is declared
 > verified without passing them.
 
-> **Status (2026-12-14):** dark prototype complete with **23 frames (02–23)** + `01 · Tokens`,
+> **Status (2026-12-14):** dark prototype complete with **22 frames (02–23)** + `01 · Tokens`,
 > locked (view-only); baseline frozen in `design/baseline/dark/` (captures + palette census
 > **v9**); the light theme was removed on 2026-12-14 (dark is the single theme); fork icon
 > replicated in all top bars with a vector master in
 > `src/refrata/resources/brand/refrata4tv-symbol.svg`; TV features already designed: network
 > buffering (frame 21), subtitle background box (color/size) and library search (frames 22–23);
-> port on branch `tv-android`,
+> port on branch `main` (TV-only since the 2026-12-15 reorg),
 > phase 0.1 (Qt for Android/p4a toolchain) pending. This document is the canonical proposal inside
 > the repo; the external working draft remains in `refrata-tv-fork-draft-spec.md` outside the
 > repository.
@@ -177,14 +177,14 @@ discarded. See the decisions-log entry *Light theme removed (2026-12-14)*.
 
 ---
 
-## 4. "Fork draft" prototype frames
+## 4. "Fork project" prototype frames
 
 Canvas: **1920×1080** (Full HD TV), with a safe-area guide (margin 5% ≈ 96px horizontal / 54px
 vertical).
 
 | Frame | Content |
 |---|---|
-| 00 · Cobertura | fork draft cover: prism symbol + "Refrata TV — fork draft" + LucsLabs Studios base |
+| 00 · Cobertura | fork project cover: Refrata4TV brand mark + "FORK PROJECT · ANDROID TV" + LucsLabs Studios base |
 | 01 · Tokens | variable collection (semantic dark colors, accents, status, type scale, radii) |
 | 02 · Home | top bar + hero banner "Continue watching" (accent progress) + rows: Recently played, Recently added, To listen; discreet stat card |
 | 03 · Home · foco | same frame with a focused card (accent ring + scale) to document the focus state |
@@ -313,6 +313,19 @@ Vector SVG composition (layers, back to front):
 - **Repo master (2026-12-14):** `src/refrata/resources/brand/refrata4tv-symbol.svg` — exact vector
   export of the mark (6 paths + glow filter + 2 linear gradients). The Figma icon frame left the
   canvas in the restore; the repo master is the canonical source until the frame is rebuilt.
+
+### 7.4 Icon asset gaps that affect the app (tracked 2026-12-15, user report)
+The cover (`00 · Cobertura`) is a prototype identity sheet and feeds nothing in the app; the icon
+gaps that **do** reach the product are tracked here (fix = S1/S4 + packaging, not the cover):
+- **About card (Sobre):** `src/refrata/ui/SettingsPage.qml` still loads the pre-fork
+  `brand/icon-96.png` in the 96×96 slot; §7.3 requires the fork mark there. Export a 96×96 (and
+  256/1024) PNG from the repo master or bind the SVG — S1/S4.
+- **Rail / OS association:** `Sidebar.qml` (`icon-256.png`) and `assoc.py` are desktop-only and leave
+  with the cleanup slice (`docs/04-backend.md` §5.4); the TV build does not consume them.
+- **Packaging:** `tv_banner` / `ic_launcher` are still placeholders (manifest "TV banner pending") —
+  export the fork mark at the required sizes in the packaging slice (S4).
+- **Cover (this page):** fixed per user option C (2026-12-15) — see the changelog below. Outside the
+  frozen baseline set (02–23 + `01 · Tokens`), so no baseline capture changes.
 
 ---
 
@@ -445,7 +458,8 @@ Technical (port): color/padding via the subtitle renderer (ASS/SSA or Qt overlay
   gallery and phase roadmap. Documentation prose is English; a pt-BR README mirror is kept at the repo
   root by user decision (2026-12-14, linked after Brand in `README.md`). The prototype UI stays
   localized in pt-BR.
-- This proposal brought into the repo as `docs/fork-draft-spec.md` (canonical source in the project).
+- This proposal brought into the repo as `docs/fork-project-spec.md` (canonical source in the
+  project; renamed from `fork-draft-spec.md` on 2026-12-15 — user decision).
 - `docs/brand.md` gains the Refrata4TV icon section; vector master in
   `src/refrata/resources/brand/refrata4tv-symbol.svg` (exported from the prototype on 2026-12-14).
 - `docs/android-tv.md` with encoding fixed and the frame 21 mapping row.
@@ -472,3 +486,21 @@ no light mode is planned.
   rule is ≥56px (`docs/android-tv.md` UI guidelines + requirements); the 48px figure was a draft
   inconsistency. User decision at step-5 closure (2026-12-14); flagged in `docs/STATUS.md` and
   `docs/05-frontend.md` §5/W5.
+
+## Rename to "fork project" + cover icon gap (2026-12-15)
+
+- User decision: the project is no longer called "fork draft" — renamed to **"fork project"**
+  everywhere. This file moved `docs/fork-draft-spec.md` → `docs/fork-project-spec.md`; in-repo
+  references updated (README EN + pt-BR mirror, `docs/README.md`, `android-tv.md`, `brand.md`,
+  `01/03/05/06` docs, ADR-0002, `STATUS.md`). Historical entries above keep the old file name.
+  The external working draft (`refrata-tv-fork-draft-spec.md`, outside the repo) keeps its own
+  name. Stale fact fixed in the status block: the port lives on `main` (TV-only branch, 2026-12-15
+  reorg), not `tv-android`.
+- Cover icon gap (user report): `00 · Cobertura` (frame `7:2`) still carried the pre-fork icons
+  (`logo-lucslabs` 240×240 + `symbol-lucslabs` 120×120) while the 19 screens received the fork
+  mark in their top bars on 2026-12-13. User approved the fix (option **C**: fix the cover +
+  track the app-side icon gaps → §7.4), including the cover text rename
+  "FORK DRAFT · ANDROID TV" → "FORK PROJECT · ANDROID TV". Hero slot rebuild from the repo master
+  (top-bar pattern) is authorized; the symbol slot variant (bare mark vs removal) awaits the user's
+  answer. The cover is outside the frozen baseline set (02–23 + `01 · Tokens`), so no baseline
+  capture changes.

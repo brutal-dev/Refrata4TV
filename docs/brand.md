@@ -64,7 +64,7 @@ The fork gets its own composition that keeps the brand prism and puts it inside 
 - **Rules:** never recolor the prism; Brasa/spectrum persist as the single brand accent (the icon has
   no theme variants); next to the symbol, always "LucsLabs Studios"; the VideoLAN independence
   credit stays visible in materials.
-- Full composition and decision are recorded in `docs/fork-draft-spec.md` §7.
+- Full composition and decision are recorded in `docs/fork-project-spec.md` §7.
 
 ## Regenerate
 

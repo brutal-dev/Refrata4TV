@@ -6,7 +6,7 @@ screenshots and Figma node names keep the pt-BR literals.
 
 | Guide | Contents |
 |---|---|
-| [Fork proposal (Refrata4TV)](fork-draft-spec.md) | Design system, screen inventory, TV navigation model, fork icon, AV1/Chromecast priorities, decisions log |
+| [Fork proposal (Refrata4TV)](fork-project-spec.md) | Design system, screen inventory, TV navigation model, fork icon, AV1/Chromecast priorities, decisions log |
 | [Android TV port](android-tv.md) | Strategy, phases, prototype→code mapping, TV features (buffering, subtitle box) |
 | [Development guide](development.md) | Running from source, tests, packaging, releases, update signing, bundled components |
 | [Architecture](architecture.md) | Modules, the video path, startup and data |

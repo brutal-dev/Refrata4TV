@@ -15,7 +15,7 @@ bar, anel de foco no lugar de hover, margens overscan-safe e alvos ≥56 px.
 [![Fork de: Refrata 2.2.1](https://img.shields.io/badge/fork%20de-Refrata%202.2.1-FF7A2F)](https://github.com/LucsLabsStudios/refrata)
 [![Alvo: Android TV](https://img.shields.io/badge/alvo-Android%20TV%20%2F%20Google%20TV-555)](docs/android-tv.md)
 
-[Proposta](docs/fork-draft-spec.md) · [Plano de port](docs/android-tv.md) · [Marca](docs/brand.md) · [English](README.md)
+[Proposta](docs/fork-project-spec.md) · [Plano de port](docs/android-tv.md) · [Marca](docs/brand.md) · [English](README.md)
 
 </div>
 
@@ -106,7 +106,7 @@ Refrata4TV/
 
 | Guia | Conteúdo |
 |---|---|
-| [Proposta do fork](docs/fork-draft-spec.md) | Design system, inventário de telas, modelo de navegação, ícone do fork, prioridades AV1/Chromecast, log de decisões |
+| [Proposta do fork](docs/fork-project-spec.md) | Design system, inventário de telas, modelo de navegação, ícone do fork, prioridades AV1/Chromecast, log de decisões |
 | [Port para Android TV](docs/android-tv.md) | Estratégia, fases, mapeamento protótipo→código, features de TV |
 | [Marca](docs/brand.md) | Conceito do prisma, ícone Refrata4TV, paleta e regras de assets |
 | [Guia de desenvolvimento](docs/development.md) | Rodar pelo código, testes, empacotamento (upstream) |

@@ -5,7 +5,7 @@
 > the Qt/Android toolchain** (S0.1) and are **deferred with the verification plan in §7**. Nothing
 > below claims a verified UI.
 > **Read before:** `docs/01-requisitos.md`, `docs/03-arquitetura.md`, `docs/04-backend.md`,
-> `docs/fork-draft-spec.md` (§2–§4), `docs/android-tv.md` (mapping), `design/baseline/dark/` (v13).
+> `docs/fork-project-spec.md` (§2–§4), `docs/android-tv.md` (mapping), `design/baseline/dark/` (v13).
 
 ## 1. Scope & outcome
 
@@ -96,7 +96,7 @@ drop ingestion → system picker intent.
 - **W5 · 10-foot scale.** Canvas 1920×1080; overscan-safe margins ~5% (≈96 px horizontal / 54 px
   vertical); minimum type ~24 px equivalent (today 12–13 px); **targets ≥56 px**. Note: spec §2 draft
   said "≥48 px" — amended to ≥56 px on 2026-12-14 (user decision; changelog entry "Target-size
-  correction" in `docs/fork-draft-spec.md`). Interacts with `uiScale` (70–100%) and the frozen type
+  correction" in `docs/fork-project-spec.md`). Interacts with `uiScale` (70–100%) and the frozen type
   scale.
 - **W6 · Tokens.** `theme.py` (dark-only since S1a) is the single source; semantic tokens per spec §4
   (`surface/*`, `text/*`, `accent/primary #FF7A2F`, `status/*`). **No loose hex in QML.** Frozen

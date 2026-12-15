@@ -1,7 +1,7 @@
 # 01 — Requirements (Refrata4TV)
 
 > **Status:** draft for approval (step 1 of the SDLC pipeline).
-> **Sources:** interview rounds 1–3 (2026-12-14), `docs/android-tv.md`, `docs/fork-draft-spec.md`,
+> **Sources:** interview rounds 1–3 (2026-12-14), `docs/android-tv.md`, `docs/fork-project-spec.md`,
 > `README.md`, upstream Refrata v2.2.1 code (`src/refrata/`). Prototype: 22 locked dark frames
 > (Figma page `03 · Telas`, frames 02–23) + `01 · Tokens`; captures in `design/baseline/dark/`.
 > **Language:** documentation prose is English; pt-BR UI literals appear in code spans.

@@ -15,7 +15,7 @@ navigation, focus rings instead of hover, overscan-safe margins and targets ≥5
 [![Fork of: Refrata 2.2.1](https://img.shields.io/badge/fork%20of-Refrata%202.2.1-FF7A2F)](https://github.com/LucsLabsStudios/refrata)
 [![Target: Android TV](https://img.shields.io/badge/target-Android%20TV%20%2F%20Google%20TV-555)](docs/android-tv.md)
 
-[Proposal](docs/fork-draft-spec.md) · [Port plan](docs/android-tv.md) · [Brand](docs/brand.md) · [Português](README.pt-BR.md)
+[Proposal](docs/fork-project-spec.md) · [Port plan](docs/android-tv.md) · [Brand](docs/brand.md) · [Português](README.pt-BR.md)
 
 </div>
 
@@ -105,7 +105,7 @@ Refrata4TV/
 
 | Guide | Contents |
 |---|---|
-| [Fork proposal](docs/fork-draft-spec.md) | Design system, screen inventory, navigation model, fork icon, AV1/Chromecast priorities, decisions log |
+| [Fork proposal](docs/fork-project-spec.md) | Design system, screen inventory, navigation model, fork icon, AV1/Chromecast priorities, decisions log |
 | [Android TV port](docs/android-tv.md) | Strategy, phases, prototype→code mapping, TV features |
 | [Brand](docs/brand.md) | Prism concept, Refrata4TV icon, palette and asset rules |
 | [Development guide](docs/development.md) | Running from source, tests, packaging (upstream) |

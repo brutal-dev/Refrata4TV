@@ -8,12 +8,31 @@
   removed from `requirements.txt`; module/QML removal = S0.1/S1 cleanup slice — full worklist in
   `docs/04-backend.md` §5.4), **OBS-04 tracked** post-v1. Suite: 53 tests green; ruff + compileall
   clean. AI review ≠ pentest (noted). Ready for step 8 (`sdlc-devops`) on approval.
+- **Design gap found (2026-12-15, user report) — fix authorized (option C) + rename, canvas fix
+  pending:** Figma page `00 · Cobertura` (frame `7:2`) still carries the pre-fork icons —
+  `logo-lucslabs` (240×240, old app tile) and `symbol-lucslabs` (120×120, upstream prism) — instead
+  of the Refrata4TV mark. The 19 screens got the fork mark in their top bars on 2026-12-13 (pattern:
+  48×48 tile `23:182` + the 6 mark vectors `65:213..218` on `02 · Home`); the `Logo · Refrata4TV`
+  frame was lost from `02 · Componentes` in the restore (`docs/fork-project-spec.md` §7.3 — the repo
+  master `src/refrata/resources/brand/refrata4tv-symbol.svg` is the canonical source). **User
+  decision (2026-12-15):** option **C** — fix the cover **and** track the app-side icon gaps (§7.4:
+  About card `icon-96.png`, packaging `tv_banner`/`ic_launcher` = S1/S4 + packaging, not the cover).
+  Cover text also renames "FORK DRAFT · ANDROID TV" → "FORK PROJECT · ANDROID TV". Hero slot =
+  rebuild from the repo master (top-bar pattern scaled); **symbol slot variant (bare mark ~120 vs
+  removal) still awaits the user's answer** before the canvas mutation. Frame `00 · Cobertura` is
+  outside the frozen baseline set (02–23 + `01 · Tokens`), so no baseline capture changes.
+- **Rename "fork draft" → "fork project" (2026-12-15, user decision):** the project is no longer
+  called "fork draft". `docs/fork-draft-spec.md` → `docs/fork-project-spec.md` (git mv); all in-repo
+  references updated (README EN + pt-BR mirror, `docs/README.md`, `android-tv.md`, `brand.md`,
+  `01/03/05/06` docs, ADR-0002, this file). The external working draft
+  (`refrata-tv-fork-draft-spec.md`, outside the repo) keeps its own name; historical spec entries
+  keep the old file name with a note. Changelog + §7.4 in the spec.
 - **Language pass (2026-12-15, user report):** docs had pt-BR/English mixed descriptions; standard
   re-confirmed as **English-only** (pt-BR UI literals in code spans / frame names; the
   `README.pt-BR.md` mirror is untouched). Fixed: `01-requisitos.md` acceptance criteria translated
   to English (meaning unchanged, UI literals kept in code spans); `03-arquitetura.md` "não
   verificado" ×2 → "not verified"; `06-testes.md`/`07-seguranca.md` exit-criterion quotes →
-  English + bare UI literals → code spans; `05-frontend.md`/`fork-draft-spec.md` "large lupa" →
+  English + bare UI literals → code spans; `05-frontend.md`/`fork-project-spec.md` "large lupa" →
   "large magnifier"; packaging comments (`build.gradle` ×2, `AndroidManifest.xml`,
   `TvActivity.java`) → English. Frame names (pt literals = Figma identifiers) and quoted UI
   literals kept per the `docs/android-tv.md` convention. `tests/` pt strings are fold-test data
@@ -27,7 +46,7 @@
   LGPD table). Committed `2dfbacc`.
 - **Step 2 (ux-ui) — COMPLETE via existing design deliverables.** Design/UX produced by a different
   agent (the `sdlc-ux-ui` skill is not part of this agent); no new design doc improvised. Sources used
-  as-is: Figma prototype (22 locked dark frames), `design/baseline/dark/` (v13), `docs/fork-draft-spec.md`,
+  as-is: Figma prototype (22 locked dark frames), `design/baseline/dark/` (v13), `docs/fork-project-spec.md`,
   `docs/brand.md`, `docs/android-tv.md`. Dark baseline stays **view-only** (RN-04).
 - **Step 3 (arquitetura) — APPROVED 2026-12-14:** `docs/03-arquitetura.md` + `docs/adr/0001..0005`
   (committed `a833fe7`). Stack option A; no inbound API → outbound integration contracts; data =
@@ -56,7 +75,7 @@
     `design/baseline/dark/`, qmllint baseline-diff policy, RNF measurement on device).
   - **Deferred (needs S0.1 toolchain):** actual QML TV implementation, screenshot verification,
     build, performance RNFs (cold start ≤3 s, focus ≤16 ms, 1080p HW decode).
-- **Prior-step error found — FIXED (user decision 2026-12-14):** `docs/fork-draft-spec.md` §2 said TV
+- **Prior-step error found — FIXED (user decision 2026-12-14):** `docs/fork-project-spec.md` §2 said TV
   targets "≥ 48px"; the binding rule is **≥56px** (`docs/android-tv.md` + requirements). Amended the
   spec line + added a dated changelog entry ("Target-size correction", user-approved at step-5
   closure). No other doc referenced 48px.

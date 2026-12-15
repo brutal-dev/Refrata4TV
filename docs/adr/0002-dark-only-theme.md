@@ -2,7 +2,7 @@
 
 - **Status:** accepted (2026-12-14)
 - **Deciders:** user (fork maintainer)
-- **Related:** `docs/01-requisitos.md` RF-02, RNF-08, RN-04; `docs/fork-draft-spec.md` (Light theme
+- **Related:** `docs/01-requisitos.md` RF-02, RNF-08, RN-04; `docs/fork-project-spec.md` (Light theme
   removed); `design/baseline/dark/README.md`; `src/refrata/theme.py`
 
 ## Context

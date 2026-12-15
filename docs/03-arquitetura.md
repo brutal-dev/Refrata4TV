@@ -3,7 +3,7 @@
 > **Status:** draft for approval (step 3 of the SDLC pipeline).
 > **Read before:** `docs/01-requisitos.md` (approved). The UX/design layer was delivered by another
 > agent and is **not** re-derived here: authoritative sources are the Figma prototype (page `03 ·
-> Telas`, 22 locked dark frames), `design/baseline/dark/` (baseline v13), `docs/fork-draft-spec.md`,
+> Telas`, 22 locked dark frames), `design/baseline/dark/` (baseline v13), `docs/fork-project-spec.md`,
 > `docs/brand.md`, `docs/android-tv.md`. Dark baseline stays **view-only** (RN-04).
 > **Language:** documentation prose is English; pt-BR UI literals appear in code spans.
 

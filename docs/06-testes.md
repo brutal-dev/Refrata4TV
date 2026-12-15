@@ -156,7 +156,7 @@ Evidence per run: screenshots, adb logs, measurement notes, stored under the QA 
 | OBS-01 | Tooling (not product) | mitigated | `qmllint` noisy on app QML (Python-injected contexts) → baseline-diff policy (`docs/05-frontend.md` §7), demonstrated in `2947c04`. |
 | OBS-02 | Tooling (not product) | open — handoff | No Android build/run in this environment (SDK/JDK17/Gradle8.x/Qt missing) → `docs/04-backend.md` §5. Blocks M-01…M-17 execution. |
 | FIXED-01 | — | closed `2947c04` | Light-theme switcher remnant in `SettingsPage.qml` — removed (ADR-0002, decision (l)); verified via qmllint baseline diff + pytest. |
-| FIXED-02 | — | closed `bb89e3b` | `fork-draft-spec.md` §2 said targets ≥48px vs binding ≥56px — amended with changelog entry (user decision). |
+| FIXED-02 | — | closed `bb89e3b` | `fork-project-spec.md` §2 said targets ≥48px vs binding ≥56px — amended with changelog entry (user decision). |
 
 **No high or critical defect is open in the verifiable scope.** All items above are pending-feature
 gaps, tooling observations, or closed fixes.
