@@ -144,6 +144,15 @@
   **04 10.58 -> 8.61** (worst region 34.0 -> 16.2); remainder is data-driven thumbs/titles and
   the shared top-bar brand mark. 53 tests + lint green. Next: 08-historico (worst now 8.49),
   then 06/05/02/16 and the top-bar brand-mark pass.
+- **Frame-08 pass (2026-12-15, `1d5f90a`):** History.qml rewritten node-by-node from 19:240 —
+  header 150/186/262, search 419x56 @(1180,190), Limpar 217x56 @(1623,190), day sections via
+  ListView section on role "day" (Hoje/Ontem/weekday-date, 26px) + rows 1760x64 step 78 (thumb
+  84x47 + film icon 22, title 22 Bold, sub 18 with HH:mm from row `last`, resume chip ending
+  x=1640, count @(1660,21.5)), hint @(80,1016) 16px. Trash vector as asset. Fidelity:
+  **08 8.49 -> 7.15** (worst region 31.4 -> 28.5); remainder is data-driven rows vs the mock
+  (real history != mock titles/days). Data gap: history rows carry no category ("Filmes"), so
+  the mock's per-row category is omitted until the model exposes it. Next: 06-aseguir (7.81),
+  16 (6.73), 05 (6.38), 02 (6.11), then the top-bar brand-mark pass.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
