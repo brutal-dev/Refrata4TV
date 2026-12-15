@@ -177,5 +177,6 @@ gaps, tooling observations, or closed fixes.
 | "Todo critério de aceite foi executado, com evidência" | **Not fully met — deferred by necessity.** Executed with evidence: every repo-level and Python-testable criterion (§3 PASS rows, §2, 40 tests green). Not executable: TV app criteria — the UI slices (S1–S4) are not implemented and the toolchain is absent; all 17 manual scripts are written and ready (§5). |
 | "Nenhum defeito alto ou crítico aberto; os demais foram aceitos pelo usuário" | **No high/critical defect open** (§6). The pending items (GAP-01/02, OBS-02, deferred M-xx) require the user's acceptance — requested at step-6 closure. |
 
-- [ ] User approval of the adjusted scope (matrix + executed automation + manual scripts; device
-  execution deferred with implementation) — pending.
+- [x] User approved the adjusted scope (2026-12-14): matrix + executed automation (40 tests green) +
+  manual scripts; device execution deferred with implementation (S1–S4) + toolchain (S0.1). Pending
+  gaps GAP-01/GAP-02 and the deferred M-xx scripts accepted with it.

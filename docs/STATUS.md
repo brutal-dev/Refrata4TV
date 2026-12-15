@@ -1,10 +1,7 @@
 # STATUS — Refrata4TV SDLC
 
-- **Current step:** 6 · QA (`sdlc-qa`) — **CLOSED (adjusted scope, pending user approval).**
-  Record: `docs/06-testes.md` (matrix RF/RNF/RN → test → result; 40 automated tests green; 17 manual
-  scripts M-01…M-17 written for device execution; gap/defect log). Full execution of acceptance
-  criteria is **deferred with implementation (S1–S4) + toolchain (S0.1)** — the TV app does not exist
-  to test yet. Ready for step 7 (`sdlc-seguranca`) on approval.
+- **Current step:** 7 · security (`sdlc-seguranca`) — **IN PROGRESS** (skill loaded 2026-12-14 after
+  step-6 approval).
 - **Step 1 (requirements) — APPROVED 2026-12-14:** `docs/01-requisitos.md` (27 RFs, 12 RNFs, 8 RNs,
   LGPD table). Committed `2dfbacc`.
 - **Step 2 (ux-ui) — COMPLETE via existing design deliverables.** Design/UX produced by a different
@@ -46,7 +43,8 @@
   Android/p4a + SDK + JDK 17 + Gradle 8.x wrapper) gates the build and the remaining slices —
   library via SAF, video path, MediaSession, bundled libVLC, Chromecast, brand assets, desktop-only
   cleanup, and all frontend verification. **Not claimed as done.**
-- **Step 6 (QA) — CLOSED (adjusted scope), record in `docs/06-testes.md`:** traceability matrix for
+- **Step 6 (QA) — APPROVED 2026-12-14 (adjusted scope; GAP-01/02 + deferred M-xx accepted); record
+  in `docs/06-testes.md`:** traceability matrix for
   all 27 RFs + 12 RNFs + 8 RNs with honest results (PASS auto/repo vs PEND vs M-xx deferred);
   **6 new QA tests** (i18n coverage RNF-09 ×3, manifest leanback/LGPD ×3) → **40 tests green**;
   17 manual device scripts (M-01…M-17); gap log: **GAP-01** (TV settings keys `network-caching` /
