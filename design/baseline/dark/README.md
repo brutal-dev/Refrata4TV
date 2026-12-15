@@ -147,3 +147,18 @@ zero-dim glyph traces with stroke.
   spec's segmented reference) untouched. Gates: B/B2 pass (0 fails; no residual "Tema/Claro/Escuro");
   C pass (full frame + 2× zoom of the card). 09 re-captured; census v10 (deltas vs v9: `1f2026` −1,
   `2a2b32` −1, `ffffff@1` −4, `f5f5f7` −2, `a3a3ad` −3).
+- **2026-12-14 (m)** — **hygiene + field-accessibility pass** (general user approval after the light
+  mode removal — "faça o que for mais recomendado"):
+  - **Mark dedup 03–09:** 6 duplicate vectors removed per screen (12→6; visual no-op, 04 confirmed
+    identical). The `ffffff@1` icon-slot wrappers from (j) were **not reproduced** by an absolute-bounds
+    scan of all 22 frames — left registered as severity 1.
+  - **07/08 fields:** border `6a6a74` 2px added to `19:266` ("Buscar no histórico", 08 — the 22/23
+    unfocused pattern; 3.63:1 vs bg, ≥3 A2); placeholders `19:221`/`19:267` `6a6a74`→`a3a3ad`
+    (text-secondary; 6.5:1 on `1f2026`).
+  - **Gates:** A on 07/08 — the 10 remaining flags are the frozen ones (faint 3.63/3.31, on-accent
+    2.60); no new failure. B/B2 on 03–09 = 0. C: 07/08 fulls + 2× zoom of the 08 field + 04 no-op.
+  - **Deferred to its own supervised pass:** ≥56 px target enlargement (top-bar nav, segmented,
+    swatches, filter bar) — it changes the visual rhythm across many screens and deserves its own
+    acceptance criteria.
+  - 07/08 re-captured; census v11 (03–09 recomputed; 03 corrected to include the as-found hero scrim
+    `16171b@1.00:1`, subcounted in v9).
