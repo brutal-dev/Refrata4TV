@@ -115,6 +115,16 @@
   titles) differs from the mock by design. Decisions pending with the user before the fix pass:
   background SVG asset, icon set (Lucide vs Fluent), typography (keep frozen stack vs bundle
   Inter for the TV shell).
+- **Design assets landed for frame 18 (2026-12-15, c8fc795):** user approved the market-practice
+  recommendations (assets from the design tool, one icon language per frozen surface, package the
+  design typeface). Glow + play rings exported from Figma as PNG with the gaussian blur BAKED
+  (QtSvg has no feGaussianBlur; the SVG export measured 2-3x weaker than the frame); glow halved
+  to 750x540 (3.6MB -> 156KB) at the frame's exported bounds; measured glow ratio vs reference
+  0.998. Lucide icons (prev/next/shuffle/repeat/queue/volume/pause/note + play triangle) wired as
+  SVG assets at the design offsets. Frame 18 mean error 4.36 -> **2.37** (worst region 10.0);
+  remainder is typography (Inter reference vs Segoe harness) and data-driven covers. Next steps:
+  bundle Inter for the TV shell (decision 3), then per-screen asset+geometry passes 02-08 driven by
+  the region grid, user validating each artifact before the next screen.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
