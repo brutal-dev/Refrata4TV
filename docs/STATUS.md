@@ -9,6 +9,12 @@
   Gradle 8.x, fork keystore) then S1–S4 slices (`docs/03-arquitetura.md` §7; handoffs
   `docs/04-backend.md` §5, `docs/05-frontend.md` §7), device QA M-01…M-17 (`docs/06-testes.md` §5),
   first signed release via the step-8 gated pipeline (`docs/08-deploy.md`).
+- **Implementation phase started (2026-12-15):** first S1 increment — the TV shell is runnable on
+  **desktop** as a harness: `src/refrata/ui/tv/TvShell.qml` (top bar, focus model + ring, 10-foot
+  scale, ≥56px targets, dark-only tokens) + isolated `src/refrata/tvshell.py`
+  (`python -m refrata.tvshell`; 1920×1080 window, keyboard stands in for the D-pad: arrows
+  navigate, Enter/OK selects, Esc/Back leaves; isolated data dir). The Android APK remains gated
+  on the S0.1 toolchain (Qt-for-Android, R-1).
 - **Step 8 (DevOps) deliverables landed (2026-12-15):** CI pipeline `.github/workflows/ci.yml`
   (lint baseline gate → pytest → pip-audit → secrets scan) + gated release pipeline
   `.github/workflows/release.yml` (tag → checks → signed APK → GitHub Release + checksums); lint
