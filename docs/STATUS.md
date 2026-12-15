@@ -67,6 +67,17 @@
   settings/theme alive (GC nulled the QML context), window titleSuffix for concurrent instances,
   ASCII-only window title. Next: resolve the client-geometry artifact, then a fix pass per
   deviation (checkpoint 2 of the layout-validation policy).
+- **S2 wired + S3 entry points (2026-12-15, `6f8afa1`):** screens consume real backends —
+  Home hero/shelf from `settings.history` (resume chip/progress + empty state), Videos grid from
+  `library.videoModel` (real thumbs when the Thumbnailer produced one, film icon else) +
+  "Reproduzir tudo" via `library.paths("video")`, Music from `library.musicModel` + band bound to
+  the player, Queue from `player.queue` (current-row highlight), History from
+  `settings.historyAll` (paged SQLite model), Streams recents and player prev/next wired to the
+  engine. TvShell gained `playPath/playList`; screens emit `playRequested(path)` /
+  `playListRequested(paths, idx)`. Harness seeds the demo folder on fresh data dirs (no folder UI
+  until S4) and rescans once. Smoke: scan finds the demo wav; zero QML errors with library present
+  and null; 53 tests + lint gate green. Still open in S2/S3: on-screen TV keyboard + streams slice,
+  history day-grouping, RF-14/17/19, frames 17/18 panels, S4 Ajustes.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
