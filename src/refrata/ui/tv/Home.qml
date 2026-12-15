@@ -15,6 +15,8 @@ Item {
     ]
 
     component ThumbArt: Item {
+        // fill the container so the centered placeholder lands in the middle, not at (0,0)
+        anchors.fill: parent
         Rectangle {
             anchors.centerIn: parent
             width: 56; height: 40; radius: 6
@@ -69,55 +71,58 @@ Item {
         anchors.margins: 48
         spacing: 28
 
+        // Hero: explicit anchors + fixed sizes (deterministic; nested RowLayout +
+        // Layout.margins distributed unpredictably when font metrics were degenerate).
         Rectangle {
             Layout.fillWidth: true
-            height: 300
+            Layout.preferredHeight: 300
             radius: 24
             color: theme.surface
             clip: true
 
-            RowLayout {
-                anchors.fill: parent
-                spacing: 0
+            Rectangle {   // art panel, right edge
+                id: heroArt
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: 400
+                color: theme.surface2
+                ThumbArt {}
+            }
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.margins: 40
-                    spacing: 14
+            Column {     // text block, left edge, vertically centered
+                anchors.left: parent.left
+                anchors.right: heroArt.left
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 40
+                anchors.rightMargin: 24
+                spacing: 14
 
-                    Text { text: "CONTINUE ASSISTINDO"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
-                    Text { text: "Gran Turismo — O Filme"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.displayFont }
-                    Text { text: "Faltam 1:02:11  ·  MKV  ·  Filmes"; color: theme.textDim; font.pixelSize: 22 }
-                    Rectangle {
-                        Layout.fillWidth: true; Layout.maximumWidth: 420
-                        height: 6; radius: 3; color: theme.strokeStrong
-                        Rectangle { anchors.left: parent.left; height: 6; radius: 3; width: parent.width * 0.42; color: theme.accent }
-                    }
-                    Rectangle {
-                        id: cta
-                        width: contT.implicitWidth + 56
-                        height: 56
-                        radius: 28
-                        color: theme.accent
-                        focus: true
-                        scale: activeFocus ? 1.05 : 1.0
-                        Behavior on scale { NumberAnimation { duration: 90 } }
-                        RowLayout {
-                            anchors.centerIn: parent
-                            spacing: 10
-                            Text { text: "▶"; color: theme.onAccent; font.pixelSize: 20 }
-                            Text { id: contT; text: "Continuar"; color: theme.onAccent; font.pixelSize: 24; font.weight: Font.DemiBold }
-                        }
-                        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
-                        Keys.onDownPressed: shelfRep.itemAt(0).forceActiveFocus()
-                    }
-                }
-
+                Text { text: "CONTINUE ASSISTINDO"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
+                Text { width: parent.width; elide: Text.ElideRight; text: "Gran Turismo — O Filme"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.displayFont }
+                Text { width: parent.width; elide: Text.ElideRight; text: "Faltam 1:02:11  ·  MKV  ·  Filmes"; color: theme.textDim; font.pixelSize: 22 }
                 Rectangle {
-                    Layout.preferredWidth: 400
-                    Layout.fillHeight: true
-                    color: theme.surface2
-                    ThumbArt {}
+                    width: 420
+                    height: 6; radius: 3; color: theme.strokeStrong
+                    Rectangle { anchors.left: parent.left; height: 6; radius: 3; width: parent.width * 0.42; color: theme.accent }
+                }
+                Rectangle {
+                    id: cta
+                    width: 260   // fixed: >=56px target, no dependence on text metrics
+                    height: 56
+                    radius: 28
+                    color: theme.accent
+                    focus: true
+                    scale: activeFocus ? 1.05 : 1.0
+                    Behavior on scale { NumberAnimation { duration: 90 } }
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 10
+                        Text { text: "▶"; color: theme.onAccent; font.pixelSize: 20 }
+                        Text { text: "Continuar"; color: theme.onAccent; font.pixelSize: 24; font.weight: Font.DemiBold }
+                    }
+                    Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
+                    Keys.onDownPressed: shelfRep.itemAt(0).forceActiveFocus()
                 }
             }
         }
@@ -128,8 +133,8 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                Text { text: "Reproduzidos recentemente"; color: theme.text; font.pixelSize: 32; font.weight: Font.Bold; font.family: theme.displayFont }
-                Item { Layout.fillWidth: true }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: "Reproduzidos recentemente"; color: theme.text; font.pixelSize: 32; font.weight: Font.Bold; font.family: theme.displayFont }
+                Item { Layout.preferredWidth: 24 }
                 Text { text: "Ver tudo  →"; color: theme.textDim; font.pixelSize: 20 }
             }
 
