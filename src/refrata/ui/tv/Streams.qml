@@ -6,6 +6,8 @@ import QtQuick.Layouts
 Item {
     id: root
 
+    signal playRequested(string url)
+
     readonly property var recents: [
         { u: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", w: "há 2 horas" },
         { u: "https://exemplo.com/live/stream.m3u8", w: "ontem" },
@@ -85,6 +87,8 @@ Item {
                         Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
                         Keys.onUpPressed: if (index > 0) recRep.itemAt(index - 1).forceActiveFocus()
                         Keys.onDownPressed: if (index < root.recents.length - 1) recRep.itemAt(index + 1).forceActiveFocus()
+                        Keys.onReturnPressed: root.playRequested(modelData.u)
+                        Keys.onEnterPressed: root.playRequested(modelData.u)
                     }
                 }
             }

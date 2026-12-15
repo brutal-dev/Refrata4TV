@@ -9,14 +9,18 @@ import QtQuick.Layouts
 Item {
     id: root
 
-    signal playRequested(int index)
+    signal playRequested(string path)
 
-    readonly property var played: [
-        { t: "Duna — Parte Dois", m: "Filmes · MKV · 12,4 GB", d: "2:46:31", p: 0.35 },
-        { t: "Interestelar", m: "Filmes · MKV · 9,1 GB", d: "2:49:02", p: 0.55 },
-        { t: "Operações Especiais", m: "Séries · MP4 · 1,8 GB", d: "43:12", p: 0.80 },
-        { t: "Blade Runner 2049", m: "Filmes · MKV · 11,7 GB", d: "2:44:08", p: 0.15 }
-    ]
+    // S2: real data — the history shelf drives hero + row; empty library shows the
+    // empty state (frame 20 intent) instead of mock cards.
+    readonly property var hist: settings.history
+    readonly property var heroRow: hist.length > 0 ? hist[0] : null
+
+    function fmt(ms) {
+        var s = Math.max(0, Math.floor((ms || 0) / 1000))
+        var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60
+        return (h > 0 ? h + ":" + (m < 10 ? "0" + m : m) : "" + m) + ":" + (r < 10 ? "0" + r : r)
+    }
 
     // Film-frame placeholder art from the design (rounded rect + two vertical dividers).
     component FilmArt: Item {
@@ -142,15 +146,16 @@ Item {
                 spacing: 16
 
                 Text { text: "CONTINUE ASSISTINDO"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
-                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: "Gran Turismo — O Filme"; color: theme.text; font.pixelSize: 64; font.weight: Font.Light; font.family: theme.displayFont }
-                Text { Layout.fillWidth: true; elide: Text.ElideRight; Layout.topMargin: 11; text: "Faltam 1:02:11  ·  MKV  ·  Filmes"; color: theme.textDim; font.pixelSize: 20 }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: heroRow ? heroRow.title : "Nada por aqui ainda"; color: theme.text; font.pixelSize: 64; font.weight: Font.Light; font.family: theme.displayFont }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; Layout.topMargin: 11; text: heroRow ? "Faltam " + fmt(heroRow.len - heroRow.pos) : "Reproduza algo e ele aparece aqui para continuar"; color: theme.textDim; font.pixelSize: 20 }
                 Rectangle {
                     Layout.topMargin: 4
                     width: 480
                     height: 6
                     radius: 3
                     color: theme.strokeStrong
-                    Rectangle { anchors.left: parent.left; height: 6; radius: 3; width: 298; color: theme.accent }
+                    Rectangle { anchors.left: parent.left; height: 6; radius: 3;
+                                width: heroRow && heroRow.len > 0 ? 480 * heroRow.pos / heroRow.len : 0; color: theme.accent }
                 }
                 Rectangle {
                     id: cta
@@ -170,8 +175,8 @@ Item {
                     }
                     Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
                     Keys.onDownPressed: shelfRep.itemAt(0).forceActiveFocus()
-                    Keys.onReturnPressed: root.playRequested(0)
-                    Keys.onEnterPressed: root.playRequested(0)
+                    Keys.onReturnPressed: root.playRequested(heroRow ? heroRow.path : "")
+                    Keys.onEnterPressed: root.playRequested(heroRow ? heroRow.path : "")
                 }
             }
         }
@@ -191,17 +196,25 @@ Item {
             spacing: 32
             Repeater {
                 id: shelfRep
-                model: root.played
+                model: root.hist
                 delegate: MediaCard {
-                    title: modelData.t
-                    meta: modelData.m
-                    dur: modelData.d
-                    prog: modelData.p
+                    title: modelData.title
+                    meta: modelData.done ? "Assistido até o fim"
+                                         : "Parou em " + root.fmt(modelData.pos) + " de " + root.fmt(modelData.len)
+                    dur: root.fmt(modelData.len)
+                    prog: (modelData.len > 0 && !modelData.done) ? modelData.pos / modelData.len : 0
                     Keys.onLeftPressed: if (index > 0) shelfRep.itemAt(index - 1).forceActiveFocus()
-                    Keys.onRightPressed: if (index < root.played.length - 1) shelfRep.itemAt(index + 1).forceActiveFocus()
-                    Keys.onReturnPressed: root.playRequested(index)
-                    Keys.onEnterPressed: root.playRequested(index)
+                    Keys.onRightPressed: if (index < root.hist.length - 1) shelfRep.itemAt(index + 1).forceActiveFocus()
+                    Keys.onReturnPressed: root.playRequested(modelData.path)
+                    Keys.onEnterPressed: root.playRequested(modelData.path)
                 }
+            }
+            Text {
+                visible: root.hist.length === 0
+                Layout.fillWidth: true
+                text: "Biblioteca vazia — adicione pastas em Ajustes e reproduza algo; o histórico aparece aqui."
+                color: theme.textDim
+                font.pixelSize: 22
             }
         }
 

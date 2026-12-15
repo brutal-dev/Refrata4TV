@@ -43,6 +43,17 @@ Controls.ApplicationWindow {
         player.openFiles(demoMedia, idx || 0);
         win.playerOpen = true;
     }
+    // S2: real paths from the library/history — one file, or a queue starting at idx
+    function playPath(p) {
+        if (!p) { win.openPlayer(0); return; }
+        player.openFiles([p], 0);
+        win.playerOpen = true;
+    }
+    function playList(paths, idx) {
+        if (!paths || paths.length === 0) { win.openPlayer(idx); return; }
+        player.openFiles(paths, idx || 0);
+        win.playerOpen = true;
+    }
     function closePlayer() {
         player.stop();
         win.playerOpen = false;
@@ -150,9 +161,15 @@ Controls.ApplicationWindow {
             focus: true
             source: win.tabFile(win.tab)
             Keys.onEscapePressed: win.esc()
-            // screens that can start playback declare `signal playRequested(int)`
-            onLoaded: if (item && item.playRequested !== undefined)
-                          item.playRequested.connect(function (i) { win.openPlayer(i) })
+            // screens that can start playback declare `signal playRequested(string path)`
+            // and/or `signal playListRequested(var paths, int idx)`
+            onLoaded: {
+                if (!item) return;
+                if (item.playRequested !== undefined)
+                    item.playRequested.connect(function (p) { win.playPath(p) });
+                if (item.playListRequested !== undefined)
+                    item.playListRequested.connect(function (paths, i) { win.playList(paths, i) });
+            }
         }
     }
 

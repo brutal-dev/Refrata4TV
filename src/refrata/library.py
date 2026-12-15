@@ -366,6 +366,12 @@ class Library(QObject):
             except OSError:
                 pass
 
+    @Slot(str, result=list)
+    def paths(self, kind):
+        """Every scanned path of one kind ("" = all) — the TV "Reproduzir tudo" hands these to
+        the player as its queue."""
+        return [it["path"] for it in self._model.items() if not kind or it["kind"] == kind]
+
     # ----------------------------------------------------------------- scan
     @Slot()
     def rescan(self):

@@ -156,6 +156,13 @@ def build(argv=None):
     settings = Settings()
     theme = Theme(settings)
 
+    # The TV shell has no folder UI yet (Ajustes lands in S4): seed the demo folder the first
+    # time so the S2 wiring is visible on a fresh isolated data dir. Never overrides a choice.
+    demo_dir = os.path.join(os.environ["REFRATA_DATA"], "demo")
+    if not settings.value("folders") and os.path.isdir(demo_dir):
+        settings.setValue("folders", [demo_dir])
+        print(f"tvshell: seeded folders with {demo_dir}", file=sys.stderr)
+
     try:
         from .engine import Engine
         player = Engine(settings)
@@ -169,12 +176,19 @@ def build(argv=None):
     ctx.setContextProperty("theme", theme)
     ctx.setContextProperty("player", player)
     ctx.setContextProperty("demoMedia", _demo_media())
+    try:
+        from .library import Library
+        lib = Library(settings)
+        lib.rescan()   # the seed above predates the Library; scan once now
+        ctx.setContextProperty("library", lib)
+    except Exception as exc:   # a broken library must not take the shell down  # noqa: BLE001
+        print(f"tvshell: library unavailable ({exc})", file=sys.stderr)
+        ctx.setContextProperty("library", None)
     ctx.setContextProperty("titleSuffix", os.environ.get("REFRATA_TV_TITLE_SUFFIX", ""))
     engine.load(QUrl.fromLocalFile(str(vlcpath.ui_dir() / "tv" / "TvShell.qml")))
     if not engine.rootObjects():
         print("tvshell: failed to load ui/tv/TvShell.qml", file=sys.stderr)
         return None
-    root = engine.rootObjects()[0]
 
     # The client rect settles a few event-loop iterations after load (Qt final geometry);
     # the delta compensation for the design canvas happens in run(), once it settles.
@@ -203,10 +217,10 @@ def run(argv=None) -> int:
     built = build(argv)
     if built is None:
         return 1
-    app, engine, player, root, _settings, _theme = built
+    app, _engine, player, root, _settings, _theme = built
 
     if sys.platform == "win32":
-        from PySide6.QtCore import QTimer  # noqa: PLC0415
+        from PySide6.QtCore import QTimer
         QTimer.singleShot(800, lambda: _fix_client_size(root))
 
     # Control file (REFRATA_TV_CONTROL_FILE): tools/fidelity.py drives a real harness
@@ -214,8 +228,9 @@ def run(argv=None) -> int:
     # per line: {"cmd": "tab"|"play", "value": int} or {"cmd": "close"} / {"cmd": "quit"}.
     ctl_file = os.environ.get("REFRATA_TV_CONTROL_FILE")
     if ctl_file:
-        from pathlib import Path  # noqa: PLC0415
-        from PySide6.QtCore import QTimer  # noqa: PLC0415
+        from pathlib import Path
+
+        from PySide6.QtCore import QTimer
         ctl_file = Path(ctl_file)
         ctl = _TvCtl(root, player, _demo_media(), app)
         pos = 0
@@ -231,7 +246,7 @@ def run(argv=None) -> int:
                 line = line.strip()
                 if not line:
                     continue
-                import json  # noqa: PLC0415
+                import json
                 try:
                     cmd = json.loads(line)
                 except ValueError:

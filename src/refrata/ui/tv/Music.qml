@@ -6,14 +6,10 @@ import QtQuick.Layouts
 Item {
     id: root
 
-    readonly property var tracks: [
-        { t: "Bohemian Rhapsody", a: "Queen" },
-        { t: "Don't Stop Me Now", a: "Queen" },
-        { t: "Under Pressure", a: "Queen" },
-        { t: "Radio Ga Ga", a: "Queen" },
-        { t: "We Will Rock You", a: "Queen" },
-        { t: "Somebody to Love", a: "Queen" }
-    ]
+    signal playRequested(string path)
+
+    // S2: real library (audio filter)
+    readonly property var tracks: (typeof library !== "undefined" && library !== null) ? library.musicModel : []
 
     ColumnLayout {
         anchors.fill: parent
@@ -23,7 +19,10 @@ Item {
         ColumnLayout { spacing: 6
             Text { text: "BIBLIOTECA"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
             Text { text: "Músicas"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.displayFont }
-            Text { text: "42 faixas · 3 álbuns · 2:48 no total"; color: theme.textDim; font.pixelSize: 22 }
+            Text {
+                text: (typeof library !== "undefined" && library !== null) ? library.audioCount + " faixas" : "Sem biblioteca"
+                color: theme.textDim; font.pixelSize: 22
+            }
         }
 
         // ---- now-playing band ----
@@ -44,8 +43,9 @@ Item {
                 }
                 ColumnLayout { spacing: 4
                     Text { text: "OUVINDO AGORA"; color: theme.accent; font.pixelSize: 18; font.weight: Font.Bold; font.letterSpacing: 2 }
-                    Text { text: "Bohemian Rhapsody"; color: theme.text; font.pixelSize: 30; font.weight: Font.Bold }
-                    Text { text: "Queen · A Night at the Opera · 2 de 5"; color: theme.textDim; font.pixelSize: 20 }
+                    Text { text: player.title !== "" ? player.title : "Nada tocando"; color: theme.text; font.pixelSize: 30; font.weight: Font.Bold }
+                    Text { text: player.hasMedia ? (player.artist !== "" ? player.artist + (player.album !== "" ? " · " + player.album : "") : "—")
+                                                 : "Escolha uma faixa abaixo"; color: theme.textDim; font.pixelSize: 20 }
                 }
                 Item { Layout.fillWidth: true }
                 // equalizer bars
@@ -54,12 +54,21 @@ Item {
                         delegate: Rectangle { width: 6; radius: 3; color: theme.accent
                             height: [16, 26, 12, 22][index] } }
                 }
-                Rectangle { width: 56; height: 56; radius: 28; color: theme.surface2
-                    Text { anchors.centerIn: parent; text: "⏮"; color: theme.text; font.pixelSize: 22 } }
-                Rectangle { width: 64; height: 64; radius: 32; color: theme.accent
-                    Text { anchors.centerIn: parent; text: "⏸"; color: theme.onAccent; font.pixelSize: 26 } }
-                Rectangle { width: 56; height: 56; radius: 28; color: theme.surface2
-                    Text { anchors.centerIn: parent; text: "⏭"; color: theme.text; font.pixelSize: 22 } }
+                Rectangle { width: 56; height: 56; radius: 28; color: theme.surface2; focus: true
+                    Text { anchors.centerIn: parent; text: "⏮"; color: theme.text; font.pixelSize: 22 }
+                    Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+                    Keys.onReturnPressed: player.previous()
+                    Keys.onEnterPressed: player.previous() }
+                Rectangle { width: 64; height: 64; radius: 32; color: theme.accent; focus: true
+                    Text { anchors.centerIn: parent; text: player.playing ? "⏸" : "▶"; color: theme.onAccent; font.pixelSize: 26 }
+                    Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
+                    Keys.onReturnPressed: player.togglePlay()
+                    Keys.onEnterPressed: player.togglePlay() }
+                Rectangle { width: 56; height: 56; radius: 28; color: theme.surface2; focus: true
+                    Text { anchors.centerIn: parent; text: "⏭"; color: theme.text; font.pixelSize: 22 }
+                    Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+                    Keys.onReturnPressed: player.next()
+                    Keys.onEnterPressed: player.next() }
             }
         }
 
@@ -83,14 +92,17 @@ Item {
                         ColumnLayout { anchors.fill: parent; spacing: 8
                             Rectangle {
                                 Layout.fillWidth: true; Layout.preferredHeight: 150; radius: 14; color: theme.surface2
-                                Text { anchors.centerIn: parent; text: "♫"; color: theme.textFaint; font.pixelSize: 30 }
+                                Image { anchors.fill: parent; source: model.thumb || ""; fillMode: Image.PreserveAspectCrop }
+                                Text { anchors.centerIn: parent; text: "♫"; color: theme.textFaint; font.pixelSize: 30; visible: !model.thumb }
                             }
-                            Text { Layout.fillWidth: true; text: modelData.t; color: theme.text; font.pixelSize: 20; font.weight: Font.Bold; elide: Text.ElideRight }
-                            Text { Layout.fillWidth: true; text: modelData.a; color: theme.textDim; font.pixelSize: 18; elide: Text.ElideRight }
+                            Text { Layout.fillWidth: true; text: model.title; color: theme.text; font.pixelSize: 20; font.weight: Font.Bold; elide: Text.ElideRight }
+                            Text { Layout.fillWidth: true; text: model.artist || ""; color: theme.textDim; font.pixelSize: 18; elide: Text.ElideRight }
                         }
                         Rectangle { anchors.fill: parent; radius: 14; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
                         Keys.onLeftPressed: if (index > 0) coverRep.itemAt(index - 1).forceActiveFocus()
                         Keys.onRightPressed: if (index < root.tracks.length - 1) coverRep.itemAt(index + 1).forceActiveFocus()
+                        Keys.onReturnPressed: root.playRequested(model.path)
+                        Keys.onEnterPressed: root.playRequested(model.path)
                     }
                 }
             }

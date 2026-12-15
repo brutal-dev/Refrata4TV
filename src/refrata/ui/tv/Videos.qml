@@ -6,19 +6,22 @@ import QtQuick.Layouts
 Item {
     id: root
 
-    signal playRequested(int index)
+    signal playRequested(string path)
+    signal playListRequested(var paths, int idx)
 
-    readonly property var items: [
-        { t: "Duna — Parte Dois", m: "Filmes · MKV · 12,4 GB", d: "2:46:31", p: 0.35 },
-        { t: "Interestelar", m: "Filmes · MKV · 9,1 GB", d: "2:49:02", p: 0.55 },
-        { t: "Blade Runner 2049", m: "Filmes · MKV · 11,7 GB", d: "2:44:08", p: 0.15 },
-        { t: "Oppenheimer", m: "Filmes · MP4 · 7,9 GB", d: "3:00:11", p: 0.10 },
-        { t: "Operações Especiais", m: "Séries · MP4 · 1,8 GB", d: "43:12", p: 0.80 },
-        { t: "Alien: Romulus", m: "Filmes · MKV · 8,4 GB", d: "1:59:12", p: 0.20 },
-        { t: "Making Of — Duna", m: "Bastidores · MKV · 2,1 GB", d: "18:44", p: 0.60 },
-        { t: "Cyberpunk: Edgerunners", m: "Animes · MP4 · 3,2 GB", d: "24:06", p: 0.45 }
-    ]
+    // S2: real library (MediaFilter proxy); empty folder set shows the empty state.
+    readonly property var vids: (typeof library !== "undefined" && library !== null) ? library.videoModel : []
     readonly property var sorts: ["Recentes", "Nome", "Duração", "Tamanho"]
+
+    function fmt(ms) {
+        var s = Math.max(0, Math.floor((ms || 0) / 1000))
+        var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60
+        return (h > 0 ? h + ":" + (m < 10 ? "0" + m : m) : "" + m) + ":" + (r < 10 ? "0" + r : r)
+    }
+    function fmtSize(b) {
+        if (!b) return ""
+        return b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : (b / 1e6).toFixed(0) + " MB"
+    }
 
     component Chip: Rectangle {
         property string label
@@ -39,6 +42,7 @@ Item {
         property string meta
         property string dur
         property real prog
+        property string thumbPath
         width: 250
         height: 141 + 62
         radius: 14
@@ -54,8 +58,9 @@ Item {
                 Layout.preferredHeight: 141
                 radius: 12
                 color: theme.surface2
-                // film-frame placeholder icon (design card art)
-                Rectangle { anchors.centerIn: parent; width: 52; height: 52; radius: 8; color: "transparent"; border.width: 2; border.color: theme.textFaint
+                // real thumbnail when the library produced one, else the design film-frame icon
+                Image { anchors.fill: parent; source: thumbPath; fillMode: Image.PreserveAspectCrop; visible: thumbPath !== "" }
+                Rectangle { anchors.centerIn: parent; width: 52; height: 52; radius: 8; color: "transparent"; border.width: 2; border.color: theme.textFaint; visible: thumbPath === ""
                     Rectangle { anchors.top: parent.top; anchors.bottom: parent.bottom; x: parent.width / 3 - 1; width: 2; color: theme.textFaint }
                     Rectangle { anchors.top: parent.top; anchors.bottom: parent.bottom; x: 2 * parent.width / 3 - 1; width: 2; color: theme.textFaint }
                 }
@@ -84,7 +89,12 @@ Item {
         ColumnLayout { spacing: 6
             Text { text: "BIBLIOTECA"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
             Text { text: "Vídeos"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.displayFont }
-            Text { text: "128 vídeos · atualizado há 2 minutos"; color: theme.textDim; font.pixelSize: 22 }
+            Text {
+                text: (typeof library !== "undefined" && library !== null)
+                      ? library.videoCount + (library.scanning ? " vídeos · escaneando…" : " vídeos")
+                      : "Sem biblioteca"
+                color: theme.textDim; font.pixelSize: 22
+            }
         }
 
         RowLayout {
@@ -104,7 +114,12 @@ Item {
             Item { Layout.fillWidth: true }
             Rectangle {
                 width: rt.implicitWidth + 48; height: 56; radius: 28; color: theme.accent
+                focus: true
                 Text { id: rt; anchors.centerIn: parent; text: "▶  Reproduzir tudo"; color: theme.onAccent; font.pixelSize: 22; font.weight: Font.DemiBold }
+                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
+                Keys.onReturnPressed: root.playListRequested((typeof library !== "undefined" && library !== null) ? library.paths("video") : [], 0)
+                Keys.onEnterPressed: root.playListRequested((typeof library !== "undefined" && library !== null) ? library.paths("video") : [], 0)
+                Keys.onDownPressed: grid.forceActiveFocus()
             }
             Rectangle {
                 width: at.implicitWidth + 48; height: 56; radius: 28; color: "transparent"; border.width: 1; border.color: theme.strokeStrong
@@ -120,16 +135,17 @@ Item {
             keyNavigationEnabled: true
             cellWidth: 270
             cellHeight: 215
-            model: root.items
+            model: root.vids
             clip: true
             Keys.onUpPressed: sortRep.itemAt(0).forceActiveFocus()
             delegate: VideoCard {
-                title: modelData.t
-                meta: modelData.m
-                dur: modelData.d
-                prog: modelData.p
-                Keys.onReturnPressed: root.playRequested(index)
-                Keys.onEnterPressed: root.playRequested(index)
+                title: model.title
+                meta: (model.ext || "").toUpperCase() + (model.size ? "  ·  " + root.fmtSize(model.size) : "")
+                dur: root.fmt(model.duration)
+                prog: 0
+                thumbPath: model.thumb || ""
+                Keys.onReturnPressed: root.playRequested(model.path)
+                Keys.onEnterPressed: root.playRequested(model.path)
             }
         }
     }

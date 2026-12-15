@@ -189,10 +189,20 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 16
-                Rectangle { width: 64; height: 64; radius: 32; color: "transparent"; border.width: 1; border.color: theme.strokeStrong
-                    Text { anchors.centerIn: parent; text: "⏮"; color: theme.text; font.pixelSize: 24 } }
-                Rectangle { width: 64; height: 64; radius: 32; color: "transparent"; border.width: 1; border.color: theme.strokeStrong
-                    Text { anchors.centerIn: parent; text: "⏭"; color: theme.text; font.pixelSize: 24 } }
+                Rectangle { width: 64; height: 64; radius: 32; color: "transparent"; border.width: 1; border.color: theme.strokeStrong; focus: true
+                    Text { anchors.centerIn: parent; text: "⏮"; color: theme.text; font.pixelSize: 24 }
+                    Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+                    Keys.onReturnPressed: player.previous()
+                    Keys.onEnterPressed: player.previous()
+                    Keys.onLeftPressed: player.skip(-10000)
+                    Keys.onRightPressed: player.skip(10000) }
+                Rectangle { width: 64; height: 64; radius: 32; color: "transparent"; border.width: 1; border.color: theme.strokeStrong; focus: true
+                    Text { anchors.centerIn: parent; text: "⏭"; color: theme.text; font.pixelSize: 24 }
+                    Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+                    Keys.onReturnPressed: player.next()
+                    Keys.onEnterPressed: player.next()
+                    Keys.onLeftPressed: player.skip(-10000)
+                    Keys.onRightPressed: player.skip(10000) }
             }
         }
     }
