@@ -403,3 +403,25 @@
   under the `.wslconfig` caps (8 GB RAM / 8 cores - the previous attempt died with the WSL VM
   under host memory pressure). WSL-side caches (`/home/dev`: venv, wheels, NDK r26b, SDK)
   are unaffected by the Windows-side move.
+- **S0.1 recipe crash root-caused; packaging mechanism fixed (2026-12-15):** the build reached
+  the generated PySide6 recipe and died copying `QtLayouts.abi3.so` — the guessed
+  `--extra-modules Quick,Controls,Layouts` had been persisted into pysidedeploy.spec
+  (`[qt] modules`), and the recipe template (no existence guard, unlike its local-libs/plugins
+  loops) emits `Qt<name>.abi3.so` copies for every entry. The 6.8.3 android wheel has no
+  `QtControls` (the Python module for QtQuick.Controls is `QtQuickControls2`) and no `QtLayouts`
+  (Layouts is QML-only; its plugin ships inside the wheel). Fixed: `[qt] modules` is now
+  `Core,Gui,Qml,Widgets,Quick,QuickControls2,Multimedia` (all present in the wheel; `Qml` also
+  triggers the libpyside6qml copy; the flag is gone from dev_build.sh — the spec is the source
+  of truth, no union drift). Two structural findings recorded: (1) the tool's `cleanup()`
+  deletes buildozer.spec + .buildozer + deployment/ at the START of every run — buildozer.spec
+  is regenerated with fixed `include_exts = py,png,jpg,kv,atlas,qml,js` (no ttf/json: bundled
+  fonts fall back to the system family — theme.py degrades gracefully; revisit in a packaging
+  slice), and there are no incremental builds with this tool; (2) the "refrata wheel installed
+  into the deploy venv" premise had NO shipping mechanism — p4a builds target site-packages
+  from recipes + pip only (a local-wheel requirement would drag desktop deps PySide6==6.8.1 /
+  native Pillow through pip, and plain paths trip p4a's PEP 508 parsing). The tool's intended
+  flow is source.dir: `build/stage_android_src.py` now stages src/refrata into the deploy
+  project_dir before each build (excludes _keys.py — git-ignored API keys — and __pycache__;
+  gitignored, regenerable). main.py docstring corrected. Desktop-only modules ship inert
+  (the TV chain imports none of them; vlcpath.configure() returns None off-Windows, engine
+  degrades to the stub without python-vlc) until §5.4.
