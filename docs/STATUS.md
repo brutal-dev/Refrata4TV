@@ -22,6 +22,11 @@
   shelf, queue with current-row highlight+equalizer, day-grouped history with resume chips, streams
   URL field+recents). Mock data until S2 wires library/history; on-screen TV keyboard and playback
   land with their slices. All 8 QML files load clean offscreen (roots=1, no errors).
+- **Hero layout fix (2026-12-15, `3b7cffb`):** user screenshot + offscreen geometry dump showed the
+  hero's nested RowLayout distributed unpredictably (text column collapsed to 420px with a gap
+  before the art panel; titles/CTA invisible). Rebuilt with explicit anchors + fixed sizes
+  (art panel right-anchored 400px, elided text column, fixed 420px progress, 260px CTA). Verified
+  structurally: art x=1424 w=400, column x=40 w=1360, CTA 260x56. Awaiting user re-test.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
