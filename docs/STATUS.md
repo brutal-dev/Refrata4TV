@@ -163,6 +163,18 @@
   starts empty. Data gap: queue entries carry no artist, mock shows one. Fidelity:
   **06 7.81 -> 5.21** (p95 11.67). Next: 04 (8.62, data-driven thumbs), 08 (7.15), 16 (6.73),
   05 (6.26), 02 (6.11), then the top-bar brand-mark pass.
+- **Frame-16 pass (2026-12-15, `90e45fe`):** PlayerOverlay controls rewritten at 13:180
+  offsets (back 64 @(80,60); cluster 72/96/72 @(808/912/1040, 504/492/504); title block
+  700/736/800; seek y=846 track 1520x6 @(160,852); action row y=900 with Faixas/
+  Velocidade/Sono/A seguir + quick toggles @(1656/1720/1784); volume pill 320x56
+  @(1520,28); hint @(80,1030)). Frame vectors as assets (pause36, tracks, speed, sleep,
+  queue-next, shuffle24, repeat24, cast, volume22). **Bug fixed:** assets/play.svg was the
+  skip-forward glyph (svg16 t3) — replaced with the real triangle (svg04 v4); MusicPlayer/
+  Streams/Videos CTAs affected. Fidelity: **16 6.73 -> 6.07, p95 10.67 -> 4.0** (chrome
+  collides; remainder = video area + mock title + transient volume pill). Omitted: mock
+  HDR10+/codec chips (no HDR/codec metadata on the engine) and the video-area caption
+  (describes decoded video). Next: 05-musicas (6.26, not yet node-by-node), 02-home (6.11),
+  then the top-bar brand-mark pass.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
