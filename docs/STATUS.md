@@ -99,6 +99,22 @@
   fixed: a PowerShell round-trip had double-encoded MusicPlayer.qml (em-dash mojibake in the well)
   — file rewritten as clean UTF-8; capture workflow now uses `ffmpeg gdigrab title=<window>` which
   is immune to the multi-monitor/DPI topology that broke BitBlt crops.
+- **Fidelity loop made trustworthy + diagnosis (2026-12-15, `ba3a0ac`):** the old loop's numbers
+  were lying — one process fed several commands left the window frozen on its first screen while
+  the control log showed every command processed, and stale harness windows won the title match.
+  `tools/fidelity.py` now spawns ONE process per screen with a unique title suffix, captures by
+  `gdigrab title=` (exact 1920×1080 client), and reports an 8×6 region grid; `tools/diag_strips.py`
+  writes side-by-side reference-vs-capture strips (`design/fidelity/diag/`). Refs for frames 16/18
+  added (native export). Stage routing is deterministic now (extension list OR `isAudio`; stub
+  player keeps the opened list); PlayerOverlay paints an opaque backdrop. Trustworthy means:
+  02 6.49 · 04 10.5 · 05 6.1 · 06 7.73 · 08 8.21 · 07 10.29 · 16 6.71 · 18 4.36. Diagnosis from
+  the strips: (a) glow backdrop is a RadialGradient where the frame carries an SVG asset;
+  (b) reference renders Inter while the harness renders Segoe UI Variable per spec line 69
+  (frozen stack, Inter = fallback) — text-edge diff is an expected floor; (c) icons are the
+  project's Fluent glyphs vs the frame's Lucide vectors; (d) data-driven content (queue length,
+  titles) differs from the mock by design. Decisions pending with the user before the fix pass:
+  background SVG asset, icon set (Lucide vs Fluent), typography (keep frozen stack vs bundle
+  Inter for the TV shell).
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
