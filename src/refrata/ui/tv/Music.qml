@@ -14,11 +14,12 @@ Item {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 48
+        anchors.topMargin: 144   // 96 top bar (part of the frozen frame) + 48 margin
         spacing: 24
 
         ColumnLayout { spacing: 6
             Text { text: "BIBLIOTECA"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
-            Text { text: "Músicas"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.displayFont }
+            Text { text: "Músicas"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.tvDisplayFont }
             Text {
                 text: (typeof library !== "undefined" && library !== null) ? library.audioCount + " faixas" : "Sem biblioteca"
                 color: theme.textDim; font.pixelSize: 22
@@ -75,7 +76,7 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 12
-            Text { text: "Para ouvir"; color: theme.text; font.pixelSize: 32; font.weight: Font.Bold; font.family: theme.displayFont }
+            Text { text: "Para ouvir"; color: theme.text; font.pixelSize: 32; font.weight: Font.Bold; font.family: theme.tvDisplayFont }
 
             RowLayout {
                 spacing: 20

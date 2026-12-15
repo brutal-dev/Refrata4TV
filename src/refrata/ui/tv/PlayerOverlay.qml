@@ -167,7 +167,7 @@ Item {
                     color: theme.text
                     font.pixelSize: 44
                     font.weight: Font.Bold
-                    font.family: theme.displayFont
+                    font.family: theme.tvDisplayFont
                 }
                 Text {
                     visible: ov.infoLine !== ""

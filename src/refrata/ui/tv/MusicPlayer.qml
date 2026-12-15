@@ -47,7 +47,7 @@ Item {
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         text: player.album !== "" ? player.album : (player.title !== "" ? player.title : "-")
-        color: theme.text; font.pixelSize: 44; font.weight: Font.Light; font.family: theme.displayFont
+        color: theme.text; font.pixelSize: 44; font.weight: Font.Light; font.family: theme.tvDisplayFont
     }
     Text {
         anchors.top: parent.top

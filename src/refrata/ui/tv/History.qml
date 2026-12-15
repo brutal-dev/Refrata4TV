@@ -17,13 +17,14 @@ Item {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 48
+        anchors.topMargin: 144   // 96 top bar (part of the frozen frame) + 48 margin
         spacing: 16
 
         RowLayout {
             Layout.fillWidth: true
             ColumnLayout { spacing: 6
                 Text { text: "HISTÓRICO"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
-                Text { text: "Assistidos"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.displayFont }
+                Text { text: "Assistidos"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.tvDisplayFont }
                 Text { text: "guardado neste dispositivo"; color: theme.textDim; font.pixelSize: 22 }
             }
             Item { Layout.fillWidth: true }

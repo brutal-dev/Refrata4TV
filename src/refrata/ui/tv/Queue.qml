@@ -14,13 +14,14 @@ Item {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 48
+        anchors.topMargin: 144   // 96 top bar (part of the frozen frame) + 48 margin
         spacing: 20
 
         RowLayout {
             Layout.fillWidth: true
             ColumnLayout { spacing: 6
                 Text { text: "REPRODUÇÃO"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
-                Text { text: "A seguir"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.displayFont }
+                Text { text: "A seguir"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.tvDisplayFont }
                 Text { text: player.queueCount + (player.queueCount === 1 ? " item na fila" : " itens na fila") + (player.hasMedia ? " · tocando agora" : ""); color: theme.textDim; font.pixelSize: 22 }
             }
             Item { Layout.fillWidth: true }

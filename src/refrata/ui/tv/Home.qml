@@ -117,7 +117,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: 80
         anchors.rightMargin: 80
-        anchors.topMargin: 44
+        anchors.topMargin: 140   // canvas y: design hero @(80,140) — the frozen frame includes the 96px top bar
         spacing: 0
 
         // ---- hero (design 23:207: 1760x400, padding 64, gaps 16/27/20/34) ----
@@ -146,7 +146,7 @@ Item {
                 spacing: 16
 
                 Text { text: "CONTINUE ASSISTINDO"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
-                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: heroRow ? heroRow.title : "Nada por aqui ainda"; color: theme.text; font.pixelSize: 64; font.weight: Font.Light; font.family: theme.displayFont }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: heroRow ? heroRow.title : "Nada por aqui ainda"; color: theme.text; font.pixelSize: 64; font.weight: Font.Light; font.family: theme.tvDisplayFont }
                 Text { Layout.fillWidth: true; elide: Text.ElideRight; Layout.topMargin: 11; text: heroRow ? "Faltam " + fmt(heroRow.len - heroRow.pos) : "Reproduza algo e ele aparece aqui para continuar"; color: theme.textDim; font.pixelSize: 20 }
                 Rectangle {
                     Layout.topMargin: 4
@@ -185,7 +185,7 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "Reproduzidos recentemente"; color: theme.text; font.pixelSize: 32; font.weight: Font.Bold; font.family: theme.displayFont }
+            Text { text: "Reproduzidos recentemente"; color: theme.text; font.pixelSize: 32; font.weight: Font.Bold; font.family: theme.tvDisplayFont }
             Item { Layout.fillWidth: true }
             Text { text: "Ver tudo  →"; color: theme.textDim; font.pixelSize: 20 }
         }

@@ -65,6 +65,12 @@ class Theme(QObject):
         segoe = next((f for f in ("Segoe Fluent Icons", "Segoe MDL2 Assets") if f in fams), "")
         self._icon_set = "segoe" if segoe else "fluent"
         self._icon_font = segoe or _bundled_icon_font()
+        # TV surface typeface (see tvDisplayFont): the bundled Inter variable font, one family,
+        # weights via QFont.weight (DirectWrite maps them onto the variable axis).
+        from .vlcpath import resources_dir
+        fid = QFontDatabase.addApplicationFont(str(resources_dir() / "fonts" / "InterVariable.ttf"))
+        fams = QFontDatabase.applicationFontFamilies(fid) if fid >= 0 else []
+        self._tv_font = "Inter" if "Inter" in fams else (fams[0] if fams else "")
         # Windows' own type first; elsewhere the common UI fonts of Linux desktops and macOS
         self._display_font = next((f for f in ("Segoe UI Variable Display", "Segoe UI Variable", "Inter", "Segoe UI",
                                                 "SF Pro Display", "Noto Sans", "Cantarell", "Ubuntu") if f in fams), "Sans Serif")
@@ -153,3 +159,14 @@ class Theme(QObject):
     @Property(str, constant=True)
     def textFont(self):
         return self._text_font
+
+    @Property(str, constant=True)
+    def tvDisplayFont(self):
+        """TV surface typeface: the frozen TV frames render with Inter, bundled (OFL) so the
+        harness — and later Android — draw the same glyphs as the reference. The desktop stack
+        (Segoe UI Variable first, spec line 69) keeps governing the desktop baseline."""
+        return self._tv_font or self._display_font
+
+    @Property(str, constant=True)
+    def tvTextFont(self):
+        return self._tv_font or self._text_font

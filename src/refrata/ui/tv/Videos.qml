@@ -84,11 +84,12 @@ Item {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 48
+        anchors.topMargin: 144   // 96 top bar (part of the frozen frame) + 48 margin
         spacing: 20
 
         ColumnLayout { spacing: 6
             Text { text: "BIBLIOTECA"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
-            Text { text: "Vídeos"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.displayFont }
+            Text { text: "Vídeos"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.tvDisplayFont }
             Text {
                 text: (typeof library !== "undefined" && library !== null)
                       ? library.videoCount + (library.scanning ? " vídeos · escaneando…" : " vídeos")

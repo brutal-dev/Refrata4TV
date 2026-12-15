@@ -59,13 +59,17 @@ Controls.ApplicationWindow {
         win.playerOpen = false;
     }
 
-    ColumnLayout {
+    // The screen canvas IS the design frame: screens place content at canvas coordinates and the
+    // top bar (part of every frozen frame) overlays the first 96px on top of them.
+    Item {
         anchors.fill: parent
-        spacing: 0
 
         // ---- Top bar (replaces the desktop Sidebar; design frames 02–08) ----
         Rectangle {
-            Layout.fillWidth: true
+            z: 2
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
             height: 96
             color: theme.bg
 
@@ -112,7 +116,7 @@ Controls.ApplicationWindow {
                             color: (win.tab === index || activeFocus) ? theme.text : theme.textDim
                             font.pixelSize: 24
                             font.weight: Font.DemiBold
-                            font.family: theme.textFont
+                            font.family: theme.tvTextFont
                         }
                         Rectangle {   // active-tab accent underline
                             anchors.bottom: parent.bottom
@@ -142,22 +146,21 @@ Controls.ApplicationWindow {
                 }
             }
 
-            // search affordance (frame 22/23 live in S4; icon only here)
-            Text {
+            // search affordance (frame 22/23 live in S4; icon only here) — the frame's vector
+            Image {
                 anchors.right: parent.right
                 anchors.rightMargin: 108   // design: 32x32 icon at x=1780
                 anchors.verticalCenter: parent.verticalCenter
-                text: "⌕"
-                color: theme.textDim
-                font.pixelSize: 28
+                width: 32; height: 32
+                source: "assets/search.svg"
             }
         }
 
-        // ---- Screen body (one QML file per tab, frames 02–08) ----
+        // ---- Screen body (one QML file per tab, frames 02–08): whole canvas, under the bar ----
         Loader {
             id: screenLoader
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            anchors.fill: parent
+            z: 1
             focus: true
             source: win.tabFile(win.tab)
             Keys.onEscapePressed: win.esc()
@@ -231,7 +234,7 @@ Controls.ApplicationWindow {
             anchors.centerIn: parent
             color: theme.text
             font.pixelSize: 22
-            font.family: theme.textFont
+            font.family: theme.tvTextFont
         }
     }
 }

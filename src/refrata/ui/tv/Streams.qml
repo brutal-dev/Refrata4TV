@@ -1,8 +1,11 @@
 import QtQuick
-import QtQuick.Layouts
 
-// Frame 07 · Streams: URL field (focus = accent border) + recent streams.
-// On-screen TV keyboard lands with the streams slice; mock recents until S2.
+// Frame 07 · Streams (19:192), geometry node by node from the frozen frame:
+// header REDE/Streams/sub at 150/186/262; paste card 1760x210 @(80,330) r24 with heading
+// @(120,366), input 1336x64 r32 @(120,430) (link icon 24 + placeholder), Colar 124x64 @(1480,430),
+// Reproduzir 172x64 @(1628,430); "Streams recentes" @(80,600); rows 1760x72 @(80,660/744/828) with
+// globe box 44 @(16,14), url @(80,24), time right-aligned (ends 115px from the row's right edge).
+// Icons are the frame's own vectors (assets/). On-screen keyboard lands with the streams slice.
 Item {
     id: root
 
@@ -14,85 +17,124 @@ Item {
         { u: "rtsp://192.168.0.20:554/cam1", w: "há 3 dias" }
     ]
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 48
-        spacing: 20
+    // ---- header (19:215/216/217) ----
+    Text {
+        x: 80; y: 150
+        text: "REDE"
+        color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2
+    }
+    Text {
+        x: 80; y: 186
+        text: "Streams"
+        color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.tvDisplayFont
+    }
+    Text {
+        x: 80; y: 262
+        text: "YouTube, Vimeo e outros sites · HTTP, HLS, RTSP, RTMP, SMB — tudo o que o VLC abre"
+        color: theme.textDim; font.pixelSize: 20
+    }
 
-        ColumnLayout { spacing: 6
-            Text { text: "REDE"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
-            Text { text: "Streams"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.displayFont }
-            Text { text: "YouTube, Vimeo e outros sites · HTTP, HLS, RTSP, RTMP, SMB — tudo o que o VLC abre"; color: theme.textDim; font.pixelSize: 22 }
+    // ---- paste card (19:218: 1760x210 @(80,330)) ----
+    Rectangle {
+        x: 80; y: 330
+        width: 1760; height: 210
+        radius: 24
+        color: theme.surface
+
+        Text {   // 19:219 @(120,366)
+            x: 40; y: 36
+            text: "Cole um link ou endereço de rede"
+            color: theme.text; font.pixelSize: 28; font.weight: Font.Bold
         }
+        Rectangle {   // 19:220: input 1336x64 @(120,430) -> card-relative (40,100)
+            x: 40; y: 100
+            width: 1336; height: 64
+            radius: 32
+            color: theme.bg
+            border.width: inputField.activeFocus ? 2 : 1
+            border.color: inputField.activeFocus ? theme.accent : theme.strokeStrong
+            focus: true
+            id: inputField
+            Image {   // 22:212 link 24 @(144,450) -> (24,20)
+                x: 24; y: 20
+                width: 24; height: 24
+                source: "assets/link.svg"
+            }
+            Text {   // 19:221 @(184,450) -> (64,20)
+                x: 64; y: 20
+                width: 1240
+                elide: Text.ElideRight
+                text: "https://www.youtube.com/watch?v=…  ou  https://exemplo.com/video.m3u8"
+                color: theme.textFaint; font.pixelSize: 20
+            }
+        }
+        Rectangle {   // 49:120 Colar 124x64 @(1480,430) -> card-relative (1400,100)
+            x: 1400; y: 100
+            width: 124; height: 64
+            radius: 32
+            color: theme.surface2
+            focus: true
+            Image { x: 24; y: 22; width: 20; height: 20; source: "assets/clipboard.svg" }
+            Text { x: 54; y: 21; text: "Colar"; color: theme.text; font.pixelSize: 20; font.weight: Font.Medium }
+            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+        }
+        Rectangle {   // 49:126 Reproduzir 172x64 @(1628,430) -> card-relative (1548,100)
+            x: 1548; y: 100
+            width: 172; height: 64
+            radius: 32
+            color: theme.accent
+            focus: true
+            Image { x: 24; y: 22; width: 20; height: 20; source: "assets/play.svg" }
+            Text { x: 54; y: 21; text: "Reproduzir"; color: theme.onAccent; font.pixelSize: 20; font.weight: Font.DemiBold }
+            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
+            Keys.onReturnPressed: root.playRequested("https://")
+            Keys.onEnterPressed: root.playRequested("https://")
+        }
+    }
 
-        Rectangle {
-            Layout.fillWidth: true
-            height: 150
-            radius: 20
+    // ---- recents (19:226 @(80,600); rows 19:227/231/235) ----
+    Text {
+        x: 80; y: 600
+        text: "Streams recentes"
+        color: theme.text; font.pixelSize: 32; font.weight: Font.Bold; font.family: theme.tvDisplayFont
+    }
+    Repeater {
+        id: recRep
+        model: root.recents
+        delegate: Rectangle {
+            required property int index
+            required property var modelData
+            x: 80; y: 660 + index * 84
+            width: 1760; height: 72
+            radius: 16
             color: theme.surface
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 28
-                spacing: 16
-                Text { text: "Cole um link ou endereço de rede"; color: theme.text; font.pixelSize: 28; font.weight: Font.Bold }
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 12
-                    Rectangle {
-                        Layout.fillWidth: true
-                        height: 64
-                        radius: 32
-                        color: theme.bg
-                        border.width: activeFocus ? 2 : 1
-                        border.color: activeFocus ? theme.accent : theme.strokeStrong
-                        focus: true
-                        RowLayout { anchors.fill: parent; anchors.margins: 20; spacing: 10
-                            Text { text: "🔗"; color: theme.textDim; font.pixelSize: 20 }
-                            Text { text: "https://www.youtube.com/watch?v=…  ou  https://exemplo.com/video.m3u8"; color: theme.textFaint; font.pixelSize: 20; elide: Text.ElideRight }
-                        }
-                    }
-                    Rectangle { width: pasteT.implicitWidth + 40; height: 56; radius: 28; color: "transparent"; border.width: 1; border.color: theme.strokeStrong
-                        Text { id: pasteT; anchors.centerIn: parent; text: "📋  Colar"; color: theme.text; font.pixelSize: 20 } }
-                    Rectangle { width: playT.implicitWidth + 40; height: 56; radius: 28; color: theme.accent
-                        Text { id: playT; anchors.centerIn: parent; text: "▶  Reproduzir"; color: theme.onAccent; font.pixelSize: 20; font.weight: Font.DemiBold } }
-                }
+            focus: true
+            Rectangle {   // globe box 44 @(16,14)
+                x: 16; y: 14
+                width: 44; height: 44
+                radius: 22
+                color: theme.surface2
+                Image { anchors.centerIn: parent; width: 20; height: 20; source: "assets/globe.svg" }
             }
-        }
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 12
-            Text { text: "Streams recentes"; color: theme.text; font.pixelSize: 32; font.weight: Font.Bold; font.family: theme.displayFont }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 10
-                Repeater {
-                    id: recRep
-                    model: root.recents
-                    delegate: Rectangle {
-                        required property int index
-                        required property var modelData
-                        Layout.fillWidth: true
-                        height: 64
-                        radius: 12
-                        color: theme.surface
-                        focus: true
-                        RowLayout { anchors.fill: parent; anchors.margins: 14; spacing: 12
-                            Rectangle { width: 40; height: 40; radius: 20; color: theme.surface2
-                                Text { anchors.centerIn: parent; text: "🌐"; color: theme.accent; font.pixelSize: 18 } }
-                            Text { text: modelData.u; color: theme.text; font.pixelSize: 20; elide: Text.ElideRight }
-                            Item { Layout.fillWidth: true }
-                            Text { text: modelData.w; color: theme.textDim; font.pixelSize: 18 }
-                        }
-                        Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
-                        Keys.onUpPressed: if (index > 0) recRep.itemAt(index - 1).forceActiveFocus()
-                        Keys.onDownPressed: if (index < root.recents.length - 1) recRep.itemAt(index + 1).forceActiveFocus()
-                        Keys.onReturnPressed: root.playRequested(modelData.u)
-                        Keys.onEnterPressed: root.playRequested(modelData.u)
-                    }
-                }
+            Text {   // url @(80,24)
+                x: 80; y: 24
+                width: 1300
+                elide: Text.ElideRight
+                text: modelData.u
+                color: theme.text; font.pixelSize: 20
             }
+            Text {   // time, right-aligned ending 115px from the row edge
+                anchors.right: parent.right
+                anchors.rightMargin: 115
+                y: 26
+                text: modelData.w
+                color: theme.textDim; font.pixelSize: 18
+            }
+            Rectangle { anchors.fill: parent; radius: 16; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+            Keys.onUpPressed: if (index > 0) recRep.itemAt(index - 1).forceActiveFocus()
+            Keys.onDownPressed: if (index < root.recents.length - 1) recRep.itemAt(index + 1).forceActiveFocus()
+            Keys.onReturnPressed: root.playRequested(modelData.u)
+            Keys.onEnterPressed: root.playRequested(modelData.u)
         }
-        Item { Layout.fillHeight: true }
     }
 }
