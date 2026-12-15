@@ -138,3 +138,12 @@ zero-dim glyph traces with stroke.
   rewritten to dark-only. The light rebuild (warm palette `F4F1EC`/`1B1A18`/`A84A08`, recolor rules,
   gates A–C) is discarded and survives only in the session history. Dark remains the single frozen,
   view-only theme; page `03 · Telas` verified intact after the deletion (22 frames, 02–23).
+- **2026-12-14 (l)** — **theme switcher removed from the Geral tab** (user decision after the light
+  mode removal): in `09 · Ajustes` (12:228) the label "Tema", the Escuro/Claro segmented (12:272, with
+  its `2a2b32` active highlight and moon/sun icons) and the helper "Escuro é ideal para filmes; claro
+  tem tons quentes e suaves." were deleted. Card "Aparência" (12:268) reflowed: Idioma / Cor de
+  destaque / swatches moved up 90 px (pitch preserved), height 430→340; the card below (12:290) moved
+  y 860→770 (30 px gap preserved). Right column and the Decodificação & Chromecast segmented (the
+  spec's segmented reference) untouched. Gates: B/B2 pass (0 fails; no residual "Tema/Claro/Escuro");
+  C pass (full frame + 2× zoom of the card). 09 re-captured; census v10 (deltas vs v9: `1f2026` −1,
+  `2a2b32` −1, `ffffff@1` −4, `f5f5f7` −2, `a3a3ad` −3).
