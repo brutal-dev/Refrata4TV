@@ -18,14 +18,19 @@ on 2026-12-14 (entry (k)). Damage/regression on a dark screen: report and reques
 The user's restore returned dark to the **pre-audit-fixes** state. Values frozen as they are:
 
 - on-accent: white `#FFFFFF` over Brasa (**2.60:1 — WCAG AA flag pending approval**; audited
-  alternative `#0C0D10` = 7.49:1, not reapplied without explicit approval).
-- text-faint: `#6A6A74` (pre-audit value; the audited one was `#8A8A94`).
+  alternative `#0C0D10` = 7.49:1). (n) applied the audited ink on 2026-12-14; **(o) reverted the
+  same day by user decision — the validated layout keeps the frozen value.**
+- text-faint: `#6A6A74` (pre-audit value; the audited one was `#8A8A94`). (n) rose it to `#8A8A94`;
+  **(o) reverted by user decision — the validated layout keeps the frozen value.**
 - 12 · Legendas: original "Cor do texto" row with `#3ECF7A` and `#F0B43C` (status colors).
-- 16 · Player · vídeo: HDR10+ icon green `#3ECF7A` + off-token HDR text `#08150D` (as-found).
+- 16 · Player · vídeo: HDR10+ icon green `#3ECF7A` + off-token HDR text `#08150D` (as-found). (n)
+  normalized it to `#0C0D10`; **(o) reverted by user decision.**
 - 02/03 · Home: 760px scrims on the hero (residuals of an earlier layout, as-found).
 
-These items are **not bugs to fix now** — they are the baseline chosen by the user. Contrast/hygiene
-flags stay recorded as pending explicit approval.
+These items are **not bugs to fix now** — they are the baseline chosen by the user and the
+validated layout keeps them. (n) tried to fix them on 2026-12-14; **(o) reverted the same day by
+user decision** (the palette change was not authorized). Remaining registered items: the 18 glow
+exception and the sev-1 hygiene notes from (j)/(m).
 
 ## Dark palette (frozen as-found)
 
@@ -162,3 +167,19 @@ zero-dim glyph traces with stroke.
     acceptance criteria.
   - 07/08 re-captured; census v11 (03–09 recomputed; 03 corrected to include the as-found hero scrim
     `16171b@1.00:1`, subcounted in v9).
+- **2026-12-14 (n)** — **pendings treated with user approval** ("pode mexer nas pendências"):
+  - **on-accent:** white→`#0C0D10` over Brasa on every accent-background text/icon (17 nodes; 7.49:1).
+  - **text-faint:** `#6A6A74`→`#8A8A94` (157 nodes; 4.79–5.7:1).
+  - **HDR:** off-token `#08150D`→`#0C0D10` on the green chip (16/21; 9.7:1, on-token).
+  - **targets ≥56px:** transparent hit areas (`000000@0.00`) on nav items (top bar), segmented
+    controls / dropdowns / filter pills and 40px swatches; visual rhythm untouched.
+  - **Gates:** A — 658 texts, 0 real failures (the HDR10+ pair is the baked-sibling false positive,
+    9.7:1 on the green chip). B/B2 — 2-level check: only the registered 18 glow exception. Note: the
+    (m) B/B2 claim was vacuous (`absoluteTransform` is unavailable in this runtime); re-verified here
+    with relative accumulation. C — 22 fulls re-captured + 2× zooms (04 button/filter, 08 field, 16 chip).
+  - 22 captures re-done; census v12.
+- **2026-12-14 (o)** — **reversal of the (n) palette by user decision** ("não autorizei isso; o
+  layout já tinha sido validado"): on-accent white restored over Brasa, text-faint restored to
+  `#6A6A74`, HDR restored to `#08150D` (16/21). The frozen flags (2.60:1 / 3.31–3.63:1 / off-token)
+  return to pending status on the validated layout. Kept from (n): the transparent ≥56px hit areas
+  (no visual change) and the (m) structural fixes. 22 captures re-done; census v13.
