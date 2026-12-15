@@ -28,7 +28,7 @@ reference canvas, ARM. Distribution for v1: **sideloading APK** (no store submis
 |---|---|
 | Viewer/listener on a TV | Living room, 10-foot distance, D-pad remote only; wants their Refrata library (videos, music, streams, history) playable on the big screen |
 | Sideload enthusiast | Installs APKs manually (USB/adb); accepts GitHub Releases as update source; expects GPL fork credits |
-| Fork maintainer (you) | Ships releases, keeps upstream attribution, evolves the fork on branch `android-tv-app` |
+| Fork maintainer (you) | Ships releases, keeps upstream attribution, evolves the fork on branch `main` (the TV-only tree; A2, revised 2026-12-15) |
 
 ## 3. Scope
 
@@ -286,8 +286,12 @@ player can fall back to direct streaming instead of blocking the cast action.
 
 - **A1.** Base codebase: Refrata v2.2.1 (GPL-3.0, © LucsLabs Studios); strategy option A
   (PySide6-android) per `docs/android-tv.md`.
-- **A2.** Working branch: `android-tv-app` (TV-only subset of the tree); `main`/`tv-android` keep
-  the full tree untouched.
+- **A2.** *(revised 2026-12-15, user decision)* `main` is the working branch and holds **only** the
+  Android TV version: `android-tv-app` was fast-forwarded into `main` and `tv-android`/
+  `android-tv-app` were deleted (local + remote). Removing the remaining desktop-only content
+  (modules/QML/keys) is tracked as the S0.1/S1 cleanup slice — `docs/04-backend.md` §5.4.
+  Original text: working branch `android-tv-app` (TV-only subset); `main`/`tv-android` keep the
+  full tree untouched.
 - **A3.** Visual ground truth: 22 locked dark frames + `design/baseline/dark/` captures (census
   v13); dark-only; changes follow RN-04.
 - **A4.** No fixed release date; each phase has a "done when" gate (`docs/android-tv.md`).

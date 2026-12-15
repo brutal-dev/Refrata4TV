@@ -2,8 +2,17 @@
 
 - **Current step:** 7 · security (`sdlc-seguranca`) — **CLOSED (pending user approval).** Report:
   `docs/07-seguranca.md`. 2 High findings **fixed + retested** (SEC-01 updater startup egress,
-  SEC-02 Pillow 67 vulns); residual risks listed for user acceptance (§9 of the report).
-  AI review ≠ pentest (noted). Ready for step 8 (`sdlc-devops`) on approval.
+  SEC-02 Pillow 67 vulns); observations resolved per user decision (2026-12-15): **OBS-01 fixed**
+  (yt-dlp self-update default OFF + guard test `test_ytdlp_self_update_defaults_off`), **OBS-02
+  accepted** (gated test stand-ins), **OBS-03 partial** (desktop-only deps `jeepney`/`winrt-*`
+  removed from `requirements.txt`; module/QML removal = S0.1/S1 cleanup slice — full worklist in
+  `docs/04-backend.md` §5.4), **OBS-04 tracked** post-v1. Suite: 53 tests green; ruff + compileall
+  clean. AI review ≠ pentest (noted). Ready for step 8 (`sdlc-devops`) on approval.
+- **Branch reorg (user decision 2026-12-15):** `main` is now the **only** working branch and holds
+  the Android TV version — `android-tv-app` was fast-forwarded into `main` (pushed:
+  `e34611e..82c04a6` on origin) and then `tv-android` + `android-tv-app` were deleted (local and
+  remote). Requirements **A2 amended** accordingly; the desktop-only content removal from the tree
+  is the S0.1/S1 cleanup slice (`docs/04-backend.md` §5.4).
 - **Step 1 (requirements) — APPROVED 2026-12-14:** `docs/01-requisitos.md` (27 RFs, 12 RNFs, 8 RNs,
   LGPD table). Committed `2dfbacc`.
 - **Step 2 (ux-ui) — COMPLETE via existing design deliverables.** Design/UX produced by a different
@@ -65,4 +74,5 @@
   signing/rollback/deploy docs; the APK signing key policy (RN-05) is part of it. Device-dependent
   pipeline stages stay deferred with the toolchain handoff.
 - **Notes:** design/UX questions consult ONLY existing deliverables + project docs. Repo doc language:
-  English (pt-BR README mirror only). Working branch: `android-tv-app`. Dark baseline view-only (RN-04).
+  English (pt-BR README mirror only). Working branch: `main` (since 2026-12-15; formerly
+  `android-tv-app`). Dark baseline view-only (RN-04).

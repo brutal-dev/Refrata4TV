@@ -36,6 +36,16 @@ def test_updater_not_started_at_boot():
         f"ADR-0005, RNF-10): {active}")
 
 
+def test_ytdlp_self_update_defaults_off():
+    """OBS-01 (security review): the PyPI self-update check must be opt-in —
+    `settings.value("autoUpdate", ...)` must default to False, not True."""
+    text = _MAIN.read_text(encoding="utf-8")
+    active = [ln for ln in text.splitlines()
+              if "autoUpdate" in ln and "ytdlp.allowed" in ln and not ln.lstrip().startswith("#")]
+    assert len(active) == 1 and '"autoUpdate", False' in active[0].replace("'", '"'), (
+        f"yt-dlp self-update must default OFF (RNF-10): {active}")
+
+
 def test_hostile_history_payload_stays_data(store):
     evil = "'; DROP TABLE history;--"
     store.played("/movies/a.mkv", evil)

@@ -75,8 +75,41 @@ Blocked on the **S0.1 toolchain**. When an Android environment is available, in 
 3. **Remaining backend slices:** library via SAF (content URIs); video path (SurfaceView vs
    QVideoSink, HW decode + subtitle interaction); MediaSession (replaces MPRIS/SMTC); bundled
    libVLC; Chromecast (libVLC cast/mDNS).
-4. **Desktop-only cleanup:** drop `aisubs`/`quicklook`/`tray`/`mpris`/`mediakeys`/`hdroutput`/
-   `reopen`/`assoc` once a build can verify nothing imports them.
+4. **Desktop-only cleanup** (architecture §2.1 Remove list; reference graph mapped 2026-12-15 —
+   executed in S0.1/S1, where `__main__.py`/`ui/*.qml` are reworked anyway, and verifiable by
+   build; done so far: desktop-only deps `jeepney`/`winrt-*` removed from `requirements.txt`,
+   2026-12-15):
+   - **Python modules to drop:** `quicklook.py`, `tray.py`, `mediakeys.py`, `mpris.py`,
+     `mpris_wire.py` (imports `assoc`+`mpris` — drop together), `aisubs.py`, `assoc.py`,
+     `hdroutput.py`, `hdrdisplay.py`, `reopen.py`.
+   - **`__main__.py` (~70 refs):** imports (quicklook/tray/mediakeys), `AppParts` fields
+     (quicklook/tray/mediakeys/assoc) + `cleanup()` steps, build wiring (instantiations,
+     context properties `quicklook`/`tray`/`winassoc`/`hdrout`/`aisubs`, RTX `native_available`
+     block, `hdrdisplay.gpus`/`ctl.rtxGpu`, `hdrout.attach(win)` + `reopen_with` block,
+     `tray.showRequested`, Linux-MPRIS/`MediaKeys` block), `AppParts(...)` call.
+   - **`app.py`:** `rtxGpu`/`nvidiaRtx()` (~81-86); `reveal()` (~157-171, also closes security
+     SEC-03 — check QML callers first); tray comment (~107).
+   - **`settings.py`:** desktop keys `quickLook`, `background`, `hdrOutput` (+validation branch
+     ~101), `rtxVsr`, `rtxHdr`, `aiSubs`, `aiSubsTranslate` (DEFAULTS + `_mk` properties) —
+     coordinate with QML readers and the step-4 validation tests.
+   - **`engine.py`:** `native_available()`/native path (~507, ~521, ~1496) — **do not drop
+     before the R-2 video-path decision** (S0.1/S3); the many "reopen" hits are internal
+     software-reopen logic, NOT `reopen.py`.
+   - **QML files to drop:** `QuickPlayer.qml`, `PipWindow.qml`, `HdrBanner.qml`,
+     `MiniPlayer.qml`, `RtxLayer.qml`. **Blocks to remove:** `Main.qml` (hdr properties
+     ~17-20/35/67-68, `tray.background` ~132/485, `MiniPlayer` ~386, `QuickPlayer` ~498-530,
+     `PipWindow` ~558-588, `HdrBanner` ~590-591); `PlayerView.qml` (`hdrOut`/`outWhite`/
+     `outPeak` ~145/238-241/601, AI-subs panel ~994-1012+). Keep `UpdateBanner.qml` (updater
+     is deferred, not removed) and the video-pipeline shaders (R-2 pending).
+   - **`native/` (Rust crate):** `asr.rs`, `dxgihook.cpp`, `rtx.cpp` + `lib.rs` registrations
+     (`asr::*`, `dxgi_*`, `register_qml`) + Cargo/build.rs — needs cargo verification and the
+     R-2 decision; keep `hdr10plus.rs` (frame-16 HDR badge, OQ-A3). The crate is not built or
+     packaged for Android until S0.1 decides the video path.
+   - **`tools/`:** desktop packaging (`build_appimage.py`, `build_linux.py`, `msix.py`,
+     `site_deploy.py`) — decide together with the upstream reference docs (`development.md`,
+     `microsoft-store.md`, assumption A8) in the same slice.
+   - **Verification for the slice:** pytest + compileall + dangling-reference grep + qmllint
+     baseline diffs + the S0.1 build.
 5. **Lint baseline + CI (stage 8):** add a ruff config (ruleset + decide fix/ignore for the 9
    pre-existing `settings.py` findings); wire pytest + ruff + build into CI.
 

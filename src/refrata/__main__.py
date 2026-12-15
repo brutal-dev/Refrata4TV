@@ -270,9 +270,11 @@ def build(argv=None, page="", panel="", theme_name="", instance_name: str | None
     ctl = AppController()
     updater = Updater(settings)
     updater.quitRequested.connect(app.quit)
-    # yt-dlp refreshes itself (refrata/ytdlp.py) under the same switch as app updates
+    # yt-dlp refreshes itself (refrata/ytdlp.py) under the same switch as app updates.
+    # Security review 2026-12-15 (OBS-01): default OFF — the PyPI self-update check only runs
+    # when the user explicitly turns it on (RNF-10: egress to user-initiated third parties).
     from refrata import ytdlp
-    ytdlp.allowed = lambda: bool(settings.value("autoUpdate", True))
+    ytdlp.allowed = lambda: bool(settings.value("autoUpdate", False))
     quicklook = QuickLook(settings)
     tray = Tray(settings, quicklook, RESOURCES / "icon.ico")
     i18n.changed.connect(tray.retranslate)

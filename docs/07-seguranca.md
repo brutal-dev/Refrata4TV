@@ -1,9 +1,12 @@
 # 07 — Security (Refrata4TV)
 
-> **Status:** report complete (2026-12-14). Two **high** findings (SEC-01, SEC-02) were **fixed and
-> retested** in this step; residual/observation items (OBS-01…OBS-04) need the user's acceptance.
-> Device-dependent verification (cast LAN, SAF, APK signing, on-device malicious media) is deferred
-> with implementation/toolchain and covered by the step-6 manual scripts (M-10…M-13).
+> **Status:** report complete (2026-12-14); observations resolved per user decision (2026-12-15):
+> two **high** findings (SEC-01, SEC-02) fixed + retested; **OBS-01 fixed** (yt-dlp self-update now
+> defaults OFF + guard test); **OBS-02 accepted** (gated test stand-ins); **OBS-03 partial**
+> (desktop-only deps removed; module removal = S0.1/S1 slice, worklist in `docs/04-backend.md`
+> §5.4); OBS-04 tracked post-v1. Device-dependent verification (cast LAN, SAF, APK signing,
+> on-device malicious media) is deferred with implementation/toolchain and covered by the step-6
+> manual scripts (M-10…M-13).
 > **This is an AI-assisted code review, not a professional penetration test.** A pentest is
 > recommended before any public release (v1 is sideloaded, which limits exposure — user decision).
 > **Read before:** `docs/03-arquitetura.md` §4–§6 (contracts, STRIDE, LGPD), `docs/01-requisitos.md`
@@ -35,10 +38,10 @@ architecture §4).
 |---|---|---|---|
 | **SEC-01** | **High** | **FIXED + retested** (`__main__.py`, guard test) | Updater startup egress to upstream GitHub |
 | **SEC-02** | **High** | **FIXED + retested** (`requirements.txt`, pip-audit clean) | Pillow 12.2.0 — 67 known vulnerabilities |
-| SEC-03 | Low | open — tracked in desktop-only cleanup | `app.py` `reveal()` Windows branch builds a string command |
-| OBS-01 | Observation (residual risk) | **needs user acceptance** | yt-dlp self-update defaults ON, piggybacks on stream play |
-| OBS-02 | Observation (residual risk) | needs user acceptance | env-var overrides (`*_URL`, `REFRATA_UPDATE_PUBKEY`) |
-| OBS-03 | Observation (tracked) | open — cleanup pending (step-4 handoff §5.4) | desktop-only modules with network/lifecycle surface still in tree |
+| SEC-03 | Low | tracked — resolves with the OBS-03 cleanup slice (S0.1/S1) | `app.py` `reveal()` Windows branch builds a string command |
+| OBS-01 | Observation (residual risk) | **FIXED 2026-12-15** (default OFF + guard test) | yt-dlp self-update piggybacked on stream play, default ON |
+| OBS-02 | Observation (residual risk) | **ACCEPTED** (gated test stand-ins; not user-settable on Android) | env-var overrides (`*_URL`, `REFRATA_UPDATE_PUBKEY`) |
+| OBS-03 | Observation (tracked) | **PARTIAL 2026-12-15** — deps removed; module removal = S0.1/S1 slice (`docs/04-backend.md` §5.4 worklist) | desktop-only modules with network/lifecycle surface still in tree |
 | OBS-04 | Observation (tracked) | open — S5 (post-v1) | upstream Ed25519 public key hardcoded; not constant-time (verify-only) |
 
 ### SEC-01 — Updater phoned the upstream GitHub API at startup (High)
@@ -91,8 +94,10 @@ stream play** (`websites.py:75` `check_soon`, ≤1/day; `:80` forced retry after
 strong mitigations: HTTPS + **PyPI host pinning** (`ytdlp.py:137-145`), SHA-256 wheel verification,
 40 MB cap, `yt_dlp/`-only extraction, newer-version check. It matches the architecture §4 contract
 (trigger: explicit stream play) — but RNF-10's "user-initiated" wording is arguably stricter (the
-user initiated the *stream*, not the *PyPI check*). **Options for the user:** accept as residual
-risk (documented, mitigated), or flip the default / surface the toggle in the TV "Updates" card (S4).
+user initiated the *stream*, not the *PyPI check*). **Resolved 2026-12-15 (user decision: fix):**
+the default is now **OFF** — `ytdlp.allowed` reads `settings.value("autoUpdate", False)`, so the
+PyPI check runs only when the user explicitly enables auto-update (the TV "Updates" card, S4, can
+expose the toggle). Guard test: `test_ytdlp_self_update_defaults_off`.
 
 ### OBS-02 — Environment-variable overrides (residual risk — user acceptance)
 
@@ -105,8 +110,13 @@ process env is not user-settable. Accepted pattern; keep gated.
 
 `aisubs.py` (Whisper model download, timeout 30 — out of TV scope per A7), `fastlaunch.py`
 (AF_UNIX single-instance), `mpris`/`mediakeys`/`assoc`/`reopen`/`hdroutput`/`quicklook`/`tray`:
-removal is tracked (architecture §2.1 Remove list; step-4 handoff §5.4 — once a build can verify
-nothing imports them). Until then the TV packaging (S0.1) must not include them.
+**partial resolution 2026-12-15** — the desktop-only dependency lines (`jeepney`, `winrt-*`) are
+out of `requirements.txt`. The full module/QML removal is the **S0.1/S1 cleanup slice**: those
+files (`__main__.py`, `ui/*.qml`) are reworked there anyway and removal is build-verifiable; the
+complete worklist (reference graph mapped 2026-12-15) is in `docs/04-backend.md` §5.4. Blind
+removal without build verification was rejected as silent-breakage risk (the wiring reaches
+`engine.py`/`settings.py`/`app.py` too). Until the slice lands, TV packaging (S0.1) must not
+include these modules.
 
 ### OBS-04 — Update crypto specifics (tracked — post-v1/S5)
 
@@ -214,10 +224,11 @@ stage 6 device runs; not executable here.
 
 ## 9. Residual risks (need user acceptance — exit criterion)
 
-1. **OBS-01** — yt-dlp self-update default-ON (mitigated: explicit-stream trigger, host pinning,
-   SHA-256, caps). Accept, or default-off / expose toggle in S4.
-2. **OBS-02** — env-var test overrides (not user-settable on Android).
-3. **OBS-03** — desktop-only modules until cleanup; TV packaging must exclude them (S0.1).
+1. ~~OBS-01~~ — **resolved 2026-12-15:** default OFF + guard test (`test_ytdlp_self_update_defaults_off`).
+2. **OBS-02** — env-var test overrides — **accepted** (gated, not user-settable on Android).
+3. **OBS-03** — desktop-only modules until the S0.1/S1 cleanup slice (worklist:
+   `docs/04-backend.md` §5.4); deps already out of `requirements.txt`; TV packaging must exclude
+   the modules meanwhile.
 4. **OBS-04** — upstream update key until the fork key exists (post-v1, S5; RN-05/ADR-0005).
 5. **Deferred verification** — cast LAN behavior, SAF handling, APK signing, on-device malicious
    media, RNF-11 crash-free sessions: pending implementation + toolchain (M-10…M-13, step 6).
@@ -228,6 +239,7 @@ stage 6 device runs; not executable here.
 | Criterion (skill) | Status |
 |---|---|
 | "Nenhuma falha alta ou crítica aberta; correções retestadas" | **Met for the reviewable scope:** SEC-01 and SEC-02 (both High) fixed and retested (§2); SEC-03 Low open with rationale (desktop-only, unreachable breakout, cleanup tracked); no critical finding. |
-| "Riscos restantes aceitos pelo usuário" | **Pending** — §9 items listed for the user's acceptance. |
+| "Riscos restantes aceitos pelo usuário" | OBS-01 fixed; OBS-02 resolved as accepted; OBS-03/04 + deferred device verification (items 4–6 of §9) still need the user's acceptance at step-7 closure. |
 
-- [ ] User acceptance of step 7 (residual risks §9 + SEC-03 disposition) — pending.
+- [ ] User acceptance of step 7 (residual risks §9 items 4–6 + SEC-03 disposition via the cleanup
+  slice) — pending.
