@@ -16,7 +16,7 @@
   gradient beams — over the glow ellipse `7:3`); the old two-slot layout was replaced. Eyebrow
   `7:6` = "FORK PROJECT · ANDROID TV" and attribution `7:9` ends "… fork por @brutal-dev" (user
   decisions: option **C** fix + rename + credit); both re-centered on x=960 and verified by
-  screenshot (gate C); mark scaled ×1.28 to ~256 wide (group `190:2`) per user decision. App-side icon gaps stay tracked in `docs/fork-project-spec.md` §7.4 (About
+  screenshot (gate C); mark rebuilt from the repo SVG master (frame `192:2`, ~255 body) after a group-resize produced artifacts (user decision 2026-12-15). App-side icon gaps stay tracked in `docs/fork-project-spec.md` §7.4 (About
   card `icon-96.png`, packaging `tv_banner`/`ic_launcher` = S1/S4 + packaging). `00 · Cobertura` is
   outside the frozen baseline set (02–23 + `01 · Tokens`), so no baseline capture changes.
 - **Developer credit (@brutal-dev) + cover fix decisions (2026-12-15, user):** the fork developer
