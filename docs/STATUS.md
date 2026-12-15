@@ -27,6 +27,13 @@
   before the art panel; titles/CTA invisible). Rebuilt with explicit anchors + fixed sizes
   (art panel right-anchored 400px, elided text column, fixed 420px progress, 260px CTA). Verified
   structurally: art x=1424 w=400, column x=40 w=1360, CTA 260x56. Awaiting user re-test.
+- **Home fidelity pass vs Figma 23:180 (2026-12-15):** user reported hero spacing + card art off
+  design. Measured the frozen frame via Figma metadata (1920x1080 canvas) and rebuilt Home on its
+  exact numbers: page margins 80, hero 1760x400 @(80,140) padding 64, gaps 16/27/20/34, art panel
+  760w, title 64px, progress 480/298, CTA 163x56; shelf cards 360x279 (art 360x202 + centered
+  title/meta), film-frame placeholder icon 52/96 (replaces empty outline); top bar brand 48x48 @80,
+  tab hits 56, search @108. Videos cards get the same film icon. Offscreen dump matches design
+  nodes (hero icon @(332,140) 96x96 etc.). Awaiting user re-test.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at

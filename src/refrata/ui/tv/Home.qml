@@ -1,9 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Frame 02 · Home (03 documents its focused state). Hero "Continue watching" + shelf row.
-// Mock data until S2 wires library/history; layout/type/tokens follow the frozen baseline.
-// Focus ring + scale are the selection feedback; play action lands with S3.
+// Frame 02 · Home (03 documents its focused state). Geometry taken from the frozen Figma
+// frame 23:180 (1920x1080 canvas): page margins 80, hero 1760x400 @ (80,140) with 64px
+// padding and per-gap spacing 16/27/20/34, art panel 760 wide on the right, shelf cards
+// 360x279 (art 360x202 + centered title/meta), film-frame placeholder icon 52 (card) /
+// 96 (hero). Mock data until S2 wires library/history.
 Item {
     id: root
 
@@ -14,15 +16,18 @@ Item {
         { t: "Blade Runner 2049", m: "Filmes · MKV · 11,7 GB", d: "2:44:08", p: 0.15 }
     ]
 
-    component ThumbArt: Item {
-        // fill the container so the centered placeholder lands in the middle, not at (0,0)
+    // Film-frame placeholder art from the design (rounded rect + two vertical dividers).
+    component FilmArt: Item {
+        property int size: 52
         anchors.fill: parent
-        Rectangle {
+        Item {
             anchors.centerIn: parent
-            width: 56; height: 40; radius: 6
-            color: "transparent"
-            border.width: 2
-            border.color: theme.textFaint
+            anchors.verticalCenterOffset: -12   // design sits the icon slightly above center
+            width: size
+            height: size
+            Rectangle { anchors.fill: parent; radius: 8; color: "transparent"; border.width: 2; border.color: theme.textFaint }
+            Rectangle { anchors.top: parent.top; anchors.bottom: parent.bottom; x: parent.width / 3 - 1; width: 2; color: theme.textFaint }
+            Rectangle { anchors.top: parent.top; anchors.bottom: parent.bottom; x: 2 * parent.width / 3 - 1; width: 2; color: theme.textFaint }
         }
     }
 
@@ -31,9 +36,8 @@ Item {
         property string meta
         property string dur
         property real prog
-        width: 232
-        height: 131 + 62
-        radius: 14
+        width: 360
+        height: 279
         color: "transparent"
         focus: true
         scale: activeFocus ? 1.03 : 1.0
@@ -41,74 +45,115 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            spacing: 8
-            Rectangle {
+            spacing: 12
+
+            Rectangle {   // art 360x202 (16:9)
                 Layout.fillWidth: true
-                Layout.preferredHeight: 131
+                Layout.preferredHeight: 202
                 radius: 12
                 color: theme.surface2
-                ThumbArt {}
-                Rectangle {
-                    anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 8
-                    width: durT.implicitWidth + 16; height: 24; radius: 6
-                    color: theme.glassStrong
-                    Text { id: durT; anchors.centerIn: parent; text: dur; color: theme.text; font.pixelSize: 16 }
+                clip: true
+                FilmArt { size: 52 }
+                Rectangle {   // darker glass band at the art bottom (design y=126 h=76)
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 76
+                    color: theme.bg
                 }
-                Rectangle {
-                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                    height: 4; radius: 2; color: theme.strokeStrong
-                    Rectangle { anchors.left: parent.left; anchors.bottom: parent.bottom; height: 4; radius: 2; width: parent.width * prog; color: theme.accent }
+                Rectangle {   // duration chip, bottom-right
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.rightMargin: 12
+                    anchors.bottomMargin: 22
+                    width: durT.implicitWidth + 24
+                    height: 24
+                    radius: 6
+                    color: theme.glassStrong
+                    Text { id: durT; anchors.centerIn: parent; text: dur; color: theme.text; font.pixelSize: 18 }
+                }
+                Rectangle {   // progress track, inset 12, h=5
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    anchors.bottomMargin: 9
+                    height: 5
+                    radius: 2
+                    color: theme.strokeStrong
+                    Rectangle { anchors.left: parent.left; anchors.bottom: parent.bottom; height: 5; radius: 2; width: parent.width * prog; color: theme.accent }
                 }
             }
-            Text { Layout.fillWidth: true; text: title; color: theme.text; font.pixelSize: 22; font.weight: Font.Bold; elide: Text.ElideRight }
-            Text { Layout.fillWidth: true; text: meta; color: theme.textDim; font.pixelSize: 18; elide: Text.ElideRight }
+            Text {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+                text: title
+                color: theme.text
+                font.pixelSize: 24
+                font.weight: Font.Bold
+            }
+            Text {
+                Layout.fillWidth: true
+                Layout.topMargin: -8   // design gap title->meta is 4, spacing is 12
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+                text: meta
+                color: theme.textDim
+                font.pixelSize: 20
+            }
         }
-        Rectangle { anchors.fill: parent; radius: 14; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
     }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 48
-        spacing: 28
+        anchors.leftMargin: 80
+        anchors.rightMargin: 80
+        anchors.topMargin: 44
+        spacing: 0
 
-        // Hero: explicit anchors + fixed sizes (deterministic; nested RowLayout +
-        // Layout.margins distributed unpredictably when font metrics were degenerate).
+        // ---- hero (design 23:207: 1760x400, padding 64, gaps 16/27/20/34) ----
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 300
+            Layout.preferredHeight: 400
             radius: 24
             color: theme.surface
             clip: true
 
-            Rectangle {   // art panel, right edge
-                id: heroArt
+            Rectangle {   // art panel, right 760px
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                width: 400
+                width: 760
                 color: theme.surface2
-                ThumbArt {}
+                FilmArt { size: 96 }
             }
 
-            Column {     // text block, left edge, vertically centered
+            ColumnLayout {
                 anchors.left: parent.left
-                anchors.right: heroArt.left
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 40
+                anchors.top: parent.top
+                anchors.leftMargin: 64
+                anchors.topMargin: 64
                 anchors.rightMargin: 24
-                spacing: 14
+                spacing: 16
 
                 Text { text: "CONTINUE ASSISTINDO"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
-                Text { width: parent.width; elide: Text.ElideRight; text: "Gran Turismo — O Filme"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.displayFont }
-                Text { width: parent.width; elide: Text.ElideRight; text: "Faltam 1:02:11  ·  MKV  ·  Filmes"; color: theme.textDim; font.pixelSize: 22 }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: "Gran Turismo — O Filme"; color: theme.text; font.pixelSize: 64; font.weight: Font.Light; font.family: theme.displayFont }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; Layout.topMargin: 11; text: "Faltam 1:02:11  ·  MKV  ·  Filmes"; color: theme.textDim; font.pixelSize: 20 }
                 Rectangle {
-                    width: 420
-                    height: 6; radius: 3; color: theme.strokeStrong
-                    Rectangle { anchors.left: parent.left; height: 6; radius: 3; width: parent.width * 0.42; color: theme.accent }
+                    Layout.topMargin: 4
+                    width: 480
+                    height: 6
+                    radius: 3
+                    color: theme.strokeStrong
+                    Rectangle { anchors.left: parent.left; height: 6; radius: 3; width: 298; color: theme.accent }
                 }
                 Rectangle {
                     id: cta
-                    width: 260   // fixed: >=56px target, no dependence on text metrics
+                    Layout.topMargin: 18
+                    width: 163
                     height: 56
                     radius: 28
                     color: theme.accent
@@ -127,30 +172,29 @@ Item {
             }
         }
 
-        ColumnLayout {
+        Item { Layout.preferredHeight: 56 }   // hero -> shelf title
+
+        RowLayout {
             Layout.fillWidth: true
-            spacing: 12
+            Text { text: "Reproduzidos recentemente"; color: theme.text; font.pixelSize: 32; font.weight: Font.Bold; font.family: theme.displayFont }
+            Item { Layout.fillWidth: true }
+            Text { text: "Ver tudo  →"; color: theme.textDim; font.pixelSize: 20 }
+        }
 
-            RowLayout {
-                Layout.fillWidth: true
-                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: "Reproduzidos recentemente"; color: theme.text; font.pixelSize: 32; font.weight: Font.Bold; font.family: theme.displayFont }
-                Item { Layout.preferredWidth: 24 }
-                Text { text: "Ver tudo  →"; color: theme.textDim; font.pixelSize: 20 }
-            }
+        Item { Layout.preferredHeight: 25 }   // shelf title -> cards
 
-            RowLayout {
-                spacing: 20
-                Repeater {
-                    id: shelfRep
-                    model: root.played
-                    delegate: MediaCard {
-                        title: modelData.t
-                        meta: modelData.m
-                        dur: modelData.d
-                        prog: modelData.p
-                        Keys.onLeftPressed: if (index > 0) shelfRep.itemAt(index - 1).forceActiveFocus()
-                        Keys.onRightPressed: if (index < root.played.length - 1) shelfRep.itemAt(index + 1).forceActiveFocus()
-                    }
+        RowLayout {
+            spacing: 32
+            Repeater {
+                id: shelfRep
+                model: root.played
+                delegate: MediaCard {
+                    title: modelData.t
+                    meta: modelData.m
+                    dur: modelData.d
+                    prog: modelData.p
+                    Keys.onLeftPressed: if (index > 0) shelfRep.itemAt(index - 1).forceActiveFocus()
+                    Keys.onRightPressed: if (index < root.played.length - 1) shelfRep.itemAt(index + 1).forceActiveFocus()
                 }
             }
         }

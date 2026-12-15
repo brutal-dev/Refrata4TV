@@ -52,7 +52,11 @@ Item {
                 Layout.preferredHeight: 141
                 radius: 12
                 color: theme.surface2
-                Rectangle { anchors.centerIn: parent; width: 56; height: 40; radius: 6; color: "transparent"; border.width: 2; border.color: theme.textFaint }
+                // film-frame placeholder icon (design card art)
+                Rectangle { anchors.centerIn: parent; width: 52; height: 52; radius: 8; color: "transparent"; border.width: 2; border.color: theme.textFaint
+                    Rectangle { anchors.top: parent.top; anchors.bottom: parent.bottom; x: parent.width / 3 - 1; width: 2; color: theme.textFaint }
+                    Rectangle { anchors.top: parent.top; anchors.bottom: parent.bottom; x: 2 * parent.width / 3 - 1; width: 2; color: theme.textFaint }
+                }
                 Rectangle {
                     anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 8
                     width: dt.implicitWidth + 16; height: 24; radius: 6; color: theme.glassStrong

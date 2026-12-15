@@ -38,15 +38,15 @@ Controls.ApplicationWindow {
 
             RowLayout {
                 anchors.left: parent.left
-                anchors.leftMargin: 40
+                anchors.leftMargin: 80
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 6
+                spacing: 44   // design: brand right edge 128, first tab hit starts 172
 
-                // brand mark (fork icon master, small)
+                // brand mark (fork icon master, small) — design 23:182: 48x48 @(80,24)
                 Rectangle {
-                    width: 40
-                    height: 34
-                    radius: 8
+                    width: 48
+                    height: 48
+                    radius: 12
                     color: theme.bgAlt
                     border.width: 1
                     border.color: theme.strokeStrong
@@ -64,7 +64,7 @@ Controls.ApplicationWindow {
                     delegate: Rectangle {
                         required property int index
                         required property string modelData
-                        height: 64
+                        height: 56   // design hit-nav y=20 h=56
                         width: tabLabel.implicitWidth + 36
                         radius: 12
                         color: "transparent"
@@ -112,7 +112,7 @@ Controls.ApplicationWindow {
             // search affordance (frame 22/23 live in S4; icon only here)
             Text {
                 anchors.right: parent.right
-                anchors.rightMargin: 48
+                anchors.rightMargin: 108   // design: 32x32 icon at x=1780
                 anchors.verticalCenter: parent.verticalCenter
                 text: "⌕"
                 color: theme.textDim
