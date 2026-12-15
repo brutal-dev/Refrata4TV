@@ -24,11 +24,11 @@ navigation, focus rings instead of hover, overscan-safe margins and targets ≥5
 ## Status
 
 Refrata4TV is in the **design-and-port phase**. The full TV interface is prototyped in Figma —
-21 screens at 1920×1080, dark theme frozen as a review baseline and a warm light theme in rebuild —
+23 screens at 1920×1080, dark theme frozen as a review baseline and a warm light theme in rebuild —
 the port strategy is decided (PySide6-android over the existing QML/VLC stack) and the first
 engineering phase (Android toolchain on an emulator) is queued. Nothing ships to stores yet.
 
-- **Prototype:** 21 screens (02–21) on the Figma page `03 · Telas`; captures and a per-screen
+- **Prototype:** 23 screens (02–23) on the Figma page `03 · Telas`; captures and a per-screen
   palette census live in [`design/baseline/dark/`](design/baseline/dark/).
 - **Port:** PySide6 6.8.1 + QML (`src/refrata/ui/`), libVLC engine (`src/refrata/engine.py`) and
   semantic theme (`src/refrata/theme.py`) are kept — see [docs/android-tv.md](docs/android-tv.md).
@@ -43,7 +43,7 @@ engineering phase (Android toolchain on an emulator) is queued. Nothing ships to
 | Area | What you get |
 |---|---|
 | **Living-room UI** | Top-bar navigation (Home · Videos · Music · Up next · Streams · History · Settings), D-pad focus ring (accent + scale), rails and grids navigable without a pointer, overscan-safe margins, targets ≥56 px, 10-foot type scale |
-| **Screens** | Home with hero + focusable rails · video grid · music rows with now-playing dock · queue · stream entry with TV keyboard · history grouped by day · 7-tab settings · video and music players · buffering state · dialogs · empty states — 21 screens |
+| **Screens** | Home with hero + focusable rails · video grid · music rows with now-playing dock · queue · stream entry with TV keyboard · history grouped by day · 7-tab settings · video and music players · buffering state · library search · dialogs · empty states — 23 screens |
 | **Playback** | libVLC engine inherited from Refrata: hardware decode, HDR10/HDR10+/HLG with badge, resume where you left off, speed control, chapters, queue |
 | **AV1 first** | AV1 as the default codec with the full MediaCodec selector (Auto/AV1/VP9/HEVC/H.264/MPEG-2/VC-1), unavailable codecs shown faint; a codec chip in the player meta line |
 | **Chromecast** | Dedicated cast button in the player and a device picker in settings (DIAL/Cast discovery), with direct-stream fallback when no device is around |

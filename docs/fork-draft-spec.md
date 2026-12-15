@@ -4,12 +4,13 @@
 > live in `ui-ux-agent-spec.md` (same directory as the working draft). No delivery is declared
 > verified without passing them.
 
-> **Status (2026-12-14):** dark prototype complete with **21 frames (02–21)** + `01 · Tokens`,
+> **Status (2026-12-14):** dark prototype complete with **23 frames (02–23)** + `01 · Tokens`,
 > locked (view-only); baseline frozen in `design/baseline/dark/` (captures + palette census
-> **v7**); warm light theme in rebuild (frames left the canvas in the 2026-12-13 restore); fork icon
-> replicated in all 19 top bars with a vector master in
+> **v9**); warm light theme in rebuild (frames left the canvas in the 2026-12-13 restore); fork icon
+> replicated in all top bars with a vector master in
 > `src/refrata/resources/brand/refrata4tv-symbol.svg`; TV features already designed: network
-> buffering (frame 21) and subtitle background box (color/size); port on branch `tv-android`,
+> buffering (frame 21), subtitle background box (color/size) and library search (frames 22–23);
+> port on branch `tv-android`,
 > phase 0.1 (Qt for Android/p4a toolchain) pending. This document is the canonical proposal inside
 > the repo; the external working draft remains in `refrata-tv-fork-draft-spec.md` outside the
 > repository.
@@ -205,11 +206,13 @@ vertical).
 | 19 · Diálogos | confirm "Clear history" (double confirmation) + card context menu |
 | 20 · Vazio/erro | empty library, missing file, failed stream |
 | 21 · Player · buffering | loading state over video: glass scrim 0.70, controls hidden, accent spinner + "Loading…" |
+| 22 · Busca | search over the local library: field + grouped results (Videos/Music/History), first row focused |
+| 23 · Busca · sem resultados | no-results state: field focused (accent border + caret), large lupa, recovery hint |
 
 **Canvas/layers order (decided 2026-12-12):** numbering follows canvas order — `09 · Ajustes` →
 tabs `10–15` (Playback…About) → `16–20` (players, dialogs, empty). The Settings family is contiguous
 (09 + 10–15) in the left→right column of page 03. `21 · Player · buffering` was added on 2026-12-13
-after frame 16.
+after frame 16. `22 · Busca` and `23 · Busca · sem resultados` were added on 2026-12-14 after 21.
 
 ### Figma variables to create (1:1 token mapping)
 
@@ -377,7 +380,7 @@ pending approval, not fixed. The light frames and the icon frame left the canvas
 the light rebuild starts from the policy captures in `design/baseline/claro/` and the icon master
 lives in the repo.
 
-## Baseline v4–v8 and fixes (2026-12-13/14)
+## Baseline v4–v9 and fixes (2026-12-13/14)
 
 - **(c)** Brand icon replicated in the 18 dark screens that lacked it (clone of the 6 vectors of
   `02 · Home` at (85,32)–(123,58)); census v4; 4× zoom verified on 04/12/16.
@@ -393,6 +396,25 @@ lives in the repo.
   violating §7.3 (mark only in top bars and identity slots; players have no top bar). Explicit user
   approval (reported on 16, scope extended to 17/18); 6 vectors deleted per screen; census v8;
   Gate C (4× zoom top-left + full frames) passed on all three.
+- **(i)** Search feature (see section below): frames `22 · Busca` and `23 · Busca · sem resultados`;
+  census v9.
+
+## Feature: search (2026-12-14)
+
+Explicit user approval over the dark view-only (new frames only). Scope:
+1. `22 · Busca` (id 150:198): top bar cloned from 04 with the top-right lupa in the active state
+   (outline Brasa 2px, fill none) and a 56×56 hit area (the 32×32 original is below the ≥56px
+   floor); search field h64 r32 (`17181d`, border `6a6a74` 2px — `2a2b32` failed Gate A2 at 1.38:1);
+   results grouped by type with counts (Vídeos 3 / Músicas 2 / Histórico 1), rows h72 r20, first
+   row focused (Brasa ring, `1f2026` fill). Initial focus: first result. Back clears and closes.
+2. `23 · Busca · sem resultados` (id 151:212): field focused per the 07 pattern (accent border +
+   caret), 64px lupa, "Nenhum resultado" + recovery hint (Ajustes › Biblioteca). Initial focus:
+   the field.
+3. States matrix (ux-ui-states): field — empty (placeholder) / filled / focused (accent); results —
+   list (22) / none (23). Loading is out of scope (local search is instant). No hover dependency.
+4. Hygiene note: screens 04/07 carry duplicated mark vectors (12 instead of 6, as-found from the
+   (c) replication) — visual no-op, census inflation; left untouched (view-only), flagged for a
+   future supervised cleanup. The new frames were deduplicated to 6.
 
 ## Feature: network buffering (2026-12-13)
 
@@ -424,7 +446,7 @@ Technical (port): color/padding via the subtitle renderer (ASS/SSA or Qt overlay
 ## Fork documentation (2026-12-14)
 
 - `README.md` rewritten for the fork: proposal, new icon, everything the project offers (10-foot UI,
-  screens 02–21, AV1/Chromecast, buffering, subtitle box, themes, updater with own key), prototype
+  screens 02–23, AV1/Chromecast, buffering, subtitle box, search, themes, updater with own key), prototype
   gallery and phase roadmap. Documentation prose is English; a pt-BR README mirror is kept at the repo
   root by user decision (2026-12-14, linked after Brand in `README.md`). The prototype UI stays
   localized in pt-BR.

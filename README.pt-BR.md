@@ -24,12 +24,12 @@ bar, anel de foco no lugar de hover, margens overscan-safe e alvos ≥56 px.
 ## Status
 
 O Refrata4TV está na **fase de design e port**. A interface completa de TV está prototipada no
-Figma — 21 telas em 1920×1080, tema escuro congelado como baseline de revisão e tema claro quente
+Figma — 23 telas em 1920×1080, tema escuro congelado como baseline de revisão e tema claro quente
 em rebuild —, a estratégia de port está decidida (PySide6-android sobre o stack QML/VLC existente) e
 a primeira fase de engenharia (toolchain Android em emulator) está na fila. Nada é distribuído em
 lojas ainda.
 
-- **Protótipo:** 21 telas (02–21) na página `03 · Telas` do Figma; capturas e census de paleta por
+- **Protótipo:** 23 telas (02–23) na página `03 · Telas` do Figma; capturas e census de paleta por
   tela vivem em [`design/baseline/dark/`](design/baseline/dark/).
 - **Port:** PySide6 6.8.1 + QML (`src/refrata/ui/`), engine VLC (`src/refrata/engine.py`) e tema
   semântico (`src/refrata/theme.py`) são mantidos — ver [`docs/android-tv.md`](docs/android-tv.md).
@@ -44,7 +44,7 @@ lojas ainda.
 | Área | O que tem |
 |---|---|
 | **UI de sala** | Navegação por top bar (Início · Vídeos · Músicas · A seguir · Streams · Histórico · Ajustes), anel de foco D-pad (accent + escala), rails e grades navegáveis sem ponteiro, margens overscan-safe, alvos ≥56 px, escala tipográfica 10-foot |
-| **Telas** | Home com hero + linhas focáveis · grade de vídeos · linhas de músicas com dock "ouvindo agora" · fila · entrada de streams com teclado de TV · histórico agrupado por dia · ajustes em 7 abas · players de vídeo e música · estado de buffering · diálogos · estados vazios — 21 telas |
+| **Telas** | Home com hero + linhas focáveis · grade de vídeos · linhas de músicas com dock "ouvindo agora" · fila · entrada de streams com teclado de TV · histórico agrupado por dia · ajustes em 7 abas · players de vídeo e música · estado de buffering · busca na biblioteca · diálogos · estados vazios — 23 telas |
 | **Reprodução** | Engine libVLC herdado do Refrata: decodificação por hardware, HDR10/HDR10+/HLG com badge, retomar de onde parou, controle de velocidade, capítulos, fila |
 | **AV1 em primeiro** | AV1 como codec padrão com o seletor MediaCodec completo (Auto/AV1/VP9/HEVC/H.264/MPEG-2/VC-1), codecs indisponíveis em faint; chip de codec na linha de meta do player |
 | **Chromecast** | Botão de cast dedicado no player e seletor de dispositivo nos ajustes (descoberta DIAL/Cast), com fallback de stream direto quando não há device |

@@ -95,3 +95,15 @@ zero-dim glyph traces with stroke.
   top-left region clean; full frames intact. Census deltas per screen: `2a2b32` −3, `0c0d10` −1,
   `ff7a2f` −2 (solid paints of the 6 vectors; the 2 gradient vectors contributed only strokes).
   Captures re-done; census v8 = 20 frames.
+- **2026-12-14 (i)** — **search feature** (explicit user approval): two new locked frames —
+  `22 · Busca` (id 150:198) and `23 · Busca · sem resultados` (id 151:212). Design: clone of the
+  04 top bar (nav + mark) with the top-right lupa in the **active** state (outline Brasa, stroke
+  2px, fill none) and a **56×56 hit area** (the original 32×32 frame is below the project's ≥56px
+  target floor); search field h64 r32 (fill `17181d`, border `6a6a74` 2px = 3.63:1 on bg — the
+  `2a2b32` border failed Gate A2 at 1.38:1 and was replaced); 22 shows grouped results
+  (Vídeos/Músicas/Histórico, rows h72 r20, first row focused with the Brasa ring); 23 shows the
+  no-results state (field focused per the 07 pattern — accent border + caret — plus a 64px lupa
+  and a recovery hint). Gates A/A2/B/B2/C passed on both. Note: the pre-existing screens 04/07
+  carry **duplicated mark vectors** (12 instead of 6 at identical coords, as-found from the (c)
+  replication) — a visual no-op that inflates the census; left untouched (view-only), flagged for
+  a future supervised cleanup. Census v9 = 22 frames.

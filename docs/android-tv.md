@@ -2,7 +2,7 @@
 
 Fork of [Refrata](https://github.com/LucsLabsStudios/refrata) (GPL-3.0, © LucsLabs Studios) adapted
 for Android TV with D-pad navigation and a 10-foot UI. This document is the port plan; the visual
-prototype lives in Figma ("fork draft", page `03 · Telas`, frames 02–21). The full design proposal
+prototype lives in Figma ("fork draft", page `03 · Telas`, frames 02–23). The full design proposal
 is in [`fork-draft-spec.md`](fork-draft-spec.md).
 
 > The prototype UI is localized in Portuguese (pt-BR): screenshots and Figma node names keep the
