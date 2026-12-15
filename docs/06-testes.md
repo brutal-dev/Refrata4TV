@@ -1,6 +1,6 @@
 # 06 — QA (Refrata4TV)
 
-> **Status:** CLOSED with adjusted scope (2026-12-14) — matrix built, everything automatable in this
+> **Status:** CLOSED with adjusted scope (2026-12-14); TV shell gates appended in §9 (2026-12-15) — matrix built, everything automatable in this
 > environment **executed with evidence**, manual scripts written for what cannot be automated here.
 > Device/toolchain-dependent execution (the actual TV app) is **deferred**: the TV UI slices (S1–S4)
 > are not implemented yet and the S0.1 toolchain is unavailable (`docs/04-backend.md` §5,
@@ -180,3 +180,77 @@ gaps, tooling observations, or closed fixes.
 - [x] User approved the adjusted scope (2026-12-14): matrix + executed automation (40 tests green) +
   manual scripts; device execution deferred with implementation (S1–S4) + toolchain (S0.1). Pending
   gaps GAP-01/GAP-02 and the deferred M-xx scripts accepted with it.
+
+## 9. TV shell gates (implementation phase, 2026-12-15)
+
+The TV shell (desktop harness + screens 02-08 + player stages) now exists. The gates that §8
+deferred to device remain deferred; the following were **executed here** against the implemented
+UI, with evidence.
+
+### 9.1 Automated execution evidence
+
+- `.venv\Scripts\python.exe -m pytest -q` -> **53 green** (history store, TV security guards,
+  dark-only theme, settings validation, i18n coverage, playlists, packaging).
+- `tools/lint_gate.py` -> ok (tests clean; src within baseline).
+- Design-fidelity loop (`tools/fidelity.py` + `tools/diag_strips.py`): per-screen mean/p95 +
+  8x6 region grid in `design/fidelity/REPORT.md`; per-screen geometry passes closed at the
+  data floors cataloged in `docs/STATUS.md`.
+
+### 9.2 RNF-06 contrast (script-computed, WCAG 2.2 AA+)
+
+Token pairs used by the TV screens (`Theme` tokens, computed offscreen):
+
+| pair | ratio | verdict |
+|---|---|---|
+| text / bg | 17.85 | PASS |
+| textDim / bg | 7.77 | PASS |
+| textFaint / bg | 3.63 | registered exception (flagged, unchanged) |
+| accent / bg | 7.47 | PASS |
+| onAccent / accent | 2.60 | registered exception (flagged, unchanged) |
+| text / surface | 16.28 | PASS |
+| textDim / surface | 7.09 | PASS |
+| text / surface2 | 14.92 | PASS |
+| accent / surface | 6.82 | PASS |
+| strokeStrong / bg (UI component, 3:1) | 19.43 | PASS |
+
+The two registered exceptions stay flagged per RNF-06/RN-04 — never silently changed.
+
+### 9.3 RNF-04 type size and margins (FLAGGED — frozen design governs, RN-04)
+
+- Smallest type per screen: hints 16px (the frozen frames place them at h19/h21 nodes),
+  Streams sub 18, toast 22 — below "24 px equivalent". The frozen baseline itself carries
+  these sizes; RN-04 makes the baseline view-only, so this is **flagged for user approval**,
+  not changed.
+- Overscan margin: content sits at 80px (4.2% per edge) on every frozen frame (< 5%): same
+  flag, same rule.
+
+### 9.4 RNF-05 targets >= 56x56 (matrix)
+
+| screen | interactive targets | size / evidence |
+|---|---|---|
+| top bar | tabs | hit-nav nodes 183:591-597 / 605-611 / 612-618 / 623-629 / 637-643 (56 tall) |
+| 04 | sort chips | visual 40/44 + hit-seg 183:612-615 (56 tall); CTA 163x56; view toggle 56 |
+| 05 | dock prev/next 56; play disc 72; covers 190 | >=56 |
+| 06 | rows 88; shuffle/repeat/clear 56 | >=56 |
+| 07 | input 64; Colar/Reproduzir 64; recents rows 72 | >=56 |
+| 08 | rows 64; search 56; clear 56 | >=56 |
+| 16 | cluster 72/96/72; action buttons 56; pill 56 | >=56 |
+| 18 | dock buttons 56; disc 72; carousel covers 340/260/200 | >=56 |
+
+Every interactive element is >=56 or carries a documented 56px hit rect from the frozen nodes.
+
+### 9.5 Defects and gaps opened in this phase
+
+| ID | severity | description |
+|---|---|---|
+| D-TV-01 | medium | RN-06 double confirmation missing on "Limpar historico" / "Limpar fila" (buttons land inert with the S4 settings slice). |
+| D-TV-02 | low | Streams search box is visual-only (no input wiring until S4). |
+| D-TV-03 | low | Equalizer bars are static (no animation). |
+| FLAG-01 | - | RNF-04 type/margin vs the frozen frames (9.3) — pending user approval, not changed. |
+
+No high or critical defect is open. Regression re-run after the step-1 fixes: 53 green + lint ok.
+
+### 9.6 Still device-deferred (unchanged)
+
+RNF-01/02/03/07/09/11/12 and manual scripts M-01..M-17 remain deferred until the S0.1
+Android toolchain exists (APK build + emulator/device).
