@@ -114,15 +114,7 @@ Flickable {
         Card {
             sectionTab: "general"
             title: qsTr("Aparência")
-            SettingRow {
-                title: qsTr("Tema"); desc: qsTr("Escuro é ideal para filmes; claro tem tons quentes e suaves.")
-                Segmented {
-                    objectName: "themeSeg"
-                    options: [{ text: qsTr("Escuro"), value: "dark" }, { text: qsTr("Claro"), value: "light" }]
-                    value: settings.theme
-                    onPicked: (v) => settings.theme = v
-                }
-            }
+            // Dark-only app (ADR-0002): the theme switcher was removed — Escuro is the only theme.
             SettingRow {
                 title: qsTr("Tamanho da interface"); desc: qsTr("Textos e botões menores cabem melhor em telas com escala alta. Vale ao abrir o Refrata de novo.")
                 Segmented {
