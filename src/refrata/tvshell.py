@@ -17,6 +17,7 @@ from __future__ import annotations
 import os
 import sys
 import tempfile
+import time
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
@@ -193,8 +194,9 @@ def build(argv=None):
     """Bootstrap the harness (app, settings, theme, player, QML engine, root window).
     Shared by run() and by tools/fidelity.py so both drive the exact same shell."""
     # Isolated data dir; REFRATA_DATA must be set BEFORE settings is imported because
-    # settings.DATA_DIR resolves at import time.
-    os.environ["REFRATA_DATA"] = os.path.join(tempfile.gettempdir(), "refrata4tv-tv-shell")
+    # settings.DATA_DIR resolves at import time. Callers that need their own dir (tests)
+    # may preset it; otherwise the shared harness dir is used.
+    os.environ.setdefault("REFRATA_DATA", os.path.join(tempfile.gettempdir(), "refrata4tv-tv-shell"))
 
     from PySide6.QtCore import QUrl
     from PySide6.QtQml import QQmlApplicationEngine
@@ -218,6 +220,23 @@ def build(argv=None):
     if not settings.value("folders") and os.path.isdir(demo_dir):
         settings.setValue("folders", [demo_dir])
         print(f"tvshell: seeded folders with {demo_dir}", file=sys.stderr)
+
+    # Harness behavior (documented in STATUS): guarantee demo history rows so the
+    # history-driven screens (02 hero + shelf, 08 day sections) capture with rows in place.
+    # Idempotent per path and never touches rows the real history already holds.
+    store = settings._store
+    demo = _demo_media()
+    if demo:
+        now = time.time()
+        for i, p in enumerate(demo):
+            if store.get(p):
+                continue
+            title = os.path.splitext(os.path.basename(p))[0]
+            length = 3600_000 + i * 120_000
+            pos = int(length * (0.2 + 0.15 * (i % 4)))
+            store.played(p, title, now - i * 86400 - 3600)   # staggered days -> 08 sections
+            store.set_position(p, pos, length, done=(i % 3 == 0))
+        print("tvshell: demo history ensured", file=sys.stderr)
 
     try:
         from .engine import Engine
