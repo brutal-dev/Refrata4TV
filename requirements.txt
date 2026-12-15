@@ -13,4 +13,6 @@ winrt-Windows.Media.Playback==4!10.0.28000.2957; sys_platform == "win32"
 winrt-Windows.Storage==4!10.0.28000.2957; sys_platform == "win32"
 winrt-Windows.Storage.Streams==4!10.0.28000.2957; sys_platform == "win32"
 # animated GIF clips (refrata/clips.py)
-Pillow==12.2.0
+# 2026-12-14 security review (SEC-01): bumped 12.2.0 -> 13.0.0; pip-audit/OSV listed 67 known
+# vulnerabilities in 12.2.0, all with fixes <= 13.0.0. Retest: `uv tool run pip-audit -r requirements.txt`.
+Pillow==13.0.0

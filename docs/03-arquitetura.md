@@ -23,7 +23,7 @@ because the app is a single local player with no backend of its own.
 | python-vlc | 3.0.21203 | `requirements.txt` | pinned |
 | libVLC (media runtime) | 3.x | wrapped by python-vlc | desktop pinned; **Android build "não verificado" — phase 0.1/2** |
 | yt-dlp | 2026.12.6 | `requirements.txt` | pinned (kept current; sites change) |
-| Pillow | 12.2.0 | `requirements.txt` | pinned |
+| Pillow | 13.0.0 | `requirements.txt` | pinned; bumped from 12.2.0 by the security review (2026-12-14, SEC-01: 67 known vulnerabilities in 12.2.0, all fixed ≤ 13.0.0; `docs/07-seguranca.md`) |
 | Qt for Android / python-for-android toolchain | — | `docs/android-tv.md` phase 0.1 | **"não verificado" — resolved in phase 0.1** |
 | Android min / target API | 24 / 34 | `docs/01-requisitos.md` RNF-07 | decided |
 | CPU architecture | ARM (arm64-v8a primary) | RNF-07 | decided |

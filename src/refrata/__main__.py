@@ -535,8 +535,13 @@ def main():
         from refrata.quicklook import warm_up  # noqa: PLC0415
         QTimer.singleShot(2500, warm_up)
     library.rescan()
-    if not args.screenshot:
-        parts.updater.start()
+    # TV branch (security review 2026-12-14, UPD-01): the in-app updater stays DISABLED — no
+    # startup egress (it would phone the upstream api.github.com 6 s after launch, by default).
+    # RF-26 defers the updater to post-v1; ADR-0005/RN-05 require the fork's own repo + Ed25519
+    # key first; RNF-10 allows egress only to user-initiated third parties. In v1 the "Updates"
+    # card is a releases link/placeholder. Re-enable post-v1 with the fork key (docs/adr/0005.md).
+    # if not args.screenshot:
+    #     parts.updater.start()
     if args.screenshot:
         engine.toggleMute()  # automated captures stay silent
     if preopen:

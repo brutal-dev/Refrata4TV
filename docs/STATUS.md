@@ -1,7 +1,9 @@
 # STATUS — Refrata4TV SDLC
 
-- **Current step:** 7 · security (`sdlc-seguranca`) — **IN PROGRESS** (skill loaded 2026-12-14 after
-  step-6 approval).
+- **Current step:** 7 · security (`sdlc-seguranca`) — **CLOSED (pending user approval).** Report:
+  `docs/07-seguranca.md`. 2 High findings **fixed + retested** (SEC-01 updater startup egress,
+  SEC-02 Pillow 67 vulns); residual risks listed for user acceptance (§9 of the report).
+  AI review ≠ pentest (noted). Ready for step 8 (`sdlc-devops`) on approval.
 - **Step 1 (requirements) — APPROVED 2026-12-14:** `docs/01-requisitos.md` (27 RFs, 12 RNFs, 8 RNs,
   LGPD table). Committed `2dfbacc`.
 - **Step 2 (ux-ui) — COMPLETE via existing design deliverables.** Design/UX produced by a different
@@ -50,8 +52,17 @@
   17 manual device scripts (M-01…M-17); gap log: **GAP-01** (TV settings keys `network-caching` /
   `subtitles/background-*` not in `settings.DEFAULTS` yet — RF-17/19 pending implementation, S3),
   **GAP-02** (OQ-A2 DIAL vs mDNS for cast); no high/critical defect open.
-- **Next:** step 7 (`sdlc-seguranca`) on the user's approval of step 6 — the security audit is
-  largely repo/code-level (RNF-10: 0 telemetry, 0 secrets, explicit-action egress; RN-05 keys;
-  STRIDE mitigations), so it can proceed here; device-dependent verification stays deferred.
+- **Step 7 (security) — report in `docs/07-seguranca.md` (approval pending):** STRIDE mitigations
+  verified against code; OWASP Top 10 2021 mapped; egress map (no inbound surface — only
+  QLocalServer/socketpair/AF_UNIX); secrets scan clean (tree + full history; telemetry grep 0 hits);
+  dependencies audited with pip-audit. **SEC-01 (High, fixed):** updater started at boot phoning
+  the upstream api.github.com by default — startup call disabled + regression guard (RF-26/ADR-0005/
+  RNF-10). **SEC-02 (High, fixed):** Pillow 12.2.0 → 13.0.0 (67 known vulns; pip-audit clean
+  after; architecture §1.1 synced). SEC-03 (Low, desktop-only `reveal()` string command) tracked in
+  cleanup. Tests: 52 green (+12: Ed25519 RFC 8032 vectors restored from upstream e34611e, TV
+  guards). Residual risks OBS-01…OBS-04 + deferred device verification need user acceptance.
+- **Next:** step 8 (`sdlc-devops`) on the user's approval — CI (pytest + ruff + pip-audit baseline),
+  signing/rollback/deploy docs; the APK signing key policy (RN-05) is part of it. Device-dependent
+  pipeline stages stay deferred with the toolchain handoff.
 - **Notes:** design/UX questions consult ONLY existing deliverables + project docs. Repo doc language:
   English (pt-BR README mirror only). Working branch: `android-tv-app`. Dark baseline view-only (RN-04).
