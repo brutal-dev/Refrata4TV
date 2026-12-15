@@ -191,6 +191,15 @@
   22.1 at cards 3-4) is the data floor — real history holds the 2 demo rows, mock shows 4
   cards; geometry of existing cards collides. Per-screen geometry passes DONE: 02/04/05/06/07/
   08/16/18. Remaining geometry item: top-bar brand mark; remaining residuals are data floors.
+- **Top-bar brand mark pass (2026-12-15, `76420c9`):** the 48x48 brand box is invisible on the
+  frozen frames (measured bg at edges/fill); the glyph is the frame's monitor icon composed of
+  its vectors (128:270-275: screen outline, gradient bars, glow triangle, hinge dot, stand) at
+  the design offsets, each Image origin compensating the vector ink inset. Assets brand-monitor/
+  stand/bar-left/bar-right/dot/triangle. QtSvg drops the vectors' drop-shadow (glow not rendered;
+  documented). Side-by-side crops tracked: design/fidelity/diag/brand-ref.png vs brand-cap.png.
+  **GEOMETRY PASSES COMPLETE (02/04/05/06/07/08/16/18 + top bar).** Remaining fidelity residuals
+  are data floors only (real library/history/queue vs mock content), documented per screen.
+  Next: user validation of the artifacts, then QA gates (sdlc-qa) and the S0.1 Android toolchain.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
