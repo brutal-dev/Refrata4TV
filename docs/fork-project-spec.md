@@ -241,7 +241,7 @@ after frame 16. `22 · Busca` and `23 · Busca · sem resultados` were added on 
 - **Repository (decided 2026-12-12):** fork created via `gh` at **`brutal-dev/Refrata4TV`**
   (public), full push of upstream `LucsLabsStudios/refrata` `main` (history preserved). Remotes:
   `origin` → fork, `upstream` → LucsLabs. Working clone:
-  `C:\Users\caiqu\AppData\Local\Temp\opencode\Refrata4TV` (session moved there). The Ed25519
+  `C:\Users\caiqu\Refrata4TV` (session moved there). The Ed25519
   updater requires the fork's own key before any release.
 - **Light theme — removed (2026-12-14, user decision):** a warm light palette was derived, audited
   (2026-12-12) and rebuilt as 22 clones on page `04 · Claro` (2026-12-14), and finally **removed from

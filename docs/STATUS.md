@@ -392,3 +392,14 @@
   wsl_bootstrap.sh, emulator_verify.ps1), invoked plainly. Also: buildozer 1.5.0 runs
   `pip install --user` (venvs refuse) — dev_preinstall.sh pre-installs its host-tool list into
   the deploy venv; p4a needs host `zlib1g-dev`.
+- **Workspace relocated (2026-12-15, user decision):** the project moved from
+  `%TEMP%\opencode\Refrata4TV` to `C:\Users\caiqu\Refrata4TV` (session moved there too).
+  The move left `docs/fork-project-spec.md` re-encoded (UTF-8 read as cp1252 -> mojibake on
+  every accented/symbol line); verified the ONLY real edit was the working-clone path update,
+  rebuilt the file from the committed bytes + that edit (UTF-8, no BOM), diff is now 1 line.
+  `build/dev_build.sh` already carried the new path; venv survived the move (53 tests green);
+  the stale project-local `.buildozer` (1 GB, absolute paths to the old location, interrupted
+  host-CPython build) was removed for a clean rebuild, which is running from the new path
+  under the `.wslconfig` caps (8 GB RAM / 8 cores - the previous attempt died with the WSL VM
+  under host memory pressure). WSL-side caches (`/home/dev`: venv, wheels, NDK r26b, SDK)
+  are unaffected by the Windows-side move.
