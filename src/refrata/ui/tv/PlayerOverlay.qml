@@ -41,7 +41,9 @@ Item {
         hideTimer.restart();
     }
 
-    // ---- picture ----
+    // ---- picture (opaque backdrop first: with no frame yet the shell must not show
+    // through the overlay — frame 16's video area is fully covered by design) ----
+    Rectangle { anchors.fill: parent; color: theme.bg }
     VideoPipeline {
         id: vp
         anchors.fill: parent

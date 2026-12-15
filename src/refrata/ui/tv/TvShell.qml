@@ -174,12 +174,23 @@ Controls.ApplicationWindow {
     }
 
     // ---- player overlay above the screens: video stage (frame 16/21) or the music
-    // stage (frame 18) while the current item is sound only (player.isAudio) ----
+    // stage (frame 18) while the current item is sound only ----
+    // Routing is deterministic: the engine flags known-audio files (isAudio), and the
+    // extension list also covers items the engine has not classified yet (and the stub
+    // player, which has no libVLC) so captures/tests route the same way everywhere.
+    readonly property var audioExts: [".mp3", ".flac", ".wav", ".m4a", ".aac", ".ogg", ".opus",
+                                      ".wma", ".alac", ".aiff", ".ape", ".mka", ".mid", ".midi",
+                                      ".amr", ".ac3", ".dts"]
+    readonly property bool musicStage: {
+        if (player.isAudio) return true;
+        var p = (player.currentPath || "").toLowerCase();
+        return audioExts.some(function (e) { return p.endsWith(e); });
+    }
     Loader {
         anchors.fill: parent
         z: 50
         active: win.playerOpen
-        source: win.playerOpen ? (player.isAudio ? "MusicPlayer.qml" : "PlayerOverlay.qml") : ""
+        source: win.playerOpen ? (win.musicStage ? "MusicPlayer.qml" : "PlayerOverlay.qml") : ""
         onLoaded: {
             if (!item) return;
             if (item.backRequested !== undefined) item.backRequested.connect(win.closePlayer);

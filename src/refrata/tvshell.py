@@ -35,6 +35,8 @@ class _StubPlayer(QObject):
     def __init__(self):
         super().__init__()
         self._state, self._time, self._length, self._volume = "idle", 0, 0, 80
+        self._files: list[str] = []
+        self._index = -1
 
     @Property(str, notify=stateChanged)
     def state(self):
@@ -51,7 +53,7 @@ class _StubPlayer(QObject):
 
     @Property(bool, notify=mediaChanged)
     def hasMedia(self):
-        return False
+        return 0 <= self._index < len(self._files)
 
     @Property(int, notify=timeChanged)
     def time(self):
@@ -67,7 +69,9 @@ class _StubPlayer(QObject):
 
     @Property(str, notify=mediaChanged)
     def title(self):
-        return ""
+        if not self.hasMedia:
+            return ""
+        return os.path.splitext(os.path.basename(self._files[self._index]))[0]
 
     @Property(str, notify=mediaChanged)
     def artist(self):
@@ -87,15 +91,15 @@ class _StubPlayer(QObject):
 
     @Property(int, notify=mediaChanged)
     def currentIndex(self):
-        return -1
+        return self._index
 
     @Property(list, notify=mediaChanged)
     def queue(self):
-        return []
+        return [{"path": p, "title": os.path.splitext(os.path.basename(p))[0]} for p in self._files]
 
     @Property(int, notify=mediaChanged)
     def queueCount(self):
-        return 0
+        return len(self._files)
 
     @Property(int)
     def videoWidth(self):
@@ -111,7 +115,7 @@ class _StubPlayer(QObject):
 
     @Property(str, notify=mediaChanged)
     def currentPath(self):
-        return ""
+        return self._files[self._index] if self.hasMedia else ""
 
     @Property(int, notify=mediaChanged)
     def volume(self):
@@ -139,7 +143,10 @@ class _StubPlayer(QObject):
     @Slot()
     def next(self): pass
     @Slot(list, int)
-    def openFiles(self, items, start=0): pass
+    def openFiles(self, items, start=0):
+        self._files = [str(i) for i in items]
+        self._index = max(0, min(int(start), len(self._files) - 1)) if self._files else -1
+        self.mediaChanged.emit()
     @Slot(str)
     def openUrl(self, url): pass
     @Slot(QObject)
@@ -308,6 +315,7 @@ def run(argv=None) -> int:
                     ctl.closePlayer()
                 elif cmd.get("cmd") == "quit":
                     app.quit()
+                print(f"tvshell ctl: {cmd}", file=sys.stderr)   # tools/fidelity.py reads this
             pos = len(lines)
 
         timer = QTimer()

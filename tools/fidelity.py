@@ -3,8 +3,8 @@
 
 References live in `design/fidelity/ref/<name>.png` — native 1920x1080 renders of the frozen
 Figma frames, captured via the Figma MCP (`get_screenshot`) and committed like the baseline
-captures. This tool captures the running harness (via `refrata.tvshell.build`, the exact
-same bootstrap) into `design/fidelity/capture/`, center-crops to the reference size, and
+captures. This tool captures the running harness by WINDOW TITLE (`gdigrab title=`, the window
+surface itself — immune to monitor topology), which lands exactly the 1920x1080 client, and
 reports per-screen mean/p95 pixel error plus an 8x6 region grid, with heatmaps in
 `design/fidelity/heat/` and a summary in `design/fidelity/REPORT.md`.
 
@@ -26,58 +26,39 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 BASE_TITLE = "Refrata4TV - TV shell (desktop harness, keyboard = D-pad)"   # exact, ASCII-only
-SUFFIX = "-fidelity"
-TITLE = f"{BASE_TITLE} {SUFFIX}"
-# (name, tab index in TvShell, Figma node id) — frames 02-08 per the frozen baseline set.
+# Each screen gets a fresh harness process with a unique title suffix: a stale harness window
+# from an earlier run (same title) would otherwise win the gdigrab title= match and freeze the
+# captures on whatever screen it was left on (observed 2026-12-15: every capture identical).
+# (name, command, Figma node id) — frames 02-08 per the frozen baseline set, then the two
+# player stages (command "play" opens demoMedia[idx]: 0 = gif/video stage, 1 = wav/music stage).
 SCREENS = [
-    ("02-home", 0, "23:180"),
-    ("04-videos", 1, "9:2"),
-    ("05-musicas", 2, "11:106"),
-    ("06-aseguir", 3, "19:134"),
-    ("08-historico", 4, "19:240"),
-    ("07-streams", 5, "19:192"),
+    ("02-home", {"cmd": "tab", "value": 0}, "23:180"),
+    ("04-videos", {"cmd": "tab", "value": 1}, "9:2"),
+    ("05-musicas", {"cmd": "tab", "value": 2}, "11:106"),
+    ("06-aseguir", {"cmd": "tab", "value": 3}, "19:134"),
+    ("08-historico", {"cmd": "tab", "value": 4}, "19:240"),
+    ("07-streams", {"cmd": "tab", "value": 5}, "19:192"),
+    ("16-player-video", {"cmd": "play", "value": 0}, "13:180"),
+    ("18-player-musica", {"cmd": "play", "value": 1}, "13:239"),
 ]
 GRID = (8, 6)
 
 
-def client_box(hwnd: int) -> tuple[int, int, int, int]:
-    """The window's client rect in primary-screen pixels: gdigrab's desktop capture starts at
-    the primary top-left (0,0), so the caller moves the window there first and we crop with
-    plain screen coordinates (no virtual-origin subtraction)."""
-    import ctypes
-    from ctypes import wintypes
-    u = ctypes.windll.user32
-    rect = wintypes.RECT()
-    u.GetClientRect(hwnd, ctypes.byref(rect))
-    u.ClientToScreen(hwnd, ctypes.byref(rect))
-    return rect.left, rect.top, rect.right, rect.bottom
-
-
-def capture(ffmpeg: str, dest: Path, hwnd: int) -> None:
-    """Grab the whole desktop and crop the harness window's client rect: no title matching,
-    no dependence on per-window surface capture; the window is brought to front first."""
-    import ctypes
-    from PIL import Image
-    u = ctypes.windll.user32
-    u.SetForegroundWindow(hwnd)
-    # park at the primary top-left (0,0) so the desktop capture (origin 0,0) aligns with the
-    # crop box; the harness keeps the client at exactly 1920x1080 (tvshell.build)
-    u.SetWindowPos(hwnd, 0, 0, 0, 0, 0, 0x0001 | 0x0040)   # SWP_NOSIZE | SWP_SHOWWINDOW
-    time.sleep(0.6)
-    tmp = dest.with_suffix(".full.png")
+def capture(ffmpeg: str, dest: Path, title: str) -> None:
+    """Grab the harness window BY TITLE: gdigrab's title= mode copies the window surface
+    itself, so monitor topology and DWM composition cannot misalign a desktop crop (the old
+    desktop+crop path landed the window on the wrong monitor on multi-monitor setups).
+    Verified 2026-12-15: the shot is exactly the 1920x1080 client, occlusion-proof."""
     p = subprocess.run(
-        [ffmpeg, "-y", "-f", "gdigrab", "-framerate", "30", "-i", "desktop",
-         "-frames:v", "1", str(tmp)],
+        [ffmpeg, "-y", "-f", "gdigrab", "-framerate", "30", "-i", f"title={title}",
+         "-frames:v", "1", str(dest)],
         capture_output=True, timeout=30,
     )
     if p.returncode != 0:
         raise RuntimeError(f"ffmpeg capture failed ({p.returncode}): "
                            + p.stderr.decode("utf8", "replace")[-400:])
-    box = client_box(hwnd)
-    full = Image.open(tmp)
-    log(f"capture {full.size} box {box}")
-    full.crop(box).save(dest)
-    tmp.unlink(missing_ok=True)
+    from PIL import Image
+    log(f"capture {dest.name} {Image.open(dest).size}")
 
 
 def diff(ref: Path, cap: Path, heat: Path):
@@ -143,66 +124,63 @@ def main() -> int:
     for d in (cap_dir, heat_dir):
         d.mkdir(parents=True, exist_ok=True)
 
-    # The harness runs as its own process with a real event loop (the window only paints
-    # with one); this script drives it through a command file and captures from outside.
+    # One harness process PER SCREEN: a fresh process that receives exactly one command
+    # captures reliably. (Observed 2026-12-15: with a single process fed several commands
+    # the control log showed every command processed, yet the window never left its first
+    # screen — one command per process is the pattern that verifiably paints.)
     import json
     import subprocess as sp
-    ctl_file = ROOT / "build" / "fidelity-ctl.jsonl"
-    ctl_file.parent.mkdir(parents=True, exist_ok=True)
-    ctl_file.write_text("", encoding="utf8")
-    env = dict(os.environ)
-    env["PYTHONPATH"] = str(ROOT / "src")
-    env["REFRATA_TV_TITLE_SUFFIX"] = SUFFIX
-    env["REFRATA_TV_CONTROL_FILE"] = str(ctl_file)
-    log("spawning harness")
-    proc = sp.Popen([sys.executable, "-m", "refrata.tvshell"], cwd=str(ROOT), env=env)
 
-    # The harness writes its HWND next to the control file; no window enumeration here
-    # (GetWindowTextW over the desktop can block on unrelated windows).
-    hwnd_file = ctl_file.with_name(ctl_file.stem + "-hwnd.txt")
-    hwnd_file.unlink(missing_ok=True)
-    hwnd = None
-    deadline = time.time() + 25
-    while time.time() < deadline and hwnd is None:
-        try:
-            hwnd = int(hwnd_file.read_text(encoding="utf8").strip())
-        except (OSError, ValueError):
+    def run_screen(name: str, cmd: dict, cap: Path, heat: Path, ref: Path):
+        suffix = f"-fid{int(time.time() * 1000) % 1000000:06d}"
+        title = f"{BASE_TITLE} {suffix}"
+        ctl_file = ROOT / "build" / f"fidelity-ctl-{suffix[1:]}.jsonl"
+        ctl_file.write_text("", encoding="utf8")
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(ROOT / "src")
+        env["REFRATA_TV_TITLE_SUFFIX"] = suffix
+        env["REFRATA_TV_CONTROL_FILE"] = str(ctl_file)
+        log(f"spawning harness for {name}")
+        proc = sp.Popen([sys.executable, "-m", "refrata.tvshell"], cwd=str(ROOT), env=env)
+        hwnd_file = ctl_file.with_name(ctl_file.stem + "-hwnd.txt")
+        hwnd_file.unlink(missing_ok=True)
+        deadline = time.time() + 25
+        while time.time() < deadline and not hwnd_file.exists():
             time.sleep(0.3)
-    if not hwnd:
-        log("harness window never appeared")
-        proc.kill()
-        return 1
-    log(f"window hwnd={hwnd}")
-
-    def send(cmd: dict) -> None:
+        if not hwnd_file.exists():
+            proc.kill()
+            return None, "harness never appeared"
         with open(ctl_file, "a", encoding="utf8") as f:
             f.write(json.dumps(cmd) + "\n")
+        time.sleep(2.5 if cmd.get("cmd") == "play" else 1.2)
+        capture(args.ffmpeg, cap, title)
+        log(f"captured {name}")
+        with open(ctl_file, "a", encoding="utf8") as f:
+            f.write(json.dumps({"cmd": "quit"}) + "\n")
+        try:
+            proc.wait(timeout=10)
+        except sp.TimeoutExpired:
+            proc.kill()
+        ctl_file.unlink(missing_ok=True)
+        hwnd_file.unlink(missing_ok=True)
+        return diff(ref, cap, heat), ""
 
     rows = []
-    for name, tab, _node in SCREENS:
+    for name, cmd, _node in SCREENS:
         if only and name[:2] not in only:
             continue
         ref = ref_dir / f"{name}.png"
         if not ref.exists():
             rows.append((name, None, "reference missing"))
             continue
-        send({"cmd": "tab", "value": tab})
-        time.sleep(1.2)
         cap = cap_dir / f"{name}.png"
-        capture(args.ffmpeg, cap, hwnd)
-        log(f"captured {name}")
         heat = heat_dir / f"{name}-heat.png"
-        res = diff(ref, cap, heat)
+        res, note = run_screen(name, cmd, cap, heat, ref)
         if res is None:
-            rows.append((name, None, "size mismatch"))
+            rows.append((name, None, note))
         else:
             rows.append((name, res, res.get("note", "")))
             print(f"{name}: mean={res['mean']} p95={res['p95']} worst={res['worst_region']} {res.get('note','')}")
-    send({"cmd": "quit"})
-    try:
-        proc.wait(timeout=10)
-    except sp.TimeoutExpired:
-        proc.kill()
 
     report = ["# Design fidelity report", "",
               "| screen | mean err | p95 | worst region (8x6) | note |",
@@ -212,6 +190,12 @@ def main() -> int:
             report.append(f"| {name} | {res['mean']} | {res['p95']} | {res['worst_region']} | {note} |")
         else:
             report.append(f"| {name} | - | - | - | {note} |")
+    report.append("")
+    report.append("## Region grid (mean error per 8x6 cell, rows top-to-bottom)")
+    for name, res, _note in rows:
+        if res:
+            report.append(f"\n{name}\n```\n" + "\n".join(
+                " ".join(f"{v:5.1f}" for v in row) for row in res["regions"]) + "\n```")
     (ROOT / "design" / "fidelity" / "REPORT.md").write_text("\n".join(report) + "\n", encoding="utf8")
     print("report:", ROOT / "design" / "fidelity" / "REPORT.md")
     return 0
