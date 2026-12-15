@@ -203,7 +203,7 @@ Item {
             spacing: 8
             Rectangle {   // prev @(80,900) 56 (36:316)
                 width: 56; height: 56; radius: 28
-                color: "transparent"; border.width: 1; border.color: theme.strokeStrong
+                color: theme.surface2; border.width: 0
                 focus: true
                 Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/prev.svg" }
                 Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
@@ -212,7 +212,7 @@ Item {
             }
             Rectangle {   // next @(144,900) 56 (36:320)
                 width: 56; height: 56; radius: 28
-                color: "transparent"; border.width: 1; border.color: theme.strokeStrong
+                color: theme.surface2; border.width: 0
                 focus: true
                 Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/next.svg" }
                 Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
@@ -225,7 +225,7 @@ Item {
             spacing: 12
             Rectangle {   // Faixas 150x56 @(216,900) (36:324; icon 24 @(247,916), label @(279,918))
                 width: 150; height: 56; radius: 28
-                color: "transparent"; border.width: 1; border.color: theme.strokeStrong
+                color: theme.surface2; border.width: 0
                 focus: true
                 Image { x: 31; y: 16; width: 24; height: 24; source: "assets/tracks.svg" }
                 Text { x: 63; y: 18; text: "Faixas"; color: theme.text; font.pixelSize: 18 }
@@ -233,7 +233,7 @@ Item {
             }
             Rectangle {   // Velocidade 170x56 @(378,900) (36:328; icon @(399,916), label @(431,918))
                 width: 170; height: 56; radius: 28
-                color: "transparent"; border.width: 1; border.color: theme.strokeStrong
+                color: theme.surface2; border.width: 0
                 focus: true
                 Image { x: 21; y: 16; width: 24; height: 24; source: "assets/speed.svg" }
                 Text { x: 53; y: 18; text: "Velocidade"; color: theme.text; font.pixelSize: 18 }
@@ -241,7 +241,7 @@ Item {
             }
             Rectangle {   // Sono 130x56 @(560,900) (36:332; icon @(586.5,916), label @(618.5,918))
                 width: 130; height: 56; radius: 28
-                color: "transparent"; border.width: 1; border.color: theme.strokeStrong
+                color: theme.surface2; border.width: 0
                 focus: true
                 Image { x: 26; y: 16; width: 24; height: 24; source: "assets/sleep.svg" }
                 Text { x: 58; y: 18; text: "Sono"; color: theme.text; font.pixelSize: 18 }
@@ -252,7 +252,7 @@ Item {
             x: 1480; y: 900
             width: 168; height: 56
             radius: 28
-            color: "transparent"; border.width: 1; border.color: theme.strokeStrong
+            color: theme.surface2; border.width: 0
             focus: true
             Image { x: 32; y: 16; width: 24; height: 24; source: "assets/queue-next.svg" }
             Text { x: 64; y: 18; text: "A seguir"; color: theme.text; font.pixelSize: 18 }
@@ -268,7 +268,7 @@ Item {
                 x: 1656 + index * 64; y: 900
                 width: 56; height: 56
                 radius: 28
-                color: "transparent"; border.width: 1; border.color: theme.strokeStrong
+                color: theme.surface2; border.width: 0
                 focus: true
                 Image { anchors.centerIn: parent; width: 24; height: 24; source: modelData }
                 Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }

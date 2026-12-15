@@ -141,10 +141,9 @@ Item {
                     color: theme.surface2
                     visible: root.sortIndex === index
                 }
-                Image { x: 0; y: 2; width: 18; height: 18; source: root.sortIcon[index]
-                        opacity: root.sortIndex === index ? 1 : 0.75 }
+                Image { x: 0; y: 2; width: 18; height: 18; source: root.sortIcon[index] }
                 Text { id: lbl; x: 26; y: 0; text: modelData; font.pixelSize: 18
-                       color: root.sortIndex === index ? theme.text : theme.textDim }
+                       color: theme.text }
                 // 56px-tall D-pad hit rect (183:612-615), container-relative offsets
                 MouseArea {
                     width: root.sortHit[index][2]; height: root.sortHit[index][3]
@@ -171,7 +170,7 @@ Item {
         color: theme.accent
         focus: true
         Image { x: 24; y: 18; width: 20; height: 20; source: "assets/play.svg" }
-        Text { x: 54; y: 17; text: "Reproduzir tudo"; color: theme.onAccent; font.pixelSize: 18; font.weight: Font.DemiBold }
+        Text { x: 54; y: 17; text: "Reproduzir tudo"; color: theme.onAccent; font.pixelSize: 18; font.weight: Font.Light }
         Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
         Keys.onReturnPressed: root.playListRequested((typeof library !== "undefined" && library !== null) ? library.paths("video") : [], 0)
         Keys.onEnterPressed: root.playListRequested((typeof library !== "undefined" && library !== null) ? library.paths("video") : [], 0)

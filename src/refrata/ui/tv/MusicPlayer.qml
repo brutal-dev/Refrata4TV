@@ -102,7 +102,7 @@ Item {
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         text: player.title !== "" ? player.title : player.currentPath
-        color: theme.text; font.pixelSize: 28; font.weight: Font.DemiBold
+        color: theme.text; font.pixelSize: 28; font.weight: Font.Light
     }
 
     // ---- glass dock (38:298: 1400x96 r32 @(260,830)); children at design offsets ----
@@ -180,7 +180,7 @@ Item {
                 width: 240
                 elide: Text.ElideRight
                 text: player.title !== "" ? player.title : player.currentPath
-                color: theme.text; font.pixelSize: 20; font.weight: Font.DemiBold
+                color: theme.text; font.pixelSize: 20; font.weight: Font.Light
             }
             Text {   // artist · album (38:320 @(568,878) -> 68,30)
                 x: 68; y: 30

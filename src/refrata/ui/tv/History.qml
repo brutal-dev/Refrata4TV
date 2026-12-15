@@ -95,7 +95,7 @@ Item {
             Text {
                 y: 20
                 text: root.dayLabel(section)
-                color: theme.text; font.pixelSize: 26
+                color: theme.text; font.pixelSize: 26; font.weight: Font.Bold
             }
         }
 

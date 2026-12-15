@@ -85,7 +85,7 @@ Item {
             color: theme.accent
             focus: true
             Image { x: 24; y: 22; width: 20; height: 20; source: "assets/play.svg" }
-            Text { x: 54; y: 21; text: "Reproduzir"; color: theme.onAccent; font.pixelSize: 20; font.weight: Font.DemiBold }
+            Text { x: 54; y: 21; text: "Reproduzir"; color: theme.onAccent; font.pixelSize: 20; font.weight: Font.Light }
             Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
             Keys.onReturnPressed: root.playRequested("https://")
             Keys.onEnterPressed: root.playRequested("https://")
