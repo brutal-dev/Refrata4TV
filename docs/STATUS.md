@@ -8,18 +8,16 @@
   removed from `requirements.txt`; module/QML removal = S0.1/S1 cleanup slice — full worklist in
   `docs/04-backend.md` §5.4), **OBS-04 tracked** post-v1. Suite: 53 tests green; ruff + compileall
   clean. AI review ≠ pentest (noted). Ready for step 8 (`sdlc-devops`) on approval.
-- **Design gap found (2026-12-15, user report) — fix authorized (option C) + rename, canvas fix
-  pending:** Figma page `00 · Cobertura` (frame `7:2`) still carries the pre-fork icons —
-  `logo-lucslabs` (240×240, old app tile) and `symbol-lucslabs` (120×120, upstream prism) — instead
-  of the Refrata4TV mark. The 19 screens got the fork mark in their top bars on 2026-12-13 (pattern:
-  48×48 tile `23:182` + the 6 mark vectors `65:213..218` on `02 · Home`); the `Logo · Refrata4TV`
-  frame was lost from `02 · Componentes` in the restore (`docs/fork-project-spec.md` §7.3 — the repo
-  master `src/refrata/resources/brand/refrata4tv-symbol.svg` is the canonical source). **User
-  decision (2026-12-15):** option **C** — fix the cover **and** track the app-side icon gaps (§7.4:
-  About card `icon-96.png`, packaging `tv_banner`/`ic_launcher` = S1/S4 + packaging, not the cover).
-  Cover text also renames "FORK DRAFT · ANDROID TV" → "FORK PROJECT · ANDROID TV". Hero slot =
-  rebuild from the repo master (top-bar pattern scaled); **symbol slot variant (bare mark ~120 vs
-  removal) still awaits the user's answer** before the canvas mutation. Frame `00 · Cobertura` is
+- **Design gap (2026-12-15, user report) — RESOLVED on the canvas:** Figma page `00 · Cobertura`
+  (frame `7:2`) had carried the pre-fork icons (`logo-lucslabs` 240×240 + `symbol-lucslabs` 120×120)
+  instead of the Refrata4TV mark, while the 19 screens got the fork mark in their top bars on
+  2026-12-13. **Resolution (2026-12-15):** the cover now shows a single **centered fork mark** (the
+  6 canonical vectors `186:228..233` — body `#0C0D10`, prism Brasa `#FF7A2F`, base/foot `#2A2B32`,
+  gradient beams — over the glow ellipse `7:3`); the old two-slot layout was replaced. Eyebrow
+  `7:6` = "FORK PROJECT · ANDROID TV" and attribution `7:9` ends "… fork por @brutal-dev" (user
+  decisions: option **C** fix + rename + credit); both re-centered on x=960 and verified by
+  screenshot (gate C). App-side icon gaps stay tracked in `docs/fork-project-spec.md` §7.4 (About
+  card `icon-96.png`, packaging `tv_banner`/`ic_launcher` = S1/S4 + packaging). `00 · Cobertura` is
   outside the frozen baseline set (02–23 + `01 · Tokens`), so no baseline capture changes.
 - **Developer credit (@brutal-dev) + cover fix decisions (2026-12-15, user):** the fork developer
   tag **@brutal-dev** is credited in the cover attribution, both READMEs (Attribution sections),

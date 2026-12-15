@@ -503,13 +503,14 @@ no light mode is planned.
   The external working draft (`refrata-tv-fork-draft-spec.md`, outside the repo) keeps its own
   name. Stale fact fixed in the status block: the port lives on `main` (TV-only branch, 2026-12-15
   reorg), not `tv-android`.
-- Cover icon gap (user report): `00 · Cobertura` (frame `7:2`) still carried the pre-fork icons
-  (`logo-lucslabs` 240×240 + `symbol-lucslabs` 120×120) while the 19 screens received the fork
-  mark in their top bars on 2026-12-13. User approved the fix (option **C**: fix the cover +
-  track the app-side icon gaps → §7.4), including the cover text rename
-  "FORK DRAFT · ANDROID TV" → "FORK PROJECT · ANDROID TV". Hero slot rebuilt from the repo master
-  (top-bar pattern); symbol slot = bare fork mark ~120 (user answer 2026-12-15). The cover is
-  outside the frozen baseline set (02–23 + `01 · Tokens`), so no baseline capture changes.
+- Cover icon gap (user report) — **resolved 2026-12-15:** `00 · Cobertura` (frame `7:2`) had carried
+  the pre-fork icons (`logo-lucslabs` 240×240 + `symbol-lucslabs` 120×120) while the 19 screens
+  received the fork mark in their top bars on 2026-12-13. User approved the fix (option **C**: fix
+  the cover + track the app-side icon gaps → §7.4). Final canvas state: a single **centered fork
+  mark** (canonical 6 vectors `186:228..233` over the glow `7:3`) replacing the old two-slot layout;
+  eyebrow `7:6` = "FORK PROJECT · ANDROID TV", attribution `7:9` ends "… fork por @brutal-dev"; both
+  re-centered on x=960 and verified by screenshot (gate C). The cover is outside the frozen baseline
+  set (02–23 + `01 · Tokens`), so no baseline capture changes.
 - Developer credit (user decision 2026-12-15): the fork developer tag **@brutal-dev** is credited
   alongside the upstream attribution — cover attribution line, both READMEs, spec §7.5, and the
   About card footer (`SettingsPage.qml`). Additive only; upstream credit untouched.
