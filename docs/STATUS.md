@@ -15,6 +15,12 @@
   (`python -m refrata.tvshell`; 1920×1080 window, keyboard stands in for the D-pad: arrows
   navigate, Enter/OK selects, Esc/Back leaves; isolated data dir). The Android APK remains gated
   on the S0.1 toolchain (Qt-for-Android, R-1).
+- **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
+  app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
+  python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
+  an existing libVLC without vendoring binaries: set `PYTHON_VLC_LIB_PATH=<dir>\libvlc.dll`
+  (plus `PYTHON_VLC_MODULE_PATH`, `VLC_PLUGIN_PATH`, `os.add_dll_directory`); `vlcpath.configure()`
+  honors `PYTHON_VLC_LIB_PATH` first. Next increment: **S3 playback**.
 - **Step 8 (DevOps) deliverables landed (2026-12-15):** CI pipeline `.github/workflows/ci.yml`
   (lint baseline gate → pytest → pip-audit → secrets scan) + gated release pipeline
   `.github/workflows/release.yml` (tag → checks → signed APK → GitHub Release + checksums); lint
