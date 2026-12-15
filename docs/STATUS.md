@@ -182,6 +182,15 @@
   the cover; hint @(80,1020). Fidelity: **05 6.26 -> 4.84** (worst region 24.7 -> 13.5). Data
   gaps: mock sub/dock carry album counts, total time, artist/album — library/stub carry only
   what dockSub() assembles. Next: 02-home (6.11), then the top-bar brand-mark pass.
+- **Frame-02 pass (2026-12-15, `9ff0da6`):** Home.qml rewritten node-by-node from 23:180 —
+  hero 1760x400 @(80,140) (art panel 760 right + gradients + film 96, CONTINUE ASSISTINDO
+  @(64,64), title 64 Light @(64,104), sub @(64,208), progress 480x6 @(64,252), CTA 163x56
+  @(64,292)); shelf title @(80,596) + Ver tudo @(1620,604); cards 360x279 @(80,660) step 392;
+  hint @(80,1010). tvshell: REFRATA_DATA setdefault + idempotent demo-history guarantee so
+  history-driven screens capture with rows. Fidelity: **02 6.11 -> 5.46**; residual (worst
+  22.1 at cards 3-4) is the data floor — real history holds the 2 demo rows, mock shows 4
+  cards; geometry of existing cards collides. Per-screen geometry passes DONE: 02/04/05/06/07/
+  08/16/18. Remaining geometry item: top-bar brand mark; remaining residuals are data floors.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
