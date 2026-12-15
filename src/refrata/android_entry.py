@@ -13,7 +13,7 @@ def main() -> int:
     os.makedirs(data, exist_ok=True)
     os.environ["REFRATA_DATA"] = data
 
-    from refrata.tvshell import build   # imports PySide6/Qt — Android wheels ship them
+    from refrata.tvshell import build  # imports PySide6/Qt — Android wheels ship them
 
     built = build()
     if built is None:
