@@ -79,20 +79,22 @@ Controls.ApplicationWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 44   // design: brand right edge 128, first tab hit starts 172
 
-                // brand mark (fork icon master, small) — design 23:182: 48x48 @(80,24)
+                // brand mark — design 23:182: 48x48 @(80,24), a monitor glyph composed of the
+                // frame's own vectors at their design offsets (128:270-275): screen outline
+                // (128:272), gradient bars (128:273/275), glow triangle (128:274), hinge dot
+                // (128:271) and stand (128:270). Image origins compensate each vector's ink
+                // inset inside its viewBox so the ink lands on the node offset.
                 Rectangle {
                     width: 48
                     height: 48
                     radius: 12
-                    color: theme.bgAlt
-                    border.width: 1
-                    border.color: theme.strokeStrong
-                    Text {
-                        anchors.centerIn: parent
-                        text: "▶"
-                        color: theme.accent
-                        font.pixelSize: 16
-                    }
+                    color: "transparent"
+                    Image { x: 5.25; y: 8.25; width: 38.625; height: 27.375; source: "assets/brand-monitor.svg" }
+                    Image { x: 6.25; y: 20.625; width: 10.5; height: 1.5; source: "assets/brand-bar-left.svg" }
+                    Image { x: 30; y: 20.625; width: 9.75; height: 1.5; source: "assets/brand-bar-right.svg" }
+                    Image { x: 11.8125; y: 7.6875; width: 26.625; height: 27.375; source: "assets/brand-triangle.svg" }
+                    Image { x: 22.5; y: 34.125; width: 3; height: 3; source: "assets/brand-dot.svg" }
+                    Image { x: 15.75; y: 36.75; width: 16.5; height: 1.875; source: "assets/brand-stand.svg" }
                 }
 
                 Repeater {
