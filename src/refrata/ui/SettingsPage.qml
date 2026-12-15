@@ -640,7 +640,7 @@ Flickable {
                 anchors.bottom: parent.bottom; anchors.bottomMargin: 26
                 wrapMode: Text.WordWrap
                 color: Qt.rgba(1, 1, 1, 0.5); font.pixelSize: 12
-                text: qsTr("Software livre (GPL 3.0) construído sobre o libVLC da VideoLAN (LGPL 2.1+). VLC é marca da VideoLAN; este é um projeto independente.")
+                text: qsTr("Software livre (GPL 3.0) construído sobre o libVLC da VideoLAN (LGPL 2.1+). VLC é marca da VideoLAN; este é um projeto independente. Fork Android TV desenvolvido por @brutal-dev.")
             }
         }
     }

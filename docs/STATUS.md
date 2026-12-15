@@ -21,6 +21,11 @@
   rebuild from the repo master (top-bar pattern scaled); **symbol slot variant (bare mark ~120 vs
   removal) still awaits the user's answer** before the canvas mutation. Frame `00 · Cobertura` is
   outside the frozen baseline set (02–23 + `01 · Tokens`), so no baseline capture changes.
+- **Developer credit (@brutal-dev) + cover fix decisions (2026-12-15, user):** the fork developer
+  tag **@brutal-dev** is credited in the cover attribution, both READMEs (Attribution sections),
+  spec §7.5 and the About card footer — additive, upstream credit untouched. Cover symbol slot =
+  bare fork mark ~120 (user answer). Repo-side credits committed; the Figma canvas fix (hero
+  rebuild + symbol + text rename + credit line) is the remaining step.
 - **Rename "fork draft" → "fork project" (2026-12-15, user decision):** the project is no longer
   called "fork draft". `docs/fork-draft-spec.md` → `docs/fork-project-spec.md` (git mv); all in-repo
   references updated (README EN + pt-BR mirror, `docs/README.md`, `android-tv.md`, `brand.md`,

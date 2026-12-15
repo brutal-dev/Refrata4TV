@@ -116,4 +116,5 @@ Refrata4TV/
 Refrata4TV is a free fork under [GNU GPL 3.0](LICENSE) of Refrata © LucsLabs Studios; changes are
 marked and the prism mark is never recolored. "VLC" is a trademark of VideoLAN — this project is
 independent and not affiliated with VideoLAN. The fork ships its own Ed25519 update key; the
-upstream key is never reused. Desktop downloads and the release history live upstream.
+upstream key is never reused. Desktop downloads and the release history live upstream. The Android
+TV fork and its adaptation are developed by [@brutal-dev](https://github.com/brutal-dev).

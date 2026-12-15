@@ -118,3 +118,4 @@ O Refrata4TV é um fork livre sob a [GNU GPL 3.0](LICENSE) do Refrata © LucsLab
 marcadas e o prisma da marca nunca é recolorido. "VLC" é marca da VideoLAN — este projeto é
 independente e sem vínculo com a VideoLAN. O fork carrega sua própria chave Ed25519 de atualização;
 a chave do upstream nunca é reutilizada. Downloads desktop e histórico de lançamentos vivem upstream.
+O fork Android TV e sua adaptação são desenvolvidos por [@brutal-dev](https://github.com/brutal-dev).

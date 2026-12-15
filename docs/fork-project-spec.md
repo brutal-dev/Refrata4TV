@@ -327,6 +327,13 @@ gaps that **do** reach the product are tracked here (fix = S1/S4 + packaging, no
 - **Cover (this page):** fixed per user option C (2026-12-15) — see the changelog below. Outside the
   frozen baseline set (02–23 + `01 · Tokens`), so no baseline capture changes.
 
+### 7.5 Developer credit (@brutal-dev) — decided 2026-12-15
+The Android TV fork is developed by **@brutal-dev** (https://github.com/brutal-dev). The user asked
+to be credited alongside the upstream attribution. Credit appears in: the cover attribution line
+(`00 · Cobertura`, text `7:9`), both READMEs ("Attribution and license"), this section, and the
+About card footer (`SettingsPage.qml`). Upstream credit (© LucsLabs Studios, GPL-3.0, VideoLAN
+trademark notice) is never removed — the fork credit is additive.
+
 ---
 
 ## 6. Fork priorities — AV1 & Chromecast (decided 2026-12-12)
@@ -500,7 +507,9 @@ no light mode is planned.
   (`logo-lucslabs` 240×240 + `symbol-lucslabs` 120×120) while the 19 screens received the fork
   mark in their top bars on 2026-12-13. User approved the fix (option **C**: fix the cover +
   track the app-side icon gaps → §7.4), including the cover text rename
-  "FORK DRAFT · ANDROID TV" → "FORK PROJECT · ANDROID TV". Hero slot rebuild from the repo master
-  (top-bar pattern) is authorized; the symbol slot variant (bare mark vs removal) awaits the user's
-  answer. The cover is outside the frozen baseline set (02–23 + `01 · Tokens`), so no baseline
-  capture changes.
+  "FORK DRAFT · ANDROID TV" → "FORK PROJECT · ANDROID TV". Hero slot rebuilt from the repo master
+  (top-bar pattern); symbol slot = bare fork mark ~120 (user answer 2026-12-15). The cover is
+  outside the frozen baseline set (02–23 + `01 · Tokens`), so no baseline capture changes.
+- Developer credit (user decision 2026-12-15): the fork developer tag **@brutal-dev** is credited
+  alongside the upstream attribution — cover attribution line, both READMEs, spec §7.5, and the
+  About card footer (`SettingsPage.qml`). Additive only; upstream credit untouched.
