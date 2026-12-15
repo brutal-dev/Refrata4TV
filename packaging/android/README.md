@@ -11,7 +11,7 @@ packaging/android/
 ├── build.gradle               # project wrapper (AGP 8.5.2)
 ├── README.md
 └── app/
-    ├── build.gradle           # app module (minSdk 23 / target 34, Java 17)
+    ├── build.gradle           # app module (minSdk 24 / target 34, Java 17)
     └── src/main/
         ├── AndroidManifest.xml  # leanback required, touch optional, LEANBACK_LAUNCHER
         └── java/dev/brutal/refrata4tv/tv/TvActivity.java  # Qt Activity shell

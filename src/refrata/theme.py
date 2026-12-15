@@ -1,6 +1,7 @@
 """Design tokens exposed to QML as the `theme` context property."""
 from PySide6.QtCore import Property, QObject, Signal
 from PySide6.QtGui import QColor, QFontDatabase
+
 from .i18n import N_
 
 ACCENTS = [
@@ -15,19 +16,13 @@ ACCENTS = [
 ]
 
 PALETTES = {
+    # Dark only (ADR-0002): the light palette was removed on 2026-12-14 — the TV app is dark-first.
     "dark": {
         "bg": "#0C0D10", "bgAlt": "#111216", "surface": "#17181D", "surface2": "#1F2026",
         "surface3": "#2A2B32", "text": "#F5F5F7", "textDim": "#A3A3AD", "textFaint": "#6A6A74",
         "stroke": "#14FFFFFF", "strokeStrong": "#26FFFFFF", "glass": "#B3181A20",
         "glassStrong": "#E61A1B21", "shadow": "#99000000", "inverse": "#F5F5F7", "inverseText": "#111214",
         "scrim": "#CC0C0D10",
-    },
-    "light": {
-        "bg": "#F1EEE9", "bgAlt": "#EAE6E0", "surface": "#FBFAF8", "surface2": "#E8E4DE",
-        "surface3": "#DCD7CF", "text": "#1B1A18", "textDim": "#6D6962", "textFaint": "#9E9A92",
-        "stroke": "#14000000", "strokeStrong": "#24000000", "glass": "#C7FBFAF8",
-        "glassStrong": "#F2FBFAF8", "shadow": "#33000000", "inverse": "#262523", "inverseText": "#F7F5F2",
-        "scrim": "#99F1EEE9",
     },
 }
 
@@ -77,9 +72,9 @@ class Theme(QObject):
                                              "SF Pro Text", "Noto Sans", "Cantarell", "Ubuntu") if f in fams), "Sans Serif")
 
     def _cache(self):
-        name = self._s.value("theme")
-        self._dark = name != "light"
-        self._colors = {k: QColor(v) for k, v in PALETTES.get(name, PALETTES["dark"]).items()}
+        # Dark only (ADR-0002): no light palette, no theme switch — the TV app is always dark.
+        self._dark = True
+        self._colors = {k: QColor(v) for k, v in PALETTES["dark"].items()}
         a = QColor(self._s.value("accent"))
         soft = QColor(a)
         soft.setAlphaF(0.16)
@@ -88,12 +83,13 @@ class Theme(QObject):
         self._on_accent = QColor("#141414" if lum > 0.72 else "#FFFFFF")
 
     def _on_setting(self, key):
-        if key in ("theme", "accent"):
+        # Only the accent is a styling input now; the theme is dark-only (ADR-0002).
+        if key == "accent":
             self._cache()
             self.changed.emit()
 
     def _p(self):
-        return PALETTES.get(self._s.value("theme"), PALETTES["dark"])
+        return PALETTES["dark"]
 
     def _tok(name, sig=changed):
         return Property(QColor, lambda self: self._colors[name], notify=sig)
