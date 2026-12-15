@@ -175,6 +175,13 @@
   HDR10+/codec chips (no HDR/codec metadata on the engine) and the video-area caption
   (describes decoded video). Next: 05-musicas (6.26, not yet node-by-node), 02-home (6.11),
   then the top-bar brand-mark pass.
+- **Frame-05 pass (2026-12-15, `0c36b55`):** Music.qml rewritten node-by-node from 11:106 —
+  header 150/186/262; dock 1760x132 @(80,320) (art 88 + note 36, OUVINDO AGORA 16px, title 26
+  Bold, sub 18, equalizer 46:118-121, prev/next 56, play disc rings 84/80 + accent 72 + glyph 30);
+  "Para ouvir" 32 Bold @(80,510); cover shelf 190x190 step 300 @(80,580) with focus ring around
+  the cover; hint @(80,1020). Fidelity: **05 6.26 -> 4.84** (worst region 24.7 -> 13.5). Data
+  gaps: mock sub/dock carry album counts, total time, artist/album — library/stub carry only
+  what dockSub() assembles. Next: 02-home (6.11), then the top-bar brand-mark pass.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
