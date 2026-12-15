@@ -208,6 +208,16 @@
   700, but whole-frame means AND title-band RMSE (Light 34-55, Demi/Bold 46-64) say Light is
   the pixel truth — the crop impression was the reference's AA halo. Light kept. Best-so-far
   means: 02 5.44 / 04 8.57 / 05 4.83 / 06 5.2 / 07 3.91 / 08 7.13 / 16 6.0 / 18 2.35.
+- **Step-3 metadata pass (2026-12-15):** honest metadata wiring verified against a real
+  Library (isolated REFRATA_DATA + the installed app's libVLC recipe above): 04 card meta
+  `folder · EXT · size` + duration pill + real thumb; 05 header `N faixa(s) · M álbum(s) ·
+  H:MM no total` (new library.audioHours/albumCount); 08 sub `HH:MM · folder · status` —
+  fixed a pre-existing bug: the row role is `time`, not `last` (the time was silently
+  missing). 02/06 carry the same guarded join; 06's queue sub needs queue rows (real engine
+  starts empty) — deferred to S4/device. Harness fix: tvshell now ALWAYS points `folders`
+  at the demo dir (a fresh data dir fell through to the settings DEFAULTS = the user's real
+  ~/Videos + ~/Music). Plural fixes: `1 vídeo` / `1 faixa`. Evidence: docs/06-testes.md §9.7.
+
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at

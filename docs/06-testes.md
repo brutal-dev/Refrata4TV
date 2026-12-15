@@ -254,3 +254,23 @@ No high or critical defect is open. Regression re-run after the step-1 fixes: 53
 
 RNF-01/02/03/07/09/11/12 and manual scripts M-01..M-17 remain deferred until the S0.1
 Android toolchain exists (APK build + emulator/device).
+
+### 9.7 Metadata wiring evidence (step 3, 2026-12-15)
+
+Executed with the REAL Library (isolated `REFRATA_DATA` + the installed app's libVLC, the
+recipe documented in `docs/STATUS.md`; demo dir holds a generated 6 s clip.mp4 + 8 s tone.wav):
+
+- 04: card shows the real thumb, duration pill and meta `demo · MP4 · 1 MB` (folder · EXT ·
+  size joined from the library row).
+- 05: header `1 faixa · 0 álbuns · 0:00 no total` (new `library.audioCount/albumCount/
+  audioHours`).
+- 08: row sub `11:41 · demo · assistido até o fim`. Found + fixed a pre-existing bug: the
+  row role is `time`, not `last` — the time was silently missing since the screen was wired.
+- 02/06: same guarded `library.info(path)` join. 06's queue sub cannot be shown with the real
+  engine (the queue starts empty until playback opens) — deferred to S4/device.
+- Harness hygiene: `tvshell` now ALWAYS points `folders` at the demo dir. Before, a fresh
+  data dir fell through to the settings DEFAULTS (the user's real ~/Videos + ~/Music) and a
+  real Library scanned them (observed once during verification: read-only, artifacts
+  deleted, never committed).
+- Fidelity loop re-run after the changes: means unchanged within capture noise (±0.01);
+  53 tests + lint gate green.

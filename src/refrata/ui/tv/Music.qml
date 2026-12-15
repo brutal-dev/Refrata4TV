@@ -16,6 +16,13 @@ Item {
     // S2: real library (audio filter)
     readonly property var tracks: (typeof library !== "undefined" && library !== null) ? library.musicModel : []
 
+    function hm(hours) {   // hours float -> "H:MM" (the header's "no total")
+        var h = Math.floor(hours)
+        var m = Math.round((hours - h) * 60)
+        if (m === 60) { h += 1; m = 0 }
+        return h + ":" + (m < 10 ? "0" + m : m)
+    }
+
     function dockSub() {
         var parts = []
         if (player.artist) parts.push(player.artist)
@@ -30,7 +37,10 @@ Item {
     Text { x: 80; y: 186; text: "Músicas"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.tvDisplayFont }
     Text {
         x: 80; y: 262
-        text: (typeof library !== "undefined" && library !== null) ? library.audioCount + " faixas" : "Sem biblioteca"
+        text: (typeof library !== "undefined" && library !== null)
+              ? library.audioCount + (library.audioCount === 1 ? " faixa" : " faixas") + " · " + library.albumCount +
+                (library.albumCount === 1 ? " álbum" : " álbuns") + " · " + root.hm(library.audioHours) + " no total"
+              : "Sem biblioteca"
         color: theme.textDim; font.pixelSize: 20
     }
 

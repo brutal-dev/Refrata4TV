@@ -522,6 +522,17 @@ class Library(QObject):
     def totalGB(self):
         return sum(i["size"] for i in self._model.items()) / 1024 ** 3
 
+    @Property(float, notify=statsChanged)
+    def audioHours(self):
+        """Audio-only runtime in hours (the Music header's "no total")."""
+        return sum((i["duration"] or 0) for i in self._model.items() if i["kind"] == "audio") / 3_600_000
+
+    @Property(int, notify=statsChanged)
+    def albumCount(self):
+        """Distinct non-empty albums among audio items (tagged files only)."""
+        return len({i["album"] for i in self._model.items()
+                    if i["kind"] == "audio" and i.get("album")})
+
     @Slot(str, result="QVariantMap")
     def info(self, path):
         it = self._model.item(path)

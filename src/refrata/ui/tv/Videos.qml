@@ -113,7 +113,8 @@ Item {
     Text {
         x: 80; y: 262
         text: (typeof library !== "undefined" && library !== null)
-              ? library.videoCount + (library.scanning ? " vídeos · escaneando…" : " vídeos")
+              ? library.videoCount + (library.videoCount === 1 ? " vídeo" : " vídeos")
+                + (library.scanning ? " · escaneando…" : "")
               : "Sem biblioteca"
         color: theme.textDim; font.pixelSize: 20
     }
@@ -214,7 +215,7 @@ Item {
         Keys.onUpPressed: sortRep.itemAt(0).forceActiveFocus()
         delegate: VideoCard {
             title: model.title
-            meta: (model.ext || "").toUpperCase() + (model.size ? "  ·  " + root.fmtSize(model.size) : "")
+            meta: (model.folder ? model.folder + " · " : "") + (model.ext || "").toUpperCase() + (model.size ? "  ·  " + root.fmtSize(model.size) : "")
             dur: root.fmt(model.duration)
             prog: 0
             thumbPath: model.thumb || ""

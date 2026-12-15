@@ -120,11 +120,14 @@ Item {
                     text: modelData.title
                     color: theme.text; font.pixelSize: 22; font.weight: Font.Bold
                 }
-                Text {   // sub @(130,38) h21 -> 18 (19:274)
+                Text {   // sub @(130,38) h21 -> 18 (19:274); category = the row's folder name
                     x: 130; y: 38
-                    text: root.hhmm(modelData.last) + " · " +
-                          (modelData.done ? "assistido até o fim"
-                                          : "parou em " + root.fmt(modelData.pos) + " de " + root.fmt(modelData.len))
+                    text: {
+                        var i = (typeof library !== "undefined" && library) ? library.info(modelData.path) : {}
+                        return root.hhmm(modelData.time) + (i.folder ? " · " + i.folder : "") + " · " +
+                               (modelData.done ? "assistido até o fim"
+                                               : "parou em " + root.fmt(modelData.pos) + " de " + root.fmt(modelData.len))
+                    }
                     color: theme.textDim; font.pixelSize: 18
                 }
                 Rectangle {   // resume chip, ends x=1640 (19:275 @(1575,14) 65x36)

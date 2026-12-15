@@ -28,6 +28,10 @@ Item {
         var i = (p || "").lastIndexOf(".")
         return i < 0 ? "" : p.slice(i + 1).toUpperCase()
     }
+    function fmtSize(b) {
+        if (!b) return ""
+        return b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : (b / 1e6).toFixed(0) + " MB"
+    }
 
     component MediaCard: Item {
         property string title
@@ -176,7 +180,11 @@ Item {
                 model: root.hist
                 delegate: MediaCard {
                     title: modelData.title
-                    meta: root.extOf(modelData.path)
+                    meta: {
+                        var i = (typeof library !== "undefined" && library) ? library.info(modelData.path) : {}
+                        return (i.folder ? i.folder + " · " : "") + root.extOf(modelData.path) +
+                               (i.size ? "  ·  " + root.fmtSize(i.size) : "")
+                    }
                     dur: root.fmt(modelData.len)
                     prog: (modelData.len > 0 && !modelData.done) ? modelData.pos / modelData.len : 0
                     Keys.onLeftPressed: if (index > 0) shelfRep.itemAt(index - 1).forceActiveFocus()

@@ -123,13 +123,19 @@ Item {
                     color: current ? theme.accent : theme.text
                     font.pixelSize: 22; font.weight: Font.Bold
                 }
-                Text {   // sub @(170,50) h21 -> 18 (19:175)
+                Text {   // sub @(170,50) h21 -> 18 (19:175); artist/duration joined from the
+                    // library row (tagged files only — untagged media shows dur · path)
                     x: 170; y: 50
                     width: 1200
                     elide: Text.ElideRight
-                    text: (modelData.artist ? modelData.artist + " · " : "")
-                          + (modelData.duration ? root.fmt(modelData.duration) + " · " : "")
-                          + modelData.path
+                    text: {
+                        var i = (typeof library !== "undefined" && library) ? library.info(modelData.path) : {}
+                        var parts = []
+                        if (i.artist) parts.push(i.artist)
+                        if (i.duration) parts.push(root.fmt(i.duration))
+                        parts.push(modelData.path)
+                        return parts.join(" · ")
+                    }
                     color: theme.textDim; font.pixelSize: 18
                 }
                 Rectangle { anchors.fill: parent; radius: 14; color: "transparent"

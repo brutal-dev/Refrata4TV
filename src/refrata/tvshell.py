@@ -214,12 +214,15 @@ def build(argv=None):
     settings = Settings()
     theme = Theme(settings)
 
-    # The TV shell has no folder UI yet (Ajustes lands in S4): seed the demo folder the first
-    # time so the S2 wiring is visible on a fresh isolated data dir. Never overrides a choice.
+    # The TV shell has no folder UI yet (Ajustes lands in S4): the harness always points the
+    # library at the demo folder — everything else in it (demoMedia, history guarantee, queue
+    # seed) reads that folder. It must NOT fall through to the settings DEFAULTS, which are the
+    # user's real ~/Videos + ~/Music (settings.py): a fresh data dir would otherwise scan them
+    # (observed 2026-12-15 during the step-3 metadata verification).
     demo_dir = os.path.join(os.environ["REFRATA_DATA"], "demo")
-    if not settings.value("folders") and os.path.isdir(demo_dir):
+    if os.path.isdir(demo_dir) and settings.value("folders") != [demo_dir]:
         settings.setValue("folders", [demo_dir])
-        print(f"tvshell: seeded folders with {demo_dir}", file=sys.stderr)
+        print(f"tvshell: folders set to {demo_dir}", file=sys.stderr)
 
     # Harness behavior (documented in STATUS): guarantee demo history rows so the
     # history-driven screens (02 hero + shelf, 08 day sections) capture with rows in place.
