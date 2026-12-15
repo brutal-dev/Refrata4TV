@@ -345,3 +345,17 @@
   bugs keep surfacing during validation, so ongoing work happens on the `dev` working branch
   (cut from `main` at `59b1eb0`, the validated baseline); `main` only receives slices that were
   tested and validated (regression green + fidelity/verification evidence), merged per slice.
+
+- **S0.1 unblock (2026-12-15, user decisions):** feasibility survey for phase 0.1 (Qt for
+  Android toolchain). The official path is `pyside6-android-deploy` (shipped with PySide6
+  >= 6.5, on top of python-for-android/buildozer) + PySide6 Android wheels on download.qt.io
+  (6.8.0-6.12.1, arm64-v8a and x86_64) + NDK r28c + Android SDK + JDK 17+. The tool is
+  **Unix-host only**, and libVLC-for-Android is NOT published on get.videolan.org (phase-2
+  concern; 0.1 renders QML without the engine — the harness stub pattern covers it).
+  `docs/android-tv.md` risk 1 ("PySide6 Android wheels are not published officially") and the
+  0.1 row ("ARM emulator") are STALE — correction proposed with the S0.1 slice; lines to
+  review: android-tv.md risk 1 + phase table row 0.1. User decisions: (a) build on local
+  WSL2 Ubuntu (distro install started); (b) verify 0.1 on an x86_64 emulator on this PC
+  (host is x86_64); (c) the Android leg aligns to desktop PySide6 6.8.x. Signing stays
+  user-side (phase 3); the packaging/android gradle skeleton vs p4a-generated APK tension is
+  recorded for the S0.1 slice decision.
