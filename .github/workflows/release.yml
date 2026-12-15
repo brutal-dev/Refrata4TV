@@ -1,0 +1,74 @@
+# Refrata4TV — release pipeline (step 8 / sdlc-devops). See docs/08-deploy.md.
+#
+# Trigger: tag v*. Runs the CI checks, then (gated) builds the signed Android TV
+# APK and publishes a GitHub Release with checksums. Distribution is SIDELoad
+# only in v1 (RN-07: no store submission).
+#
+# GATE: the android build + publish jobs run only while the repo variable
+# ANDROID_BUILD_ENABLED == 'true'. It stays OFF until the S0.1 toolchain
+# (Qt for Android / python-for-android, JDK 17, Android SDK, Gradle 8.x) and
+# the fork signing keystore secrets exist (docs/04-backend.md §5, RN-05).
+# Until then a tag produces CI validation only; releases are manual sideload
+# (docs/08-deploy.md "Publish").
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write  # create the GitHub Release + upload artifacts
+
+jobs:
+  checks:
+    name: ci checks
+    uses: ./.github/workflows/ci.yml
+
+  build-android:
+    name: build signed APK (gated on S0.1 toolchain)
+    needs: checks
+    if: ${{ vars.ANDROID_BUILD_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"  # AGP 8.5.2 requires JDK 17 (docs/android-tv.md)
+
+      # TODO(S0.1): Android SDK + Gradle 8.x + Qt for Android / python-for-android
+      # toolchain setup (docs/04-backend.md §5). Placeholder skeleton below; it
+      # becomes real when the toolchain recipe lands. Signing reads the fork
+      # keystore from repo secrets (NEVER the upstream Ed25519 key — RN-05).
+      - name: Assemble release APK
+        run: |
+          echo "android build lands with S0.1 (Qt for Android / p4a toolchain)."
+          # cd packaging/android && ./gradlew assembleRelease
+          exit 1  # intentionally red until the toolchain recipe exists
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: refrata4tv-apk
+          path: packaging/android/app/build/outputs/apk/release/*.apk
+
+  publish:
+    name: publish GitHub Release (sideload APK + checksums)
+    needs: [checks, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: refrata4tv-apk
+
+      - name: Checksums
+        run: sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            *.apk
+            SHA256SUMS.txt
+          generate_release_notes: true

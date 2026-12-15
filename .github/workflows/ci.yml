@@ -1,0 +1,57 @@
+# Refrata4TV — CI (step 8 / sdlc-devops). See docs/08-deploy.md.
+#
+# Stages: lint baseline gate -> tests -> dependency audit -> secrets scan.
+# The Android build/publish pipeline lives in release.yml (gated until the
+# S0.1 toolchain lands). There is no inbound server, so there is no deploy
+# target beyond APK artifacts; CI only validates and publishes nothing by
+# itself.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: lint + tests + deps + secrets
+    runs-on: ubuntu-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      REFRATA_DATA: ${{ runner.temp }}/refrata-data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # secrets scan greps HEAD; lint gate needs full tree
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest ruff pip-audit
+
+      - name: Lint baseline gate (tests strict, src legacy budget)
+        run: python tools/lint_gate.py
+
+      - name: Tests (pytest)
+        run: python -m pytest -q
+
+      - name: Dependency audit (pip-audit / OSV)
+        run: pip-audit -r requirements.txt
+
+      - name: Secrets scan (RNF-10 / step-7 §6 patterns)
+        run: |
+          if git grep -I -n -E \
+            "BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{12,}|sk-[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]+" \
+            HEAD -- . ; then
+            echo "::error::secret-like material found in HEAD; remove before merge"
+            exit 1
+          fi
+          echo "secrets scan clean"
