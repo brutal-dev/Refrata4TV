@@ -125,6 +125,15 @@
   remainder is typography (Inter reference vs Segoe harness) and data-driven covers. Next steps:
   bundle Inter for the TV shell (decision 3), then per-screen asset+geometry passes 02-08 driven by
   the region grid, user validating each artifact before the next screen.
+- **Canvas rebuild + Inter + frame-07 pass (2026-12-15, `8a8f54a`):** the screen canvas IS the
+  design frame now — TvShell overlays the 96px top bar (part of every frozen frame) on top of
+  full-canvas screens; layout screens compensate (topMargin 144 = 96+48, Home 140). Streams
+  rewritten node-by-node from 19:192 with the frame Lucide vectors (search/link/clipboard/globe);
+  top-bar search glyph replaced by the frame vector. Inter (OFL, variable) bundled and registered
+  in Theme (tvDisplayFont/tvTextFont) — desktop stack untouched. Fidelity: **07 10.02 -> 3.94**
+  (worst region 34.1 -> 21.4), no regressions elsewhere (02 6.1 / 04 10.58 / 05 6.37 / 06 7.81 /
+  08 8.49 / 16 6.73 / 18 2.36). 53 tests + lint green. Next: per-screen pass 02-08 (04 is now the
+  worst at 10.58), top-bar brand-mark pass, user validating each strip before the next screen.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
