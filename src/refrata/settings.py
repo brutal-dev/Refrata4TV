@@ -9,8 +9,27 @@ from PySide6.QtQml import QJSValue
 
 from .history import HistoryModel, HistoryPageModel, HistoryStore
 
+def resolve_data_dir(environ=None) -> Path:
+    """Where settings, history and cache live (ADR-0003).
+
+    ``REFRATA_DATA`` overrides everything: the Android platform glue
+    (QtActivity/TvActivity, phase 0.1) sets it to the app-private files dir
+    before Python starts, so on Android all data lands in app-private storage.
+    Tests point it at a temp folder. Without the override, desktop uses
+    ``%LOCALAPPDATA%/Refrata``; when LOCALAPPDATA is absent (Android/Linux) it
+    falls back to ``~/.Refrata`` — but the Android glue must set REFRATA_DATA so
+    data never lands outside app-private storage.
+    """
+    env = os.environ if environ is None else environ
+    override = env.get("REFRATA_DATA")
+    if override:
+        return Path(override)
+    base = env.get("LOCALAPPDATA") or str(Path.home())
+    return Path(base) / "Refrata"
+
+
 _LOCAL = Path(os.environ.get("LOCALAPPDATA", Path.home()))
-DATA_DIR = Path(os.environ.get("REFRATA_DATA") or _LOCAL / "Refrata")
+DATA_DIR = resolve_data_dir()
 LEGACY_DIR = _LOCAL / "BestVLC"  # the app was called Best VLC before 1.0.0 shipped
 
 
