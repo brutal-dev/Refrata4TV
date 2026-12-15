@@ -134,6 +134,16 @@
   (worst region 34.1 -> 21.4), no regressions elsewhere (02 6.1 / 04 10.58 / 05 6.37 / 06 7.81 /
   08 8.49 / 16 6.73 / 18 2.36). 53 tests + lint green. Next: per-screen pass 02-08 (04 is now the
   worst at 10.58), top-bar brand-mark pass, user validating each strip before the next screen.
+- **Frame-04 pass (2026-12-15, `4cd666f`):** Videos.qml rewritten node-by-node from 9:2 —
+  header 150/186/262, sort segment @(80,316) 533x52 with active pill + 56px hit rects
+  (183:612-615), Reproduzir tudo/Adicionar pasta/view-toggle at design offsets, 4x2 grid
+  @(80,420) step 440x320 with 360x279 cards (art 360x202, film icon 52, duration pill h24,
+  progress 336x5, centered title 24 / meta 20), hint @(80,1040) 16px. Frame Lucide vectors as
+  assets (sort-recentes/nome/duracao/tamanho, plus, view-toggle, filmframe). Text sizes
+  calibrated from node heights (h24->20, h29->24, h22->18, h19->16, Inter). Fidelity:
+  **04 10.58 -> 8.61** (worst region 34.0 -> 16.2); remainder is data-driven thumbs/titles and
+  the shared top-bar brand mark. 53 tests + lint green. Next: 08-historico (worst now 8.49),
+  then 06/05/02/16 and the top-bar brand-mark pass.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
