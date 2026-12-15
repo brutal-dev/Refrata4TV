@@ -225,6 +225,11 @@ def build(argv=None):
     except Exception as exc:   # no libVLC here: keep the shell loadable with a stub  # noqa: BLE001
         print(f"tvshell: engine unavailable ({exc}); using stub player", file=sys.stderr)
         player = _StubPlayer()
+        # Harness behavior (stub only): queue the demo folder so queue-driven screens (06)
+        # capture with rows in place. The real engine starts empty until playback opens.
+        demo = _demo_media()
+        if demo:
+            player.openFiles(demo, 0)
 
     engine = QQmlApplicationEngine()
     ctx = engine.rootContext()
