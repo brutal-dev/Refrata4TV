@@ -1,7 +1,10 @@
 # STATUS — Refrata4TV SDLC
 
-- **Current step:** 4 · backend (`sdlc-backend`) — **CLOSED (adjusted scope, approved 2026-12-14).**
-  Record + handoff: `docs/04-backend.md`. Ready for step 5 (`sdlc-frontend`) on the user's go-ahead.
+- **Current step:** 5 · frontend (`sdlc-frontend`) — **CLOSED (adjusted scope: groundwork + handoff,
+  approved 2026-12-14).** Record + plan: `docs/05-frontend.md`. The step's visual exit criteria
+  (screenshots per prototype, build, performance RNFs) **require the Qt/Android toolchain (S0.1)** and
+  are deferred with the verification protocol in `docs/05-frontend.md` §7. **No verified UI is
+  claimed.** Ready for step 6 (`sdlc-qa`) on the user's go-ahead.
 - **Step 1 (requirements) — APPROVED 2026-12-14:** `docs/01-requisitos.md` (27 RFs, 12 RNFs, 8 RNs,
   LGPD table). Committed `2dfbacc`.
 - **Step 2 (ux-ui) — COMPLETE via existing design deliverables.** Design/UX produced by a different
@@ -19,14 +22,32 @@
     session `REFRATA_DATA` temp), `tests/`.
   - **Slices (all green):** S1a dark-only theme (ADR-0002) + minSdk 23→24 (RNF-07) `ded6750`;
     S1b DATA_DIR Android contract `f1553cb` (ADR-0003); S1c history data-layer `9a13026`; S1d–f
-    settings-validation + playlists (RF-10) + subtitles (RF-19) coverage (this step).
+    settings-validation + playlists (RF-10) + subtitles (RF-19) coverage.
   - **Result:** **34 tests pass**; ruff clean on `tests/` + `theme.py`. `settings.py` keeps 9
     pre-existing upstream findings (not introduced here); lint baseline + CI = stage 8.
-- **Deferred (handoff in `docs/04-backend.md` §5):** the **S0.1 Android toolchain** (Qt for Android/p4a
-  + SDK + JDK 17 + Gradle 8.x wrapper) gates the build and the remaining slices — library via SAF,
-  video path, MediaSession, bundled libVLC, Chromecast, brand assets, desktop-only cleanup. The
-  "build passing" criterion is verified when an Android environment is available; **not claimed here**.
-- **Next:** step 5 (`sdlc-frontend`) on the user's go-ahead. Step 4 closed at the adjusted scope the
-  user approved (backend verifiable in this environment complete + green; Android build deferred).
+- **Step 5 (frontend) — CLOSED (adjusted scope: groundwork + handoff, approved 2026-12-14); record in
+  `docs/05-frontend.md`:**
+  - **Audit (measured):** 45 QML + 14 shaders; TV focus/key infra ≈ zero (2 hits); **19 files**
+    hover-dependent; `qmllint` exists but is noisy on app QML (Python-injected contexts) → usable
+    only as a **baseline diff**; `Main.qml` desktop-shaped (Window + HDR scRGB + tray + Sidebar).
+  - **Code change:** `2947c04` — theme switcher row removed from `SettingsPage.qml` (ADR-0002,
+    frozen decision (l)); verified by qmllint baseline diff + pytest 34 green.
+  - **Plan:** per-frame mapping 02–23 → QML files with TV changes + states (§4); cross-cutting
+    workstreams W1–W6 (§5: TopBar, focus model, hover→focus, key map, 10-foot scale, tokens);
+    phase order per `docs/android-tv.md` (§6); verification protocol (§7: screenshots vs
+    `design/baseline/dark/`, qmllint baseline-diff policy, RNF measurement on device).
+  - **Deferred (needs S0.1 toolchain):** actual QML TV implementation, screenshot verification,
+    build, performance RNFs (cold start ≤3 s, focus ≤16 ms, 1080p HW decode).
+- **Prior-step error found (proposed fix, needs review):** `docs/fork-draft-spec.md` §2 says TV
+  targets "≥ 48px", but the binding rule is **≥56px** (`docs/android-tv.md` guidelines +
+  requirements; also user-confirmed). Proposed: amend that spec line in a docs pass. **Not edited
+  yet** — `fork-draft-spec.md` is another agent's deliverable; flagging for user/owner decision.
+- **Deferred overall (handoff in `docs/04-backend.md` §5):** the **S0.1 Android toolchain** (Qt for
+  Android/p4a + SDK + JDK 17 + Gradle 8.x wrapper) gates the build and the remaining slices —
+  library via SAF, video path, MediaSession, bundled libVLC, Chromecast, brand assets, desktop-only
+  cleanup, and all frontend verification. **Not claimed as done.**
+- **Next:** step 6 (`sdlc-qa`) on the user's go-ahead — QA planning is largely tool-independent
+  (test plan, traceability, criteria) unlike step 5's visual work, so it can proceed here with
+  execution deferred where a device is needed.
 - **Notes:** design/UX questions consult ONLY existing deliverables + project docs. Repo doc language:
   English (pt-BR README mirror only). Working branch: `android-tv-app`. Dark baseline view-only (RN-04).
