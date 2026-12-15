@@ -359,3 +359,13 @@
   (host is x86_64); (c) the Android leg aligns to desktop PySide6 6.8.x. Signing stays
   user-side (phase 3); the packaging/android gradle skeleton vs p4a-generated APK tension is
   recorded for the S0.1 slice decision.
+
+- **S0.1 in progress (2026-12-15):** the WSL optional feature was enabled
+  (`wsl --install --no-distribution`, elevated shell) but it requires a Windows reboot; the
+  user authorized it and the reboot is scheduled (`shutdown /r /t 60`). The Ubuntu distro
+  package is installed; the WSL bootstrap (`build/wsl_bootstrap.sh`, dev-only, not committed
+  because core.autocrlf would rewrite its line endings) runs right after the reboot: deploy
+  venv outside the project (PySide6 6.8.3 host + buildozer + Cython), Android wheels 6.8.3
+  cp311 (x86_64 + aarch64), NDK r28c + SDK via the pyside-setup download script. The
+  Windows-side Android SDK (cmdline-tools for the x86_64 emulator + adb) download was
+  interrupted by the reboot and resumes idempotently after it.
