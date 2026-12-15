@@ -331,8 +331,9 @@
   signing/rollback/deploy docs; the APK signing key policy (RN-05) is part of it. Device-dependent
   pipeline stages stay deferred with the toolchain handoff.
 - **Notes:** design/UX questions consult ONLY existing deliverables + project docs. Repo doc language:
-  English (pt-BR README mirror only). Working branch: `main` (since 2026-12-15; formerly
-  `android-tv-app`). Dark baseline view-only (RN-04).
+  English (pt-BR README mirror only). Working branch: `dev` (since 2026-12-15, user decision;
+  formerly `main`/`android-tv-app`). `main` only receives validated slices. Dark baseline
+  view-only (RN-04).
 
 - **Session close (2026-12-15):** implementation phase — the post-SDLC validation protocol's
   etapas 1-3 are done and pushed (step 1 `29017c2`/`4c87021`, step 2 `48405b2`, step 3
@@ -340,3 +341,7 @@
   no adb/SDK, JDK 25 vs AGP 8.5.2, no libVLC-for-Android, signing secrets) — STOPPED for
   user approval before starting. Device gates (RNF-01/02/03/07/09/11/12, M-01..M-17) stay
   deferred with it.
+- **Branch workflow (2026-12-15, user decision):** supersedes the "main only" reorg note above —
+  bugs keep surfacing during validation, so ongoing work happens on the `dev` working branch
+  (cut from `main` at `59b1eb0`, the validated baseline); `main` only receives slices that were
+  tested and validated (regression green + fidelity/verification evidence), merged per slice.
