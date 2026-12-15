@@ -1,10 +1,10 @@
 # STATUS — Refrata4TV SDLC
 
-- **Current step:** 5 · frontend (`sdlc-frontend`) — **CLOSED (adjusted scope: groundwork + handoff,
-  approved 2026-12-14).** Record + plan: `docs/05-frontend.md`. The step's visual exit criteria
-  (screenshots per prototype, build, performance RNFs) **require the Qt/Android toolchain (S0.1)** and
-  are deferred with the verification protocol in `docs/05-frontend.md` §7. **No verified UI is
-  claimed.** Ready for step 6 (`sdlc-qa`) on the user's go-ahead.
+- **Current step:** 6 · QA (`sdlc-qa`) — **CLOSED (adjusted scope, pending user approval).**
+  Record: `docs/06-testes.md` (matrix RF/RNF/RN → test → result; 40 automated tests green; 17 manual
+  scripts M-01…M-17 written for device execution; gap/defect log). Full execution of acceptance
+  criteria is **deferred with implementation (S1–S4) + toolchain (S0.1)** — the TV app does not exist
+  to test yet. Ready for step 7 (`sdlc-seguranca`) on approval.
 - **Step 1 (requirements) — APPROVED 2026-12-14:** `docs/01-requisitos.md` (27 RFs, 12 RNFs, 8 RNs,
   LGPD table). Committed `2dfbacc`.
 - **Step 2 (ux-ui) — COMPLETE via existing design deliverables.** Design/UX produced by a different
@@ -46,8 +46,14 @@
   Android/p4a + SDK + JDK 17 + Gradle 8.x wrapper) gates the build and the remaining slices —
   library via SAF, video path, MediaSession, bundled libVLC, Chromecast, brand assets, desktop-only
   cleanup, and all frontend verification. **Not claimed as done.**
-- **Next:** step 6 (`sdlc-qa`) on the user's go-ahead — QA planning is largely tool-independent
-  (test plan, traceability, criteria) unlike step 5's visual work, so it can proceed here with
-  execution deferred where a device is needed.
+- **Step 6 (QA) — CLOSED (adjusted scope), record in `docs/06-testes.md`:** traceability matrix for
+  all 27 RFs + 12 RNFs + 8 RNs with honest results (PASS auto/repo vs PEND vs M-xx deferred);
+  **6 new QA tests** (i18n coverage RNF-09 ×3, manifest leanback/LGPD ×3) → **40 tests green**;
+  17 manual device scripts (M-01…M-17); gap log: **GAP-01** (TV settings keys `network-caching` /
+  `subtitles/background-*` not in `settings.DEFAULTS` yet — RF-17/19 pending implementation, S3),
+  **GAP-02** (OQ-A2 DIAL vs mDNS for cast); no high/critical defect open.
+- **Next:** step 7 (`sdlc-seguranca`) on the user's approval of step 6 — the security audit is
+  largely repo/code-level (RNF-10: 0 telemetry, 0 secrets, explicit-action egress; RN-05 keys;
+  STRIDE mitigations), so it can proceed here; device-dependent verification stays deferred.
 - **Notes:** design/UX questions consult ONLY existing deliverables + project docs. Repo doc language:
   English (pt-BR README mirror only). Working branch: `android-tv-app`. Dark baseline view-only (RN-04).
