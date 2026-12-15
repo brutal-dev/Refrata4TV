@@ -11,7 +11,10 @@ Controls.ApplicationWindow {
     width: 1920
     height: 1080
     visible: true
-    title: "Refrata4TV — TV shell (desktop harness · keyboard = D-pad)"
+    // ASCII-only title: tools/fidelity.py captures this window by exact title via ffmpeg gdigrab.
+    // The env suffix keeps concurrent harness instances distinguishable by title.
+    title: "Refrata4TV - TV shell (desktop harness, keyboard = D-pad)"
+           + (typeof titleSuffix !== "undefined" && titleSuffix !== "" ? " " + titleSuffix : "")
     color: theme.bg
 
     // Design tab order (frames 02–08 + 09 Ajustes placeholder).

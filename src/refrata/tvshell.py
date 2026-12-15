@@ -18,7 +18,7 @@ import os
 import sys
 import tempfile
 
-from PySide6.QtCore import Property, QObject, Signal
+from PySide6.QtCore import Property, QObject, Signal, Slot
 
 DEMO_EXT = (".mp4", ".mkv", ".gif", ".wav", ".ts", ".m3u8")
 
@@ -97,6 +97,34 @@ class _StubPlayer(QObject):
     def addSink(self, sink): pass
 
 
+class _TvCtl(QObject):
+    """Dev control hook (REFRATA_TV_CONTROL=1): lets tools/fidelity.py drive the shell
+    (switch tabs, open/close the player) from Python while ffmpeg captures the window.
+    Never exposed in normal runs."""
+
+    def __init__(self, root, player, demo, app):
+        super().__init__()
+        self._root, self._player, self._demo, self._app = root, player, demo, app
+
+    @Slot(int)
+    def setTab(self, i):
+        self._root.setProperty("tab", i)
+
+    @Slot(int)
+    def play(self, idx):
+        self._player.openFiles(self._demo, idx)
+        self._root.setProperty("playerOpen", True)
+
+    @Slot()
+    def closePlayer(self):
+        self._player.stop()
+        self._root.setProperty("playerOpen", False)
+
+    @Slot()
+    def quit(self):
+        self._app.quit()
+
+
 def _demo_media() -> list[str]:
     """Playable files the harness put in the isolated data dir, in name order."""
     d = os.path.join(os.environ["REFRATA_DATA"], "demo")
@@ -105,7 +133,9 @@ def _demo_media() -> list[str]:
     return sorted(os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(DEMO_EXT))
 
 
-def run(argv=None) -> int:
+def build(argv=None):
+    """Bootstrap the harness (app, settings, theme, player, QML engine, root window).
+    Shared by run() and by tools/fidelity.py so both drive the exact same shell."""
     # Isolated data dir; REFRATA_DATA must be set BEFORE settings is imported because
     # settings.DATA_DIR resolves at import time.
     os.environ["REFRATA_DATA"] = os.path.join(tempfile.gettempdir(), "refrata4tv-tv-shell")
@@ -139,10 +169,97 @@ def run(argv=None) -> int:
     ctx.setContextProperty("theme", theme)
     ctx.setContextProperty("player", player)
     ctx.setContextProperty("demoMedia", _demo_media())
+    ctx.setContextProperty("titleSuffix", os.environ.get("REFRATA_TV_TITLE_SUFFIX", ""))
     engine.load(QUrl.fromLocalFile(str(vlcpath.ui_dir() / "tv" / "TvShell.qml")))
     if not engine.rootObjects():
         print("tvshell: failed to load ui/tv/TvShell.qml", file=sys.stderr)
+        return None
+    root = engine.rootObjects()[0]
+
+    # The client rect settles a few event-loop iterations after load (Qt final geometry);
+    # the delta compensation for the design canvas happens in run(), once it settles.
+    # settings/theme must stay alive for the whole run: the QML context holds the
+    # properties, not Python references — dropping them here nulls the bindings.
+    return app, engine, player, engine.rootObjects()[0], settings, theme
+
+
+def _fix_client_size(root) -> None:
+    """The design canvas is the CLIENT area, but on Windows Qt leaves the client a frame
+    short of the QML width/height (measured 2026-12-15: QML 1920x1080 -> client 1912x1049).
+    Compensate with the measured delta once the geometry settles, so the client is exactly
+    1920x1080 (tools/fidelity.py diffs captures against that canvas)."""
+    import ctypes
+    from ctypes import wintypes
+    u = ctypes.windll.user32
+    cr = wintypes.RECT()
+    u.GetClientRect(int(root.winId()), ctypes.byref(cr))
+    dw, dh = 1920 - (cr.right - cr.left), 1080 - (cr.bottom - cr.top)
+    if dw > 0 or dh > 0:
+        root.setProperty("width", 1920 + dw)
+        root.setProperty("height", 1080 + dh)
+
+
+def run(argv=None) -> int:
+    built = build(argv)
+    if built is None:
         return 1
+    app, engine, player, root, _settings, _theme = built
+
+    if sys.platform == "win32":
+        from PySide6.QtCore import QTimer  # noqa: PLC0415
+        QTimer.singleShot(800, lambda: _fix_client_size(root))
+
+    # Control file (REFRATA_TV_CONTROL_FILE): tools/fidelity.py drives a real harness
+    # process (real event loop, so the window paints) by appending JSON commands, one
+    # per line: {"cmd": "tab"|"play", "value": int} or {"cmd": "close"} / {"cmd": "quit"}.
+    ctl_file = os.environ.get("REFRATA_TV_CONTROL_FILE")
+    if ctl_file:
+        from pathlib import Path  # noqa: PLC0415
+        from PySide6.QtCore import QTimer  # noqa: PLC0415
+        ctl_file = Path(ctl_file)
+        ctl = _TvCtl(root, player, _demo_media(), app)
+        pos = 0
+
+        def _poll():
+            nonlocal pos
+            try:
+                with open(ctl_file, encoding="utf8") as f:
+                    lines = f.read().splitlines()
+            except OSError:
+                return
+            for line in lines[pos:]:
+                line = line.strip()
+                if not line:
+                    continue
+                import json  # noqa: PLC0415
+                try:
+                    cmd = json.loads(line)
+                except ValueError:
+                    continue
+                if cmd.get("cmd") == "tab":
+                    ctl.setTab(int(cmd.get("value", 0)))
+                elif cmd.get("cmd") == "play":
+                    ctl.play(int(cmd.get("value", 0)))
+                elif cmd.get("cmd") == "close":
+                    ctl.closePlayer()
+                elif cmd.get("cmd") == "quit":
+                    app.quit()
+            pos = len(lines)
+
+        timer = QTimer()
+        timer.interval = 200
+        timer.timeout.connect(_poll)
+        timer.start()
+
+        # tools/fidelity.py finds this window's HWND here (no EnumWindows from the tool:
+        # GetWindowTextW can block on unrelated desktop windows).
+        if sys.platform == "win32":
+            hwnd_file = ctl_file.with_name(ctl_file.stem + "-hwnd.txt")
+            try:
+                hwnd_file.write_text(str(int(root.winId())), encoding="utf8")
+            except OSError:
+                pass
+
     return app.exec()
 
 

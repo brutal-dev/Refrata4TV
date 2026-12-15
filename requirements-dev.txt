@@ -1,1 +1,4 @@
 ﻿pyinstaller>=6.10
+# design-fidelity loop (tools/fidelity.py): per-region pixel diff of the TV shell renders
+# against the frozen Figma frames; never shipped.
+numpy>=2.0
