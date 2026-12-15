@@ -55,6 +55,18 @@
   overlay load with zero QML errors; 53 tests + lint gate green. Deferred inside S3: frame 17
   panels, 18 music player, RF-14 codecs, RF-17 buffering policy, RF-19 subtitles; Music/Queue/
   Streams entry points; on-device RNF.
+- **Design-fidelity loop landed (2026-12-15, user approval of option (a)):** ffmpeg 9.1
+  (gyan.dev zip; winget refused user-scope from admin context) at
+  `%LOCALAPPDATA%\..\Temp\opencode\ffmpeg` + numpy (requirements-dev.txt). `tools/fidelity.py`
+  spawns the harness (control file + HWND file), captures each screen (ffmpeg gdigrab desktop +
+  client-rect crop) and diffs vs `design/fidelity/ref` (native 1920x1080 Figma renders via MCP)
+  with numpy per-region metrics + heatmaps + `design/fidelity/REPORT.md` (first pass committed,
+  `8773e09`). Known artifact: the harness client rect settles at 1912x1049 (Qt windowing), so
+  captures are scaled with an explicit note — the pixel metric is a tripwire; heatmaps + the
+  geometry dump are the visual/numeric read. Fixes landed along the way: build() keeps
+  settings/theme alive (GC nulled the QML context), window titleSuffix for concurrent instances,
+  ASCII-only window title. Next: resolve the client-geometry artifact, then a fix pass per
+  deviation (checkpoint 2 of the layout-validation policy).
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
