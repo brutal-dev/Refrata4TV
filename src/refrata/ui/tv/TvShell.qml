@@ -2,10 +2,10 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 
-// Refrata4TV — Android TV shell (S1 increment). Runs on desktop via tvshell.py until the
-// S0.1 Qt-for-Android toolchain exists; the keyboard stands in for the D-pad
-// (arrows navigate, Enter/OK selects, Esc/Back leaves). 10-foot UI: type >=24px,
-// targets >=56px, dark-only tokens from the `theme` context (ADR-0002 / RN-04).
+// Refrata4TV — Android TV shell (S1). Top bar + one screen per tab (frames 02–08 live in
+// ui/tv/*.qml). Runs on desktop via tvshell.py until the S0.1 Qt-for-Android toolchain;
+// the keyboard stands in for the D-pad (arrows navigate, Enter/OK selects, Esc/Back leaves).
+// 10-foot UI: type >=24px, targets >=56px, dark-only tokens from `theme` (ADR-0002 / RN-04).
 Controls.ApplicationWindow {
     id: win
     width: 1920
@@ -14,14 +14,13 @@ Controls.ApplicationWindow {
     title: "Refrata4TV — TV shell (desktop harness · keyboard = D-pad)"
     color: theme.bg
 
-    readonly property var tabs: ["Início", "Vídeos", "Músicas", "Filas", "Streams", "Histórico", "Ajustes"]
+    // Design tab order (frames 02–08 + 09 Ajustes placeholder).
+    readonly property var tabs: ["Início", "Vídeos", "Músicas", "A seguir", "Histórico", "Streams", "Ajustes"]
     property int tab: 0
 
-    // Placeholder rows per tab until the real content slices (S2–S4) land.
-    function cardsFor(_t) {
-        return ["Card A", "Card B", "Card C", "Card D", "Card E", "Card F"];
+    function tabFile(t) {
+        return ["Home.qml", "Videos.qml", "Music.qml", "Queue.qml", "History.qml", "Streams.qml", "Settings.qml"][t];
     }
-
     function leave() {
         if (win.tab === 0) Qt.quit();   // Back on the first tab leaves (design frames 02–08)
         else win.tab = 0;
@@ -35,14 +34,29 @@ Controls.ApplicationWindow {
         Rectangle {
             Layout.fillWidth: true
             height: 96
-            color: theme.bgAlt
+            color: theme.bg
 
             RowLayout {
-                id: tabRow
                 anchors.left: parent.left
-                anchors.leftMargin: 48
+                anchors.leftMargin: 40
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 8
+                spacing: 6
+
+                // brand mark (fork icon master, small)
+                Rectangle {
+                    width: 40
+                    height: 34
+                    radius: 8
+                    color: theme.bgAlt
+                    border.width: 1
+                    border.color: theme.strokeStrong
+                    Text {
+                        anchors.centerIn: parent
+                        text: "▶"
+                        color: theme.accent
+                        font.pixelSize: 16
+                    }
+                }
 
                 Repeater {
                     id: tabRep
@@ -51,7 +65,7 @@ Controls.ApplicationWindow {
                         required property int index
                         required property string modelData
                         height: 64
-                        width: tabLabel.implicitWidth + 40
+                        width: tabLabel.implicitWidth + 36
                         radius: 12
                         color: "transparent"
                         focus: true
@@ -67,10 +81,9 @@ Controls.ApplicationWindow {
                             font.weight: Font.DemiBold
                             font.family: theme.textFont
                         }
-                        // active-tab indicator (accent underline)
-                        Rectangle {
+                        Rectangle {   // active-tab accent underline
                             anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 2
+                            anchors.bottomMargin: 0
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: 32
                             height: 4
@@ -78,8 +91,7 @@ Controls.ApplicationWindow {
                             color: theme.accent
                             visible: win.tab === index
                         }
-                        // focus ring (3px accent, design focus model)
-                        Rectangle {
+                        Rectangle {   // focus ring (3px accent)
                             anchors.fill: parent
                             radius: 12
                             color: "transparent"
@@ -89,7 +101,7 @@ Controls.ApplicationWindow {
 
                         Keys.onLeftPressed: if (index > 0) tabRep.itemAt(index - 1).forceActiveFocus()
                         Keys.onRightPressed: if (index < win.tabs.length - 1) tabRep.itemAt(index + 1).forceActiveFocus()
-                        Keys.onDownPressed: grid.forceActiveFocus()
+                        Keys.onDownPressed: screenLoader.forceActiveFocus()
                         Keys.onReturnPressed: win.tab = index
                         Keys.onEnterPressed: win.tab = index
                         Keys.onEscapePressed: win.leave()
@@ -97,71 +109,25 @@ Controls.ApplicationWindow {
                 }
             }
 
+            // search affordance (frame 22/23 live in S4; icon only here)
             Text {
                 anchors.right: parent.right
                 anchors.rightMargin: 48
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Refrata4TV"
-                color: theme.accent
+                text: "⌕"
+                color: theme.textDim
                 font.pixelSize: 28
-                font.weight: Font.Bold
-                font.family: theme.displayFont
             }
         }
 
-        // ---- Content grid (focusable cards demonstrate focus ring + scale + >=56px) ----
-        GridView {
-            id: grid
+        // ---- Screen body (one QML file per tab, frames 02–08) ----
+        Loader {
+            id: screenLoader
             Layout.fillWidth: true
             Layout.fillHeight: true
             focus: true
-            keyNavigationEnabled: true
-            cellWidth: 320
-            cellHeight: 200
-            topMargin: 48
-            bottomMargin: 96
-            leftMargin: 48
-            rightMargin: 48
-            model: win.cardsFor(win.tab)
-            clip: true
-
-            Keys.onUpPressed: if (currentIndex < 7) tabRep.itemAt(win.tab).forceActiveFocus()
+            source: win.tabFile(win.tab)
             Keys.onEscapePressed: win.leave()
-
-            delegate: Rectangle {
-                required property int index
-                required property string modelData
-                width: grid.cellWidth - 24
-                height: grid.cellHeight - 24
-                radius: 16
-                color: theme.surface
-                scale: activeFocus ? 1.03 : 1.0
-                Behavior on scale { NumberAnimation { duration: 90 } }
-                border.width: activeFocus ? 3 : 0
-                border.color: theme.accent
-
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: 8
-                    Text {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: modelData
-                        color: theme.text
-                        font.pixelSize: 28
-                        font.family: theme.displayFont
-                    }
-                    Text {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: win.tabs[win.tab] + " · placeholder (S2–S4)"
-                        color: theme.textFaint
-                        font.pixelSize: 20
-                        font.family: theme.textFont
-                    }
-                }
-
-                Keys.onReturnPressed: toast.show("Selecionado: " + modelData)
-                Keys.onEnterPressed: toast.show("Selecionado: " + modelData)
-            }
         }
     }
 

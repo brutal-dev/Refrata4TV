@@ -15,6 +15,13 @@
   (`python -m refrata.tvshell`; 1920×1080 window, keyboard stands in for the D-pad: arrows
   navigate, Enter/OK selects, Esc/Back leaves; isolated data dir). The Android APK remains gated
   on the S0.1 toolchain (Qt-for-Android, R-1).
+- **Screens 02–08 implemented (2026-12-15, S1):** `ui/tv/` now carries Home (02/03), Videos (04),
+  Music (05), Queue/A seguir (06), History (08), Streams (07) + an Ajustes placeholder (09, S4),
+  loaded per tab by `TvShell.qml` (tab order Início·Vídeos·Músicas·A seguir·Histórico·Streams·Ajustes).
+  Layouts follow the frozen baseline captures (hero+shelf, grid+sort chips, now-playing band+cover
+  shelf, queue with current-row highlight+equalizer, day-grouped history with resume chips, streams
+  URL field+recents). Mock data until S2 wires library/history; on-screen TV keyboard and playback
+  land with their slices. All 8 QML files load clean offscreen (roots=1, no errors).
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
