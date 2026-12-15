@@ -6,7 +6,7 @@
 
 > **Status (2026-12-14):** dark prototype complete with **23 frames (02–23)** + `01 · Tokens`,
 > locked (view-only); baseline frozen in `design/baseline/dark/` (captures + palette census
-> **v9**); warm light theme in rebuild (frames left the canvas in the 2026-12-13 restore); fork icon
+> **v9**); the light theme was removed on 2026-12-14 (dark is the single theme); fork icon
 > replicated in all top bars with a vector master in
 > `src/refrata/resources/brand/refrata4tv-symbol.svg`; TV features already designed: network
 > buffering (frame 21), subtitle background box (color/size) and library search (frames 22–23);
@@ -60,9 +60,9 @@ installed build and checked against the repo).
 **Other available accents** (configurable): Coral `#FF5A5F`, Blue `#3E91FF`, Indigo `#6C63FF`,
 Mint `#22C3A6`, Amber `#E8A33D`, Pink `#F25C9A`, Graphite `#8E8E93`.
 
-**Light theme** (warm): bg `#F1EEE9`, surface `#FBFAF8`, text `#1B1A18`, textDim `#6D6962` — the app
-is designed dark-first; the TV prototype follows dark as default (dark-room suitability); the light
-theme is rebuilt from the policy captures in `design/baseline/claro/`.
+**Light theme:** removed on 2026-12-14 by user decision — the app is designed dark-first and the TV
+prototype is **dark-only** (dark-room suitability); the warm light palettes and rebuilds are
+discarded. See the decisions-log entry *Light theme removed (2026-12-14)*.
 
 ### 1.3 Typography
 
@@ -216,7 +216,7 @@ after frame 16. `22 · Busca` and `23 · Busca · sem resultados` were added on 
 
 ### Figma variables to create (1:1 token mapping)
 
-- Collection `Refrata TV`: mode **Dark** (and Light optional)
+- Collection `Refrata TV`: mode **Dark** (single mode; Light removed 2026-12-14)
   - `surface/bg`, `surface/bg-alt`, `surface/1`, `surface/2`, `surface/3`
   - `text/primary`, `text/secondary`, `text/faint`, `text/inverse`
   - `border/subtle`, `border/strong`
@@ -243,17 +243,12 @@ after frame 16. `22 · Busca` and `23 · Busca · sem resultados` were added on 
   `origin` → fork, `upstream` → LucsLabs. Working clone:
   `C:\Users\caiqu\AppData\Local\Temp\opencode\Refrata4TV` (session moved there). The Ed25519
   updater requires the fork's own key before any release.
-- **Light theme (decided 2026-12-12, full rollout):** palette derived on page 01 (frame "Tokens ·
-  Tema Claro", 13 roles with audited WCAG ratios: Light passes AA everywhere, 4.92–17.92:1). **19
-  Light frames** on page 03 (rows y2400+): proofs `02 · Home · Claro` (90:293) and `09 · Ajustes ·
-  Claro` (90:403) + 17 scrolls (03–08, 10–20). Recolor rules: semantic roles mapped 1:1; brand prism
-  keeps Brasa (fill+stroke accent); video surface stays dark (`#101114` outside the MAP) with overlay
-  texts inverted when no valid light ancestor exists (light pills are baked siblings — labels kept by
-  list); scrims keep alpha, annotator captions above the scrim in `text-primary`; opaque blacks
-  removed outside players. **Dark audit (pending approval):** on-accent white 2.60:1 ✗ (recommended
-  dark text over accent) and text-faint 3.31:1 ✗ (recommended #82828C). The Light frames **left the
-  canvas** in the 2026-12-13 restore; the rebuild starts from the spec + policy captures in
-  `design/baseline/claro/`.
+- **Light theme — removed (2026-12-14, user decision):** a warm light palette was derived, audited
+  (2026-12-12) and rebuilt as 22 clones on page `04 · Claro` (2026-12-14), and finally **removed from
+  the project**: the Figma page was deleted, `design/baseline/claro/` was deleted and the docs went
+  dark-only. The product ships dark-first; no light mode is planned. (The 2026-12-12 dark-audit flags
+  on-accent white 2.60:1 and text-faint 3.31:1 remain pending-approval notes on the frozen dark
+  baseline.)
 - **Programmatic audit (2026-12-12, final round):** node-by-node WCAG contrast (effective background
   per solid ancestor) + geometry (overflow/overlap/zero) on the 38 frames. Fixes: `text-faint` dark
   `#82828C`→`#8A8A94` (4.79:1 on surface-2) and light `#6E6F78`→`#66676F` (5.02:1 on surface-2);
@@ -358,8 +353,8 @@ product and the prototype:
 
 The dark theme becomes **view-only**: the 19 screens (02–20) and the `01 · Tokens` frame are locked
 in Figma and captured in `design/baseline/dark/` in the repo (PNGs + census.json with
-hex@opacity per screen). Design changes occur only in the light theme; dark changes require
-supervised unlock and a record in the baseline README.
+hex@opacity per screen). Design changes require a supervised unlock and a record in the baseline
+README; the light theme, the previous outlet for changes, was removed on 2026-12-14 (dark-only).
 
 Pre-freeze revert (undue light inheritance in dark):
 1. 12 · Legendas (dark): `Cor do texto` row = [F5F5F7, FF7A2F, A3A3AD, 8A8A94, 0C0D10] (removed
@@ -441,7 +436,7 @@ legenda" 430→610, 5 rows pitch 90px), two new rows after "Caixa de fundo":
 2. `Tamanho da caixa` — percent slider (track #2A2B32 r3, fill #FF7A2F, knob #FFFFFF 24×24, label
    "100%"), geometry of the text "Tamanho" slider.
 Technical (port): color/padding via the subtitle renderer (ASS/SSA or Qt overlay); QSettings
-`subtitles/background-color` and `subtitles/background-size`. Parity in the light rebuild.
+`subtitles/background-color` and `subtitles/background-size`.
 
 ## Fork documentation (2026-12-14)
 
@@ -454,5 +449,19 @@ Technical (port): color/padding via the subtitle renderer (ASS/SSA or Qt overlay
 - `docs/brand.md` gains the Refrata4TV icon section; vector master in
   `src/refrata/resources/brand/refrata4tv-symbol.svg` (exported from the prototype on 2026-12-14).
 - `docs/android-tv.md` with encoding fixed and the frame 21 mapping row.
-- Prototype state: 21 locked dark frames + `01 · Tokens`; baseline v7; light in rebuild; phase 0.1
-  (toolchain) pending on branch `tv-android`.
+- Prototype state: 22 locked dark frames + `01 · Tokens`; baseline v9; dark-only (light removed
+  2026-12-14); phase 0.1 (toolchain) pending on branch `tv-android`.
+
+## Light theme removed (2026-12-14)
+
+User decision: the warm light mode was not liked and was removed from the project. Scope:
+1. **Figma:** page `04 · Claro` (the 22 light clones built the same day) deleted; the canvas keeps
+   `03 · Telas` (22 locked dark frames, verified intact after the deletion), `01 · Tokens` and
+   `02 · Componentes`.
+2. **Repo:** `design/baseline/claro/` deleted — the old policy captures (commit 4482a83) and the new
+   captures/census, which never reached a commit.
+3. **Docs:** README (EN + pt-BR mirror), this spec and `docs/brand.md` rewritten to dark-only.
+
+The light rebuild (warm palette `F4F1EC`/`1B1A18`/`A84A08`, recolor rules, gates A–C) is discarded
+and survives only in the session history. The product is dark-first by design (dark-room suitability);
+no light mode is planned.

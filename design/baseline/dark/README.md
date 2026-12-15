@@ -5,9 +5,10 @@
 
 ## Policy (in force since 2026-12-13)
 
-The dark theme is **view-only**: the 19 screens (02–20) and the `01 · Tokens` frame are **locked** in
-Figma. No change in dark without the user's explicit approval for a specific item. Design changes run
-through the light theme. Damage/regression on a dark screen: report and request a supervised unlock.
+The dark theme is **view-only** and the **single theme**: the 22 screens (02–23) and the
+`01 · Tokens` frame are **locked** in Figma. No change in dark without the user's explicit approval
+for a specific item — the light theme, the previous outlet for changes, was removed from the project
+on 2026-12-14 (entry (k)). Damage/regression on a dark screen: report and request a supervised unlock.
 
 ## Captured state (restored baseline, "as-found")
 
@@ -130,3 +131,10 @@ zero-dim glyph traces with stroke.
     (12 instead of 6) in 04/07-class screens; degenerate white wrapper frames in icon slots.
   - **Verdict:** gates closed; no severity 3/4. Claro phase unlocked, pending user confirmation of
     its acceptance criteria.
+- **2026-12-14 (k)** — **light mode removed from the project** (user decision: the light mode was
+  not liked). The 22 light clones on page `04 · Claro` (built the same day) were deleted from the
+  canvas; `design/baseline/claro/` was deleted (the old policy captures of commit 4482a83 and the
+  new captures/census, which never reached a commit); README (EN + pt-BR), spec and brand docs
+  rewritten to dark-only. The light rebuild (warm palette `F4F1EC`/`1B1A18`/`A84A08`, recolor rules,
+  gates A–C) is discarded and survives only in the session history. Dark remains the single frozen,
+  view-only theme; page `03 · Telas` verified intact after the deletion (22 frames, 02–23).

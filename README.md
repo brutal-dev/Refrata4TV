@@ -24,8 +24,8 @@ navigation, focus rings instead of hover, overscan-safe margins and targets ≥5
 ## Status
 
 Refrata4TV is in the **design-and-port phase**. The full TV interface is prototyped in Figma —
-23 screens at 1920×1080, dark theme frozen as a review baseline and a warm light theme in rebuild —
-the port strategy is decided (PySide6-android over the existing QML/VLC stack) and the first
+23 screens at 1920×1080, dark theme frozen as the single review baseline (the light mode was
+removed on 2026-12-14) — the port strategy is decided (PySide6-android over the existing QML/VLC stack) and the first
 engineering phase (Android toolchain on an emulator) is queued. Nothing ships to stores yet.
 
 - **Prototype:** 23 screens (02–23) on the Figma page `03 · Telas`; captures and a per-screen
@@ -51,7 +51,7 @@ engineering phase (Android toolchain on an emulator) is queued. Nothing ships to
 | **Subtitles** | OpenSubtitles search, delay, and a configurable background box: color (black/white/carbon/graphite) and size (percent slider) |
 | **Library & network** | Folder scanning with thumbnails and durations, streams through yt-dlp, HTTP/HLS/RTSP/RTMP/SMB, playlists M3U/PLS/XSPF |
 | **Audio** | Output device selection, normalization, equalizer and passthrough inherited from the desktop engine |
-| **Themes** | Dark (default, frozen baseline) and a warm light theme; semantic tokens only, contrast audited node by node against WCAG AA+ |
+| **Themes** | Dark only (frozen baseline); the warm light theme was removed on 2026-12-14; semantic tokens only, contrast audited node by node against WCAG AA+ |
 | **Updates** | In-app updater with the fork's **own Ed25519 key** — the upstream key is never reused |
 
 ## The new icon
@@ -62,7 +62,7 @@ Brasa `#FF7A2F` with a soft Brasa glow, and the refracted beam exiting Brasa→a
 Master vector in
 [`src/refrata/resources/brand/refrata4tv-symbol.svg`](src/refrata/resources/brand/refrata4tv-symbol.svg)
 (variants 256/96/48 rasterized from it). It lives in every top bar and identity slot, is never
-recolored, and keeps Brasa across both themes. Rules in [docs/brand.md](docs/brand.md).
+recolored; Brasa persists as the single brand accent. Rules in [docs/brand.md](docs/brand.md).
 
 ## Prototype gallery
 
@@ -93,7 +93,7 @@ recolored, and keeps Brasa across both themes. Rules in [docs/brand.md](docs/bra
 Refrata4TV/
 ├── src/refrata/          Upstream application package (QML UI, VLC engine, semantic theme)
 │   └── resources/brand/  Brand assets, incl. refrata4tv-symbol.svg (fork icon master)
-├── design/               Figma prototype baselines (dark captures + census; light policy)
+├── design/               Figma prototype baselines (dark captures + census)
 ├── docs/                 Fork proposal, port plan, brand and upstream development guides
 ├── native/               Rust/C++ module inherited from upstream (frames, RTX, HDR10+)
 ├── packaging/            Installers and (future) Android package

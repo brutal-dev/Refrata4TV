@@ -24,8 +24,8 @@ bar, anel de foco no lugar de hover, margens overscan-safe e alvos ≥56 px.
 ## Status
 
 O Refrata4TV está na **fase de design e port**. A interface completa de TV está prototipada no
-Figma — 23 telas em 1920×1080, tema escuro congelado como baseline de revisão e tema claro quente
-em rebuild —, a estratégia de port está decidida (PySide6-android sobre o stack QML/VLC existente) e
+Figma — 23 telas em 1920×1080, tema escuro congelado como único baseline de revisão (o modo claro
+foi removido em 2026-12-14) —, a estratégia de port está decidida (PySide6-android sobre o stack QML/VLC existente) e
 a primeira fase de engenharia (toolchain Android em emulator) está na fila. Nada é distribuído em
 lojas ainda.
 
@@ -52,7 +52,7 @@ lojas ainda.
 | **Legendas** | Busca OpenSubtitles, atraso e caixa de fundo configurável: cor (preto/branco/carbono/grafite) e tamanho (slider percentual) |
 | **Biblioteca e rede** | Varredura de pastas com miniaturas e durações, streams via yt-dlp, HTTP/HLS/RTSP/RTMP/SMB, playlists M3U/PLS/XSPF |
 | **Áudio** | Escolha de saída, normalização, equalizador e passthrough herdados do engine desktop |
-| **Temas** | Escuro (padrão, baseline congelado) e claro quente; só tokens semânticos, contraste auditado nó a nó contra WCAG AA+ |
+| **Temas** | Escuro apenas (baseline congelado); o tema claro quente foi removido em 2026-12-14; só tokens semânticos, contraste auditado nó a nó contra WCAG AA+ |
 | **Atualizações** | Updater interno com a chave Ed25519 **própria do fork** — a chave do upstream nunca é reutilizada |
 
 ## O ícone novo
@@ -63,7 +63,7 @@ prisma de play em Brasa `#FF7A2F` com glow Brasa suave e o feixe refratado saind
 direita. Master vetorial em
 [`src/refrata/resources/brand/refrata4tv-symbol.svg`](src/refrata/resources/brand/refrata4tv-symbol.svg)
 (variantes 256/96/48 rasterizadas dele). Vive em todas as top bars e slots de identidade, nunca é
-recolorido e mantém Brasa nos dois temas. Regras em [`docs/brand.md`](docs/brand.md).
+recolorido; Brasa persiste como único acento de marca. Regras em [`docs/brand.md`](docs/brand.md).
 
 ## Galeria do protótipo
 
@@ -94,7 +94,7 @@ recolorido e mantém Brasa nos dois temas. Regras em [`docs/brand.md`](docs/bran
 Refrata4TV/
 ├── src/refrata/          Pacote da aplicação upstream (UI QML, engine VLC, tema semântico)
 │   └── resources/brand/  Assets de marca, incl. refrata4tv-symbol.svg (master do ícone do fork)
-├── design/               Baselines do protótipo Figma (capturas dark + census; política do claro)
+├── design/               Baselines do protótipo Figma (capturas dark + census)
 ├── docs/                 Proposta do fork, plano de port, marca e guias de desenvolvimento upstream
 ├── native/               Módulo Rust/C++ herdado do upstream (quadros, RTX, HDR10+)
 ├── packaging/            Instaladores e (futuro) pacote Android

@@ -28,7 +28,7 @@ Down to 32 px the icon uses a simplified vector version (thick outline and solid
 | Amber | `#FFB36B` | spectrum start, "LUCSLABS STUDIOS" eyebrow |
 | Magenta | `#E0398C` | spectrum end, occasional use |
 | Light | `#FFFFFF` | entering ray, text over the key visual |
-| Paper | `#F3EEE7` | light theme background (warm tones) |
+| Paper | `#F3EEE7` | warm brand paper for materials (no product light theme; removed 2026-12-14) |
 
 ## Typography
 
@@ -61,8 +61,8 @@ The fork gets its own composition that keeps the brand prism and puts it inside 
   master is the canonical source until the frame is rebuilt.
 - **Application in the product:** top bars (48×48 brand tile) and identity slots (About card
   96×96). Page headers stay clean (no icon next to the title).
-- **Rules:** never recolor the prism; Brasa/spectrum persist across dark and light themes (the icon
-  has no light version); next to the symbol, always "LucsLabs Studios"; the VideoLAN independence
+- **Rules:** never recolor the prism; Brasa/spectrum persist as the single brand accent (the icon has
+  no theme variants); next to the symbol, always "LucsLabs Studios"; the VideoLAN independence
   credit stays visible in materials.
 - Full composition and decision are recorded in `docs/fork-draft-spec.md` §7.
 
