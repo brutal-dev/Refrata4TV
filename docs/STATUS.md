@@ -38,10 +38,10 @@
     `design/baseline/dark/`, qmllint baseline-diff policy, RNF measurement on device).
   - **Deferred (needs S0.1 toolchain):** actual QML TV implementation, screenshot verification,
     build, performance RNFs (cold start ≤3 s, focus ≤16 ms, 1080p HW decode).
-- **Prior-step error found (proposed fix, needs review):** `docs/fork-draft-spec.md` §2 says TV
-  targets "≥ 48px", but the binding rule is **≥56px** (`docs/android-tv.md` guidelines +
-  requirements; also user-confirmed). Proposed: amend that spec line in a docs pass. **Not edited
-  yet** — `fork-draft-spec.md` is another agent's deliverable; flagging for user/owner decision.
+- **Prior-step error found — FIXED (user decision 2026-12-14):** `docs/fork-draft-spec.md` §2 said TV
+  targets "≥ 48px"; the binding rule is **≥56px** (`docs/android-tv.md` + requirements). Amended the
+  spec line + added a dated changelog entry ("Target-size correction", user-approved at step-5
+  closure). No other doc referenced 48px.
 - **Deferred overall (handoff in `docs/04-backend.md` §5):** the **S0.1 Android toolchain** (Qt for
   Android/p4a + SDK + JDK 17 + Gradle 8.x wrapper) gates the build and the remaining slices —
   library via SAF, video path, MediaSession, bundled libVLC, Chromecast, brand assets, desktop-only

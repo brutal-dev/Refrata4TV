@@ -122,7 +122,7 @@ discarded. See the decisions-log entry *Light theme removed (2026-12-14)*.
    (open/play), Back (go back / leave player), Menu (context), remote media keys (play/pause,
    forward/backward).
 3. **10-foot UI.** Minimum type ~24px equivalent (today 12–13px); overscan-safe margins (~5% of the
-   edge); targets ≥ 48px.
+   edge); targets ≥ 56px.
 4. **Window → full screen.** No floating sidebar; navigation by top bar with active-tab indicator
    (`accent` or `inverse` like the rail).
 5. **Drag and drop → intents.** "Drop files here" becomes "Open file" with a system picker (intent
@@ -465,3 +465,10 @@ User decision: the warm light mode was not liked and was removed from the projec
 The light rebuild (warm palette `F4F1EC`/`1B1A18`/`A84A08`, recolor rules, gates A–C) is discarded
 and survives only in the session history. The product is dark-first by design (dark-room suitability);
 no light mode is planned.
+
+## Target-size correction (2026-12-14)
+
+- §2 "Patterns that change from desktop to TV", item 3: TV targets **≥ 48px → ≥ 56px**. The binding
+  rule is ≥56px (`docs/android-tv.md` UI guidelines + requirements); the 48px figure was a draft
+  inconsistency. User decision at step-5 closure (2026-12-14); flagged in `docs/STATUS.md` and
+  `docs/05-frontend.md` §5/W5.

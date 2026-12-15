@@ -95,9 +95,9 @@ drop ingestion → system picker intent.
   focusable (OK opens scrubber with preview).
 - **W5 · 10-foot scale.** Canvas 1920×1080; overscan-safe margins ~5% (≈96 px horizontal / 54 px
   vertical); minimum type ~24 px equivalent (today 12–13 px); **targets ≥56 px**. Note: spec §2 draft
-  said "≥48 px" — the binding rule is ≥56 px (`android-tv.md` guidelines + requirements); the spec
-  line should be amended in a docs pass (logged in `docs/STATUS.md`). Interacts with `uiScale`
-  (70–100%) and the frozen type scale.
+  said "≥48 px" — amended to ≥56 px on 2026-12-14 (user decision; changelog entry "Target-size
+  correction" in `docs/fork-draft-spec.md`). Interacts with `uiScale` (70–100%) and the frozen type
+  scale.
 - **W6 · Tokens.** `theme.py` (dark-only since S1a) is the single source; semantic tokens per spec §4
   (`surface/*`, `text/*`, `accent/primary #FF7A2F`, `status/*`). **No loose hex in QML.** Frozen
   contrast flags (on-accent 2.60:1, faint 3.31–3.63:1) stay **pending user approval — never changed
