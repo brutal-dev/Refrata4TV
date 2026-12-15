@@ -509,7 +509,9 @@ no light mode is planned.
   the cover + track the app-side icon gaps → §7.4). Final canvas state: a single **centered fork
   mark** (canonical 6 vectors `186:228..233` over the glow `7:3`) replacing the old two-slot layout;
   eyebrow `7:6` = "FORK PROJECT · ANDROID TV", attribution `7:9` ends "… fork por @brutal-dev"; both
-  re-centered on x=960 and verified by screenshot (gate C). The cover is outside the frozen baseline
+  re-centered on x=960 and verified by screenshot (gate C). The mark was later scaled ×1.28 to
+  ~256 wide (group `190:2` "brand-mark"; user decision 2026-12-15, matching the 256 icon master)
+  and re-verified. The cover is outside the frozen baseline
   set (02–23 + `01 · Tokens`), so no baseline capture changes.
 - Developer credit (user decision 2026-12-15): the fork developer tag **@brutal-dev** is credited
   alongside the upstream attribution — cover attribution line, both READMEs, spec §7.5, and the
