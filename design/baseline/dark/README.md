@@ -107,3 +107,26 @@ zero-dim glyph traces with stroke.
   carry **duplicated mark vectors** (12 instead of 6 at identical coords, as-found from the (c)
   replication) — a visual no-op that inflates the census; left untouched (view-only), flagged for
   a future supervised cleanup. Census v9 = 22 frames.
+- **2026-12-14 (j)** — **canvas reorganization + full audit of the 22 dark frames** (user request;
+  skills ux-heuristics / ux-ui-states / ux-a11y-check + programmatic gates):
+  - Canvas: frames re-laid as a 6×4 grid in numeric order 02–23 (pitch 2120×1280, gutter 200).
+    Position-only change; per-frame captures remain valid (Gate C not re-run per screen).
+  - **Gate A:** pass over the frozen baseline. Registered flags re-confirmed (not new failures):
+    on-accent white 2.60:1 on Brasa (all ffffff-on-accent instances); text-faint `6a6a74` below
+    4.5:1 at 15–20 px (helpers, license rows, queue indexes, placeholders, 16/21 video-output line
+    over `101114`); HDR off-token `08150d` over green (contrast itself passes). Disabled codec chips
+    exempt (inactive state). No unfrozen new text-contrast failure.
+  - **Gate A2:** pass. Focus/accent strokes 6.25–7.47:1; field borders in 22/23 corrected to
+    `6a6a74` (3.63:1) / accent (7.47:1); 12 swatch rings 3.31:1. Icon glyphs verified visually at
+    4× zoom (baseline PNG): the automated ancestor-chain analysis is polluted by degenerate
+    white-filled wrapper frames in icon slots (fill `ffffff@1`, no visual impact) — hygiene finding,
+    severity 1.
+  - **Gate B:** pass. Single registered exception: 18 · música glow `ELLIPSE` 1100×1100 @ y −150,
+    clipped by the frame (`clipsContent=true`) — blur/glow beyond screen, registered exception class.
+  - **Gate B2:** zero text-text intersections >25% across the 22 frames.
+  - **Heuristics pendings (severity 1–2, no 3/4):** top-bar nav targets 41 px, segmented controls
+    40 px, swatches 40 px, filter bar 52 px (below the ≥56 px floor); 07/08 field borders not
+    perceivable in unfocused state (fill-only) with placeholder at 3.2:1; duplicated mark vectors
+    (12 instead of 6) in 04/07-class screens; degenerate white wrapper frames in icon slots.
+  - **Verdict:** gates closed; no severity 3/4. Claro phase unlocked, pending user confirmation of
+    its acceptance criteria.
