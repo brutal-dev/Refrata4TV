@@ -1,12 +1,14 @@
 # STATUS — Refrata4TV SDLC
 
-- **Current step:** 8 · DevOps (`sdlc-devops`) — **IN PROGRESS.** Step 7 CLOSED (user approval
-  2026-12-15): report `docs/07-seguranca.md`; 2 High findings **fixed + retested** (SEC-01 updater
-  startup egress, SEC-02 Pillow 67 vulns); observations resolved per user decision: **OBS-01 fixed**
-  (yt-dlp self-update default OFF + guard test), **OBS-02 accepted** (gated test stand-ins),
-  **OBS-03 partial** (desktop-only deps removed; module/QML removal = S0.1/S1 slice, worklist
-  `docs/04-backend.md` §5.4), **OBS-04 tracked** post-v1. Suite: 53 tests green; ruff + compileall
-  clean. AI review ≠ pentest (noted). Residual §9 items 4–6 accepted by the user at closure.
+- **SDLC status (2026-12-15): all 8 steps CLOSED** — step 8 (`sdlc-devops`) approved by the user
+  with adjusted scope; step 7 (`sdlc-seguranca`) approved 2026-12-15 (report `docs/07-seguranca.md`;
+  2 High findings fixed + retested — SEC-01, SEC-02; OBS-01 fixed, OBS-02 accepted, OBS-03 partial
+  → S0.1/S1 slice, OBS-04 post-v1; residual §9 items 4–6 accepted; AI review ≠ pentest noted).
+  Suite: 53 tests green; ruff + compileall clean.
+- **Next phase (post-SDLC): implementation** — S0.1 toolchain (Qt for Android / p4a, JDK 17,
+  Gradle 8.x, fork keystore) then S1–S4 slices (`docs/03-arquitetura.md` §7; handoffs
+  `docs/04-backend.md` §5, `docs/05-frontend.md` §7), device QA M-01…M-17 (`docs/06-testes.md` §5),
+  first signed release via the step-8 gated pipeline (`docs/08-deploy.md`).
 - **Step 8 (DevOps) deliverables landed (2026-12-15):** CI pipeline `.github/workflows/ci.yml`
   (lint baseline gate → pytest → pip-audit → secrets scan) + gated release pipeline
   `.github/workflows/release.yml` (tag → checks → signed APK → GitHub Release + checksums); lint
@@ -15,7 +17,7 @@
   monitoring, secrets vault + repo-variable gate, ~$0 costs, inbound HTTPS/CDN/WAF N/A, zero
   telemetry). All verifiable stages green locally (53 tests, ruff tests clean, pip-audit clean,
   secrets scan clean, YAML valid); the Android build/publish stages are a gated template until
-  S0.1 (toolchain + fork keystore). **Pending user acceptance of the step-8 adjusted scope.**
+  S0.1 (toolchain + fork keystore). **CLOSED — user approval 2026-12-15 (adjusted scope).**
 - **Design gap (2026-12-15, user report) — RESOLVED on the canvas:** Figma page `00 · Cobertura`
   (frame `7:2`) had carried the pre-fork icons (`logo-lucslabs` 240×240 + `symbol-lucslabs` 120×120)
   instead of the Refrata4TV mark, while the 19 screens got the fork mark in their top bars on

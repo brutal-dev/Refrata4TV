@@ -1,6 +1,6 @@
 # 08 — Deploy / DevOps (Refrata4TV)
 
-> **Status:** step 8 (`sdlc-devops`) deliverable. Pipeline defined and every stage that is
+> **Status:** step 8 (`sdlc-devops`) — **CLOSED (user approval 2026-12-15).** Pipeline defined and every stage that is
 > verifiable in this environment executed green locally; the Android build/publish stages are
 > **gated** until the S0.1 toolchain + fork keystore exist (adjusted scope, same pattern as steps
 > 4/5/6 — see §10). **No deploy or production action has been performed** (skill step 7); this
@@ -132,5 +132,5 @@ No deploy/production action is performed by this step. Cutting a release, flippi
 | "rollback testado" | **Procedure + rehearsal plan documented (§5);** an APK rollback cannot be rehearsed until a build exists (S0.1). Code rollback = revert + CI green. |
 | "monitoramento ativo" | **CI checks + workflow-failure notifications + release checksums (§6);** branch protection recommended. User-side monitoring intentionally absent (zero telemetry, RNF-10/LGPD). |
 
-- [ ] User acceptance of the step-8 adjusted scope (gated build/publish until S0.1; rollback
-  rehearsal at first release; monitoring = pipeline health only) — pending.
+- [x] User acceptance of the step-8 adjusted scope (2026-12-15): gated build/publish until S0.1;
+  rollback rehearsal at first release; monitoring = pipeline health only.
