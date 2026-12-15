@@ -90,6 +90,15 @@
   video overlay, zero QML errors; 53 tests + lint gate green. Open: pixel-level visual diff of the
   music stage (multi-monitor BitBlt/gdigrab capture returns zeros now — first capture did show the
   stage; user re-test pending), dock shuffle/repeat/queue buttons are visual placeholders.
+- **Music-stage fidelity pass (2026-12-15):** icons now come from `ui/Icon.qml` (the project
+  glyph set; `iconColor` added, default unchanged) instead of ad-hoc text glyphs; carousel covers
+  are empty squares like the frame (artwork only when the track has one); dock/carousel geometry
+  re-taken node-by-node from 13:239 as absolute offsets. `tools/audit_music.py` masks the capture
+  (accent ring/eq/progress, well edges) and the deltas match the design within ±1px (ring 340²
+  centre (1010,510), eq @816 cy 882, progress 3px @902, well_left 500, play disc 54 @878). Also
+  fixed: a PowerShell round-trip had double-encoded MusicPlayer.qml (em-dash mojibake in the well)
+  — file rewritten as clean UTF-8; capture workflow now uses `ffmpeg gdigrab title=<window>` which
+  is immune to the multi-monitor/DPI topology that broke BitBlt crops.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at

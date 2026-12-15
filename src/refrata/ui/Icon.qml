@@ -5,6 +5,7 @@ Text {
     id: root
     property string name: ""
     property real size: 18
+    property color iconColor: theme.text   // screens that tint the glyph (accent/onAccent)
     readonly property var glyphs: ({
         "home": "", "video": "", "music": "", "queue": "",
         "globe": "", "settings": "", "play": "", "pause": "",
@@ -41,7 +42,7 @@ Text {
     text: (theme.iconSet === "fluent" ? fluent[name] : glyphs[name]) || ""
     font.family: theme.iconFont
     font.pixelSize: size
-    color: theme.text
+    color: iconColor
     horizontalAlignment: Text.AlignHCenter
     verticalAlignment: Text.AlignVCenter
 }
