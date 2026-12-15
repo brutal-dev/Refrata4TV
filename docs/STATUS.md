@@ -34,6 +34,16 @@
   title/meta), film-frame placeholder icon 52/96 (replaces empty outline); top bar brand 48x48 @80,
   tab hits 56, search @108. Videos cards get the same film icon. Offscreen dump matches design
   nodes (hero icon @(332,140) 96x96 etc.). Awaiting user re-test.
+- **Layout validation policy (2026-12-15, user alignment):** the TV-shell QML is the **S1 increment,
+  not a final validated artifact**. Layout fidelity is validated at three checkpoints, not ad hoc:
+  (1) per-screen fidelity pass against its Figma frame whenever the screen is touched (current
+  practice, e.g. Home vs 23:180); (2) a full visual + a11y audit pass of screens 02–08 vs the
+  frozen baseline captures at S2 closure / pre-release, honoring the spec's mandatory QA gates
+  (node-by-node WCAG contrast computed by script, geometric sanity, visual scale; `sdlc-ux-a11y-check`)
+  and the RN-04 baseline-diff rule (any visual change needs supervised unlock + record);
+  (3) on-device RNF/10-foot + D-pad validation on the Android TV target once the S0.1 toolchain
+  exists (desktop harness cannot cover it). Functional slices S2–S4 proceed in parallel; layout
+  polish does not block them.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at
