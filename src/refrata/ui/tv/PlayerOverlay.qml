@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import "../VideoPipeline.qml"
+import "../"   // directory import: VideoPipeline (QML imports take no file path with ../)
 
 // Frame 16 · Player · vídeo (glass overlay: back, -10s/play/+10s cluster, title block, seek
 // row, volume pill) + frame 21 · buffering (scrim 0.70, controls hidden, accent spinner +
@@ -16,6 +16,16 @@ Item {
 
     property bool controlsVisible: true
     property bool volPill: false
+    // frame 16 info line: EXT · WxH · fps (the Engine has no videoInfo string; the desktop
+    // PlayerView assembles the same parts from videoWidth/Height/Fps)
+    readonly property string infoLine: {
+        var parts = []
+        var p = player.currentPath
+        if (p && p.indexOf("://") < 0) parts.push(p.split(".").pop().toUpperCase())
+        if (player.videoWidth > 0 && !player.isAudio) parts.push(player.videoWidth + " × " + player.videoHeight)
+        if (player.videoFps > 0 && !player.isAudio) parts.push(Math.round(player.videoFps) + " fps")
+        return parts.join("  ·  ")
+    }
     Timer {
         id: hideTimer
         interval: 4000
@@ -158,10 +168,10 @@ Item {
                     font.family: theme.displayFont
                 }
                 Text {
-                    visible: player.videoInfo !== ""
+                    visible: ov.infoLine !== ""
                     Layout.fillWidth: true
                     elide: Text.ElideRight
-                    text: player.videoInfo
+                    text: ov.infoLine
                     color: theme.textDim
                     font.pixelSize: 20
                 }

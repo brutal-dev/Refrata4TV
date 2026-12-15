@@ -173,14 +173,16 @@ Controls.ApplicationWindow {
         }
     }
 
-    // ---- player overlay (frame 16/21), above the screens ----
+    // ---- player overlay above the screens: video stage (frame 16/21) or the music
+    // stage (frame 18) while the current item is sound only (player.isAudio) ----
     Loader {
         anchors.fill: parent
         z: 50
         active: win.playerOpen
-        source: "PlayerOverlay.qml"
+        source: win.playerOpen ? (player.isAudio ? "MusicPlayer.qml" : "PlayerOverlay.qml") : ""
         onLoaded: {
-            item.backRequested.connect(win.closePlayer);
+            if (!item) return;
+            if (item.backRequested !== undefined) item.backRequested.connect(win.closePlayer);
             item.forceActiveFocus();
         }
     }

@@ -70,8 +70,44 @@ class _StubPlayer(QObject):
         return ""
 
     @Property(str, notify=mediaChanged)
-    def videoInfo(self):
+    def artist(self):
         return ""
+
+    @Property(str, notify=mediaChanged)
+    def album(self):
+        return ""
+
+    @Property(str, notify=mediaChanged)
+    def artwork(self):
+        return ""
+
+    @Property(bool, notify=mediaChanged)
+    def isAudio(self):
+        return False
+
+    @Property(int, notify=mediaChanged)
+    def currentIndex(self):
+        return -1
+
+    @Property(list, notify=mediaChanged)
+    def queue(self):
+        return []
+
+    @Property(int, notify=mediaChanged)
+    def queueCount(self):
+        return 0
+
+    @Property(int)
+    def videoWidth(self):
+        return 0
+
+    @Property(int)
+    def videoHeight(self):
+        return 0
+
+    @Property(float)
+    def videoFps(self):
+        return 0.0
 
     @Property(str, notify=mediaChanged)
     def currentPath(self):
@@ -86,14 +122,27 @@ class _StubPlayer(QObject):
         self._volume = max(0, min(100, int(v)))
         self.mediaChanged.emit()
 
+    @Slot()
     def togglePlay(self): pass
+    @Slot()
     def play(self): pass
+    @Slot()
     def pause(self): pass
+    @Slot()
     def stop(self): pass
+    @Slot(int)
     def seek(self, ms): pass
+    @Slot(int)
     def skip(self, ms): pass
+    @Slot()
+    def previous(self): pass
+    @Slot()
+    def next(self): pass
+    @Slot(list, int)
     def openFiles(self, items, start=0): pass
+    @Slot(str)
     def openUrl(self, url): pass
+    @Slot(QObject)
     def addSink(self, sink): pass
 
 
