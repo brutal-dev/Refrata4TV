@@ -44,6 +44,17 @@
   (3) on-device RNF/10-foot + D-pad validation on the Android TV target once the S0.1 toolchain
   exists (desktop harness cannot cover it). Functional slices S2–S4 proceed in parallel; layout
   polish does not block them.
+- **S3 playback increment landed (2026-12-15):** `ui/tv/PlayerOverlay.qml` (frame 16 glass overlay:
+  back, -10s/OK/+10s cluster, title block, seek row, volume pill; frame 21 buffering scrim 0.70 +
+  accent spinner; controls auto-hide 4 s; D-pad OK/←→/↑↓/Back) renders the picture through the
+  upstream `ui/VideoPipeline.qml` sink (`player.addSink(vp.videoSink)`); `TvShell.qml` opens it
+  via `openFiles(demoMedia, idx)` from Home CTA/cards and Videos grid (`signal playRequested`),
+  Back closes it before leaving. `tvshell.py` wires the real `Engine` (libVLC via vlcpath) with a
+  stub fallback + `demoMedia` context; `tools/make_test_media.py` generates demo media
+  (tone.wav + pattern.gif). Smoke: GIF decodes video (21 frames, playing), WAV audio, shell +
+  overlay load with zero QML errors; 53 tests + lint gate green. Deferred inside S3: frame 17
+  panels, 18 music player, RF-14 codecs, RF-17 buffering policy, RF-19 subtitles; Music/Queue/
+  Streams entry points; on-device RNF.
 - **Engine validated (2026-12-15):** the libVLC extracted from the main project (installed desktop
   app `AppData\Local\Programs\Refrata\_internal\vlc` — matches vlcpath candidate #2) loads via
   python-vlc: **libVLC 3.0.24 Vetinari**, `Instance` + media object OK. Recipe to point the app at

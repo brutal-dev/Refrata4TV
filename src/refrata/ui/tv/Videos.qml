@@ -6,6 +6,8 @@ import QtQuick.Layouts
 Item {
     id: root
 
+    signal playRequested(int index)
+
     readonly property var items: [
         { t: "Duna — Parte Dois", m: "Filmes · MKV · 12,4 GB", d: "2:46:31", p: 0.35 },
         { t: "Interestelar", m: "Filmes · MKV · 9,1 GB", d: "2:49:02", p: 0.55 },
@@ -126,6 +128,8 @@ Item {
                 meta: modelData.m
                 dur: modelData.d
                 prog: modelData.p
+                Keys.onReturnPressed: root.playRequested(index)
+                Keys.onEnterPressed: root.playRequested(index)
             }
         }
     }

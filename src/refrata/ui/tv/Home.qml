@@ -9,6 +9,8 @@ import QtQuick.Layouts
 Item {
     id: root
 
+    signal playRequested(int index)
+
     readonly property var played: [
         { t: "Duna — Parte Dois", m: "Filmes · MKV · 12,4 GB", d: "2:46:31", p: 0.35 },
         { t: "Interestelar", m: "Filmes · MKV · 9,1 GB", d: "2:49:02", p: 0.55 },
@@ -168,6 +170,8 @@ Item {
                     }
                     Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
                     Keys.onDownPressed: shelfRep.itemAt(0).forceActiveFocus()
+                    Keys.onReturnPressed: root.playRequested(0)
+                    Keys.onEnterPressed: root.playRequested(0)
                 }
             }
         }
@@ -195,6 +199,8 @@ Item {
                     prog: modelData.p
                     Keys.onLeftPressed: if (index > 0) shelfRep.itemAt(index - 1).forceActiveFocus()
                     Keys.onRightPressed: if (index < root.played.length - 1) shelfRep.itemAt(index + 1).forceActiveFocus()
+                    Keys.onReturnPressed: root.playRequested(index)
+                    Keys.onEnterPressed: root.playRequested(index)
                 }
             }
         }

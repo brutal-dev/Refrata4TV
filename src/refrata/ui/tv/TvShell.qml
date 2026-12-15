@@ -26,6 +26,25 @@ Controls.ApplicationWindow {
         else win.tab = 0;
     }
 
+    // ---- player (S3): overlay over the screens; Back closes it first, then leaves ----
+    property bool playerOpen: false
+    function esc() {
+        if (win.playerOpen) win.closePlayer();
+        else win.leave();
+    }
+    function openPlayer(idx) {
+        if (typeof demoMedia === "undefined" || demoMedia.length === 0) {
+            toast.show("Sem mídia de demo em REFRATA_DATA/demo");
+            return;
+        }
+        player.openFiles(demoMedia, idx || 0);
+        win.playerOpen = true;
+    }
+    function closePlayer() {
+        player.stop();
+        win.playerOpen = false;
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -104,7 +123,7 @@ Controls.ApplicationWindow {
                         Keys.onDownPressed: screenLoader.forceActiveFocus()
                         Keys.onReturnPressed: win.tab = index
                         Keys.onEnterPressed: win.tab = index
-                        Keys.onEscapePressed: win.leave()
+                        Keys.onEscapePressed: win.esc()
                     }
                 }
             }
@@ -127,7 +146,22 @@ Controls.ApplicationWindow {
             Layout.fillHeight: true
             focus: true
             source: win.tabFile(win.tab)
-            Keys.onEscapePressed: win.leave()
+            Keys.onEscapePressed: win.esc()
+            // screens that can start playback declare `signal playRequested(int)`
+            onLoaded: if (item && item.playRequested !== undefined)
+                          item.playRequested.connect(function (i) { win.openPlayer(i) })
+        }
+    }
+
+    // ---- player overlay (frame 16/21), above the screens ----
+    Loader {
+        anchors.fill: parent
+        z: 50
+        active: win.playerOpen
+        source: "PlayerOverlay.qml"
+        onLoaded: {
+            item.backRequested.connect(win.closePlayer);
+            item.forceActiveFocus();
         }
     }
 
