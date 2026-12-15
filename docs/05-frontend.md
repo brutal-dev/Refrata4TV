@@ -65,7 +65,7 @@ the frontend skill (`ux-ui-states`): loading / empty / error / success / focus /
 | 20 · Vazios | states of `library.py` + empty-state component | 3 states: empty library, missing file, failed stream — each with CTA | empty, error |
 | 21 · Player · buffering | `PlayerView.qml` (overlay) | Glass scrim 0.70, controls hidden, accent spinner + "Carregando…"; D-pad stays active, neutral (no error role) | loading |
 | 22 · Busca | `SearchField.qml` + **new results view** (no `SearchPage.qml` exists yet) | Search over local library; grouped results (Videos/Music/History); first row focused | focus, loading, empty (→23) |
-| 23 · Busca · sem resultados | same as 22 | No-results state: field focused (accent border + caret), large lupa, recovery hint | empty |
+| 23 · Busca · sem resultados | same as 22 | No-results state: field focused (accent border + caret), large magnifier, recovery hint | empty |
 
 Desktop-only items **out of TV scope** (spec §2): `QuickPlayer.qml`/`PipWindow.qml` (Explorer/PiP),
 the desktop HDR scRGB path (`hdroutput`, `RtxLayer.qml` shaders) pending decision at Phase 1, drag &

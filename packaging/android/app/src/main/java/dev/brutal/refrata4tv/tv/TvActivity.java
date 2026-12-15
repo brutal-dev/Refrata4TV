@@ -1,18 +1,18 @@
-// Refrata4TV — shell de activity para Android TV (Fase 0).
+// Refrata4TV — activity shell for Android TV (Phase 0).
 //
-// Fase 0.1: estende org.qtproject.qt.android.bindings.QtActivity (Qt for Android) e carrega
-// o QML existente de src/refrata/ui/ (Main.qml) como conteúdo da activity. O classpath da Qt
-// entra via wiring de toolchain documentado em docs/android-tv.md; até lá este arquivo é
-// apenas o ponto de ancoragem do pacote e do nome referenciado no manifest.
+// Phase 0.1: extends org.qtproject.qt.android.bindings.QtActivity (Qt for Android) and loads
+// the existing QML from src/refrata/ui/ (Main.qml) as the activity content. The Qt classpath
+// comes in via the toolchain wiring documented in docs/android-tv.md; until then this file is
+// just the anchor point for the package and the name referenced in the manifest.
 package dev.brutal.refrata4tv.tv;
 
 // TODO(Fase 0.1):
 //   import org.qtproject.qt.android.bindings.QtActivity;
 //   public class TvActivity extends QtActivity { ... }
 //
-// Notas de port (10-foot / D-pad):
-//  - foco padrão de entrada: LEANBACK_LAUNCHER; nenhum toque necessário.
-//  - configChanges mantém a activity viva em mudanças de configuração do launcher TV.
+// Port notes (10-foot / D-pad):
+//  - default entry focus: LEANBACK_LAUNCHER; no touch needed.
+//  - configChanges keeps the activity alive across TV launcher configuration changes.
 public class TvActivity {
-    // Placeholder: substituído pela extensão da QtActivity na Fase 0.1.
+    // Placeholder: replaced by the QtActivity extension in Phase 0.1.
 }

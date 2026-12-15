@@ -238,8 +238,8 @@ stage 6 device runs; not executable here.
 
 | Criterion (skill) | Status |
 |---|---|
-| "Nenhuma falha alta ou crítica aberta; correções retestadas" | **Met for the reviewable scope:** SEC-01 and SEC-02 (both High) fixed and retested (§2); SEC-03 Low open with rationale (desktop-only, unreachable breakout, cleanup tracked); no critical finding. |
-| "Riscos restantes aceitos pelo usuário" | OBS-01 fixed; OBS-02 resolved as accepted; OBS-03/04 + deferred device verification (items 4–6 of §9) still need the user's acceptance at step-7 closure. |
+| "No high or critical failure open; fixes retested" | **Met for the reviewable scope:** SEC-01 and SEC-02 (both High) fixed and retested (§2); SEC-03 Low open with rationale (desktop-only, unreachable breakout, cleanup tracked); no critical finding. |
+| "Residual risks accepted by the user" | OBS-01 fixed; OBS-02 resolved as accepted; OBS-03/04 + deferred device verification (items 4–6 of §9) still need the user's acceptance at step-7 closure. |
 
 - [ ] User acceptance of step 7 (residual risks §9 items 4–6 + SEC-03 disposition via the cleanup
   slice) — pending.

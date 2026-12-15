@@ -207,7 +207,7 @@ vertical).
 | 20 · Vazio/erro | empty library, missing file, failed stream |
 | 21 · Player · buffering | loading state over video: glass scrim 0.70, controls hidden, accent spinner + "Loading…" |
 | 22 · Busca | search over the local library: field + grouped results (Videos/Music/History), first row focused |
-| 23 · Busca · sem resultados | no-results state: field focused (accent border + caret), large lupa, recovery hint |
+| 23 · Busca · sem resultados | no-results state: field focused (accent border + caret), large magnifier, recovery hint |
 
 **Canvas/layers order (decided 2026-12-12):** numbering follows canvas order — `09 · Ajustes` →
 tabs `10–15` (Playback…About) → `16–20` (players, dialogs, empty). The Settings family is contiguous

@@ -134,9 +134,9 @@ Evidence per run: screenshots, adb logs, measurement notes, stored under the QA 
 | M-03 | RF-05, RNF-02/05 | Enter every screen 02–08; measure targets; try hover-only actions | initial focus visible; ring 3px accent + scale 1.03; all targets ≥56×56 inside safe area; nothing hover-only |
 | M-04 | RF-06, RF-11 (resume) | Play video, exit mid-way; Home hero → OK | resumes from saved position |
 | M-05 | RF-07/09/10 | Videos grid OK; Music cover OK; Queue row context menu; Streams keyboard URL | play/queue/recents work by remote only |
-| M-06 | RF-11/22, RN-06 | History day entries; trigger "Limpar histórico"; cancel; confirm twice | resume on OK; clear only after 2nd confirm; cancel keeps state |
+| M-06 | RF-11/22, RN-06 | History day entries; trigger `Limpar histórico`; cancel; confirm twice | resume on OK; clear only after 2nd confirm; cancel keeps state |
 | M-07 | RF-12/13/14/15, RNF-03, RN-08 | Play 1080p; keys → overlay; hide ~4s; Menu panels; speed 0.25–3×; check codec chip; unavailable codec option | overlay/panels per frames 16–17; AV1 default when available; faint/disabled never silent; CPU fallback announced |
-| M-08 | RF-17/18 | Set Leve/Padrão/Pesado; open network stream; observe loading | `:network-caching` 300/1000/3000; frame 21 state (scrim, spinner "Carregando…", D-pad alive) |
+| M-08 | RF-17/18 | Set `Leve`/`Padrão`/`Pesado`; open network stream; observe loading | `:network-caching` 300/1000/3000; frame 21 state (scrim, spinner `Carregando…`, D-pad alive) |
 | M-09 | RF-19 | Search subtitles (explicit); set box color/size; reopen app | search fires only on action; appearance applied; persisted |
 | M-10 | RF-16/27, OQ-A2 | Cast with device on LAN; cast without device | DIAL/mDNS discovery per OQ-A2 decision; no device → inform + direct fallback |
 | M-11 | RF-08/20, RNF-12 | Play music; leave screen; remote media keys elsewhere | MediaSession keeps playing; keys system-wide; frame 18 stage |
@@ -174,8 +174,8 @@ gaps, tooling observations, or closed fixes.
 
 | Criterion (skill) | Status here |
 |---|---|
-| "Todo critério de aceite foi executado, com evidência" | **Not fully met — deferred by necessity.** Executed with evidence: every repo-level and Python-testable criterion (§3 PASS rows, §2, 40 tests green). Not executable: TV app criteria — the UI slices (S1–S4) are not implemented and the toolchain is absent; all 17 manual scripts are written and ready (§5). |
-| "Nenhum defeito alto ou crítico aberto; os demais foram aceitos pelo usuário" | **No high/critical defect open** (§6). The pending items (GAP-01/02, OBS-02, deferred M-xx) require the user's acceptance — requested at step-6 closure. |
+| "Every acceptance criterion was executed, with evidence" | **Not fully met — deferred by necessity.** Executed with evidence: every repo-level and Python-testable criterion (§3 PASS rows, §2, 40 tests green). Not executable: TV app criteria — the UI slices (S1–S4) are not implemented and the toolchain is absent; all 17 manual scripts are written and ready (§5). |
+| "No high or critical defect open; the others were accepted by the user" | **No high/critical defect open** (§6). The pending items (GAP-01/02, OBS-02, deferred M-xx) require the user's acceptance — requested at step-6 closure. |
 
 - [x] User approved the adjusted scope (2026-12-14): matrix + executed automation (40 tests green) +
   manual scripts; device execution deferred with implementation (S1–S4) + toolchain (S0.1). Pending

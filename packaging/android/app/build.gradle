@@ -17,8 +17,8 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            // TODO(Fase 3): assinar com chave própria do fork (NUNCA a chave Ed25519 do
-            // updater upstream — ver docs/android-tv.md, risco 4).
+            // TODO(Phase 3): sign with the fork's own key (NEVER the upstream updater's
+            // Ed25519 key — see docs/android-tv.md, risk 4).
         }
     }
 
@@ -29,7 +29,7 @@ android {
 }
 
 dependencies {
-    // TODO(Fase 0.1): wiring do runtime PySide6/Qt for Android (AAR/gradle plugin do Qt ou
-    // receita python-for-android). O shell TvActivity referencia as bindings da Qt, que
-    // só existem no classpath após esse wiring.
+    // TODO(Phase 0.1): PySide6/Qt for Android runtime wiring (Qt AAR/gradle plugin or
+    // python-for-android recipe). The TvActivity shell references the Qt bindings, which
+    // only exist on the classpath after that wiring.
 }

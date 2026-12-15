@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Refrata4TV — manifest Android TV (Fase 0)
-     Leanback obrigatório, touch opcional; banner TV pendente (asset de marca do fork). -->
+<!-- Refrata4TV — Android TV manifest (Phase 0).
+     Leanback required, touch optional; TV banner pending (fork brand asset). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />

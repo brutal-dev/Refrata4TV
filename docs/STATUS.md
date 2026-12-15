@@ -8,6 +8,16 @@
   removed from `requirements.txt`; module/QML removal = S0.1/S1 cleanup slice — full worklist in
   `docs/04-backend.md` §5.4), **OBS-04 tracked** post-v1. Suite: 53 tests green; ruff + compileall
   clean. AI review ≠ pentest (noted). Ready for step 8 (`sdlc-devops`) on approval.
+- **Language pass (2026-12-15, user report):** docs had pt-BR/English mixed descriptions; standard
+  re-confirmed as **English-only** (pt-BR UI literals in code spans / frame names; the
+  `README.pt-BR.md` mirror is untouched). Fixed: `01-requisitos.md` acceptance criteria translated
+  to English (meaning unchanged, UI literals kept in code spans); `03-arquitetura.md` "não
+  verificado" ×2 → "not verified"; `06-testes.md`/`07-seguranca.md` exit-criterion quotes →
+  English + bare UI literals → code spans; `05-frontend.md`/`fork-draft-spec.md` "large lupa" →
+  "large magnifier"; packaging comments (`build.gradle` ×2, `AndroidManifest.xml`,
+  `TvActivity.java`) → English. Frame names (pt literals = Figma identifiers) and quoted UI
+  literals kept per the `docs/android-tv.md` convention. `tests/` pt strings are fold-test data
+  (legitimate); `README.md` was already clean.
 - **Branch reorg (user decision 2026-12-15):** `main` is now the **only** working branch and holds
   the Android TV version — `android-tv-app` was fast-forwarded into `main` (pushed:
   `e34611e..82c04a6` on origin) and then `tv-android` + `android-tv-app` were deleted (local and
