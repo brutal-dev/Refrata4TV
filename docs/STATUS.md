@@ -393,7 +393,7 @@
   `pip install --user` (venvs refuse) — dev_preinstall.sh pre-installs its host-tool list into
   the deploy venv; p4a needs host `zlib1g-dev`.
 - **Workspace relocated (2026-12-15, user decision):** the project moved from
-  `%TEMP%\opencode\Refrata4TV` to `C:\Users\caiqu\Refrata4TV` (session moved there too).
+  `<old-temp-ws>` to `<repo-root>` (session moved there too. Placeholder convention: `<repo-root>` = workspace root, `<old-temp-ws>` = pre-move temp workspace, `<wsl-home>` = WSL user home — local absolute paths stay out of the repo).
   The move left `docs/fork-project-spec.md` re-encoded (UTF-8 read as cp1252 -> mojibake on
   every accented/symbol line); verified the ONLY real edit was the working-clone path update,
   rebuilt the file from the committed bytes + that edit (UTF-8, no BOM), diff is now 1 line.
@@ -401,7 +401,7 @@
   the stale project-local `.buildozer` (1 GB, absolute paths to the old location, interrupted
   host-CPython build) was removed for a clean rebuild, which is running from the new path
   under the `.wslconfig` caps (8 GB RAM / 8 cores - the previous attempt died with the WSL VM
-  under host memory pressure). WSL-side caches (`/home/dev`: venv, wheels, NDK r26b, SDK)
+  under host memory pressure). WSL-side caches (`<wsl-home>`: venv, wheels, NDK r26b, SDK)
   are unaffected by the Windows-side move.
 - **S0.1 recipe crash root-caused; packaging mechanism fixed (2026-12-15):** the build reached
   the generated PySide6 recipe and died copying `QtLayouts.abi3.so` — the guessed
@@ -501,9 +501,9 @@
   scripts (dev_build.sh, wsl_bootstrap.sh, patch scripts) are git-ignored, so the WSL user
   `dev`, venv/wheel/NDK absolute paths and the VIRTUAL_ENV/PATH exports never entered the
   repo. Local paths DID enter two committed docs: docs/STATUS.md (workspace-relocation
-  entry: `C:\Users\caiqu\Refrata4TV`, `%TEMP%\opencode\Refrata4TV`, `/home/dev` caches,
-  `/mnt/c`) and docs/fork-project-spec.md (working-clone path). Fix proposal (pending user
-  approval): sanitize to placeholder/relative paths; git history still contains them (history
+  entry and this entry, as quoted paths (sanitized the same day),
+  docs/fork-project-spec.md (working-clone path). Fix (user approval,
+  same day): sanitized to the placeholder convention; git history still contains them (history
   rewrite = separate decision). Also added `packaging/android-deploy/*.apk` to .gitignore
   (the debug APK was untracked-but-not-ignored). Non-issues: tests/test_data_dir.py uses a
   fake `tester` path (fixture); tools/build_appimage.py globs `/mnt/c/Users` username-
