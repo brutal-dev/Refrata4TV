@@ -525,3 +525,10 @@
   point; the homepage does not always carry the column's data. One SKILL.md edit covers all
   25 reference files. (Link-check script and per-decision logging were offered and not
   selected for now.)
+- **High-impact stack decisions now asked with recommendation (2026-12-16, user decision):**
+  sdlc-referencias gained a Regra: for high-impact catalog lines (framework/runtime, db,
+  auth, email, hosting/CI, build/tests) the agent must ask the user before deciding, with a
+  fixed format: 2-4 catalog candidates (cost + verification status), tradeoffs, market
+  practice and an indicated recommendation; the user's answer (or motivated override) goes
+  into the ADR. Trivial choices keep the current flow (agent picks by requirements, ADR,
+  user approves at stage exit). Scope chosen over "always ask" to avoid question fatigue.
