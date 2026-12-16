@@ -532,3 +532,18 @@
   practice and an indicated recommendation; the user's answer (or motivated override) goes
   into the ADR. Trivial choices keep the current flow (agent picks by requirements, ADR,
   user approves at stage exit). Scope chosen over "always ask" to avoid question fatigue.
+- **S0.1 target-Python pin to 3.11 for the cp311 wheels (2026-12-16, user decision):** the
+  order-fix run got past the Multimedia JNI_OnLoad SIGSEGV but died at
+  `UnsatisfiedLinkError: libpython3.11.so not found, needed by libshiboken6.abi3.so`:
+  p4a's built-in python3 recipe builds CPython 3.14.2 (libpython3.14.so) while the
+  6.8.3 android wheels are cp311 (shiboken DT_NEEDED libpython3.11.so). PyPI/download.qt.io
+  confirmed: 6.8.3 android wheels exist ONLY as cp311; 6.12.x offers cp310-abi3 android
+  (would match 3.14 without pinning but breaks the frozen "android leg aligned to desktop
+  6.8.x" decision). User chose to KEEP 6.8.3 and pin the target to 3.11. Mechanism:
+  p4a local-recipe precedence overrides the built-in python3 recipe, but the tool forces
+  recipe_dir=deployment/recipes (wiped by cleanup each run, no external hook) — so
+  build/make_recipes_local.py generates build/recipes-local/python3 (copy of the live
+  clone's recipe, version pinned 3.14.2 -> 3.11.11, + patches), and
+  build/patch_pyside_deploy.py patch 2 injects a copy of it into the generated recipe
+  dir inside find_recipe_dir. link_version for 3.11 yields libpython3.11.so (no 'm' flag)
+  matching shiboken's DT_NEEDED. Rebuild + emulator verification to follow.
