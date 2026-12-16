@@ -567,3 +567,15 @@
   so override_src.exists() was False and the pinned local recipes were never copied
   into the forced recipe dir. Repaired (real path embedded, py_compile ok); rebuild
   to follow.
+- **S0.1 VERIFIED on the x86_64 emulator (2026-12-16): PySide6 + QML runs.** With the
+  full chain fixed (spec-order patch + `-c`, python3+hostpython3 pinned to 3.11.11 via
+  local-recipe injection, injected path repaired), the debug APK installs, launches
+  (pid alive, empty crash buffer) and the QML TV shell renders: dark frozen palette,
+  pt-BR literals (`Início`, `Vídeos`, `CONTINUE ASSISTINDO`, `Nada por aqui`,
+  `Continuar`, `Reproduzidos recentemente`); engine degrades to the stub player as
+  designed (no libVLC on Android yet). Screenshot: build/tv01b-emulator.png (dev-only,
+  not committed). Known gaps documented for the next slice, not faked: svg assets not
+  bundled (buildozer include_exts lacks svg -> QML Image warnings, icons missing);
+  APK built with `--orientation portrait` (TV leg needs landscape); Inter font
+  fallback (theme.py graceful degradation). 0.1 exit criterion met; pending user
+  approval to close the slice.
