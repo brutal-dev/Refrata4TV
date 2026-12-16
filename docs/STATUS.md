@@ -508,3 +508,12 @@
   (the debug APK was untracked-but-not-ignored). Non-issues: tests/test_data_dir.py uses a
   fake `tester` path (fixture); tools/build_appimage.py globs `/mnt/c/Users` username-
   agnostically; all secret/password matches are policy docs or code, no real secrets.
+- **Commit/docs sanitization rule now lives in the sdlc-referencias skill (2026-12-16, user
+  decision):** `09-editores-git.md` (Git reference used by devops/backend/frontend) gained a
+  "Sanitização de caminhos locais" rule — commits, PR titles/bodies and Git-adjacent records
+  (STATUS/ADR/changelog) must not contain local absolute paths (OS username, user home, temp
+  dirs, WSL home); use `<repo-root>`/`<old-temp-ws>`/`<wsl-home>` placeholders or repo-relative
+  paths; env-var values and secrets stay out (names ok). `sdlc-referencias/SKILL.md` Regras
+  points at it so the rule is visible whenever the skill loads. Skills live in user-level
+  config (`~/.config/opencode/skills`), outside the repo — the skill files themselves are not
+  committed here.
