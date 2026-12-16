@@ -606,3 +606,13 @@
   PNG not bundled / swiftshader raster). Fix belongs to the next slice (frontend
   focus-navigation pass for empty states + tab reachability); desktop 53 tests use
   offscreen platform and never exercised key navigation, hence the miss.
+- **Slice 0.1 CLOSED with user approval (2026-12-16).** Exit criterion met: PySide6
+  + QML runs on the x86_64 emulator (landscape APK verified; full nav + pt-BR
+  literals render). User direction: proceed to the next steps without compromising
+  final quality, improving the product along the way. User hypothesis (emulator
+  device) assessed: navigation failures are app-side (evidence: QML Keys handler
+  fired; TypeError in empty state), not device-side; the Continuar pill raster
+  artifact may still involve the emulator GPU or the unbundled glow PNG — the fix
+  slice investigates both. Next slice: frontend focus-navigation pass (empty-state
+  focus targets, tab reachability, initial focus ring), Continuar artifact
+  investigation, and key-event tests so offscreen tests exercise navigation.
