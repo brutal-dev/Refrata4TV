@@ -517,3 +517,11 @@
   points at it so the rule is visible whenever the skill loads. Skills live in user-level
   config (`~/.config/opencode/skills`), outside the repo — the skill files themselves are not
   committed here.
+- **Per-column verification target rule in sdlc-referencias skill (2026-12-16, user
+  decision):** the skill's "Regras" now define the authoritative conferência target per
+  column, not just the official homepage: Custo/limites -> official plans/pricing page;
+  versão -> official registry (npm/PyPI/GitHub releases); licença -> LICENSE/repo;
+  disponibilidade/descontinuação -> official changelog/blog. The table link is the entry
+  point; the homepage does not always carry the column's data. One SKILL.md edit covers all
+  25 reference files. (Link-check script and per-decision logging were offered and not
+  selected for now.)
