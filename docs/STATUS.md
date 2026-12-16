@@ -425,3 +425,25 @@
   gitignored, regenerable). main.py docstring corrected. Desktop-only modules ship inert
   (the TV chain imports none of them; vlcpath.configure() returns None off-Windows, engine
   degrades to the stub without python-vlc) until §5.4.
+- **S0.1 staging hardened: import-closure staging + spec-read guard (2026-12-16):** the
+  second build attempt died in the deploy tool's AUTODETECTION branch (`_find_dependent_qt_modules`
+  raising on `libQt6AxContainer_x86_64.so`): the `[qt] modules` read came back empty for that run
+  (the spec on disk was correct — verified byte-level, no BOM, parses fine; the file mtime proves
+  it predates the run), so the tool scanned the staged Python for PySide6 imports and hit
+  `quicklook.py`'s Windows-only `from PySide6.QtAxContainer import`. Fixes, all in build/ (dev-only,
+  gitignored): (1) `stage_android_src.py` is now CLOSURE-BASED — it stages the transitive
+  intra-package import closure of the entry chain (android_entry -> tvshell) plus `__init__`,
+  computed by AST: 18 modules kept (TV chain + engine's real deps colorinfo/hdr10plus/opening/
+  websites/trace/ytdlp, whose Windows-only and native imports are all lazy or platform-guarded;
+  engine's module-level `import vlc` degrades to the stub player on Android by design), 24
+  desktop-only modules dropped (quicklook included — the autodetection poison is gone, and the
+  APK no longer ships dead desktop code ahead of §5.4); `from . import __version__` binds an
+  attribute of `__init__`, not a submodule — the closure follows module names only; a post-stage
+  self-check fails loudly if any staged module imports a non-staged src module; `_keys.py` is
+  never staged. (2) `check_spec_modules.sh` guards the `[qt] modules` read before the tool runs —
+  an empty read aborts loudly instead of silently entering the fragile autodetection branch.
+  (3) `dev_build.sh` runs stage -> guard -> deploy. Also noted: the tool's "Found 'import PySide6'
+  in file 0" warning is cosmetic (its f-string evaluates `{0}` at definition time); and the host
+  `.wslconfig` memory cap was lowered 8GB -> 4GB (2026-12-16: after a Windows restart the WSL VM
+  could not be created — HCS `ERROR_NO_SYSTEM_RESOURCES` — with basalt holding ~21 GiB page-locked
+  and ~5 GiB free).
