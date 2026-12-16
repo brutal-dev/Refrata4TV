@@ -8,7 +8,9 @@ description = "A modern video and music player built on the VLC engine (libVLC).
 readme = "README.md"
 license = { text = "GPL-3.0-only" }
 authors = [{ name = "LucsLabs Studios" }]
-requires-python = ">=3.12"
+# The TV leg runs CPython 3.11 on device (the 6.8.x android wheels are cp311 and the deploy
+# tool refuses host Python > 3.11); desktop stays on 3.12, which satisfies >=3.11.
+requires-python = ">=3.11"
 keywords = ["media player", "video player", "music player", "libvlc", "vlc", "qt", "pyside6"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -45,4 +47,4 @@ dependencies = { file = ["requirements.txt"] }
 where = ["src"]
 
 [tool.setuptools.package-data]
-refrata = ["ui/*.qml", "ui/*.js", "ui/shaders/*.qsb", "ui/shaders/*.frag", "resources/*.*", "resources/brand/*", "resources/fonts/*", "locales/*.json"]
+refrata = ["ui/*.qml", "ui/*.js", "ui/shaders/*.qsb", "ui/shaders/*.frag", "ui/tv/*.qml", "ui/tv/assets/*", "resources/*.*", "resources/brand/*", "resources/fonts/*", "locales/*.json"]

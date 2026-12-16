@@ -331,8 +331,9 @@
   signing/rollback/deploy docs; the APK signing key policy (RN-05) is part of it. Device-dependent
   pipeline stages stay deferred with the toolchain handoff.
 - **Notes:** design/UX questions consult ONLY existing deliverables + project docs. Repo doc language:
-  English (pt-BR README mirror only). Working branch: `main` (since 2026-12-15; formerly
-  `android-tv-app`). Dark baseline view-only (RN-04).
+  English (pt-BR README mirror only). Working branch: `dev` (since 2026-12-15, user decision;
+  formerly `main`/`android-tv-app`). `main` only receives validated slices. Dark baseline
+  view-only (RN-04).
 
 - **Session close (2026-12-15):** implementation phase — the post-SDLC validation protocol's
   etapas 1-3 are done and pushed (step 1 `29017c2`/`4c87021`, step 2 `48405b2`, step 3
@@ -340,3 +341,121 @@
   no adb/SDK, JDK 25 vs AGP 8.5.2, no libVLC-for-Android, signing secrets) — STOPPED for
   user approval before starting. Device gates (RNF-01/02/03/07/09/11/12, M-01..M-17) stay
   deferred with it.
+- **Branch workflow (2026-12-15, user decision):** supersedes the "main only" reorg note above —
+  bugs keep surfacing during validation, so ongoing work happens on the `dev` working branch
+  (cut from `main` at `59b1eb0`, the validated baseline); `main` only receives slices that were
+  tested and validated (regression green + fidelity/verification evidence), merged per slice.
+
+- **S0.1 unblock (2026-12-15, user decisions):** feasibility survey for phase 0.1 (Qt for
+  Android toolchain). The official path is `pyside6-android-deploy` (shipped with PySide6
+  >= 6.5, on top of python-for-android/buildozer) + PySide6 Android wheels on download.qt.io
+  (6.8.0-6.12.1, arm64-v8a and x86_64) + NDK r28c + Android SDK + JDK 17+. The tool is
+  **Unix-host only**, and libVLC-for-Android is NOT published on get.videolan.org (phase-2
+  concern; 0.1 renders QML without the engine — the harness stub pattern covers it).
+  `docs/android-tv.md` risk 1 ("PySide6 Android wheels are not published officially") and the
+  0.1 row ("ARM emulator") are STALE — correction proposed with the S0.1 slice; lines to
+  review: android-tv.md risk 1 + phase table row 0.1. User decisions: (a) build on local
+  WSL2 Ubuntu (distro install started); (b) verify 0.1 on an x86_64 emulator on this PC
+  (host is x86_64); (c) the Android leg aligns to desktop PySide6 6.8.x. Signing stays
+  user-side (phase 3); the packaging/android gradle skeleton vs p4a-generated APK tension is
+  recorded for the S0.1 slice decision.
+
+- **S0.1 in progress (2026-12-15):** the WSL optional feature was enabled
+  (`wsl --install --no-distribution`, elevated shell) but it requires a Windows reboot; the
+  user authorized it and the reboot is scheduled (`shutdown /r /t 60`). The Ubuntu distro
+  package is installed; the WSL bootstrap (`build/wsl_bootstrap.sh`, dev-only, not committed
+  because core.autocrlf would rewrite its line endings) runs right after the reboot: deploy
+  venv outside the project (PySide6 6.8.3 host + buildozer + Cython), Android wheels 6.8.3
+  cp311 (x86_64 + aarch64), NDK r28c + SDK via the pyside-setup download script. The
+  Windows-side Android SDK (cmdline-tools for the x86_64 emulator + adb) download was
+  interrupted by the reboot and resumes idempotently after it.
+
+- **S0.1 toolchain up (2026-12-15, post-reboot):** WSL2 Ubuntu live; deploy venv outside the
+  project on uv-managed CPython 3.11 (the 6.8.3 android_deploy tool refuses host Python > 3.11
+  and the 6.8.3 android wheels are cp311 — the whole 6.8.x leg is pinned to 3.11); wheels
+  6.8.3 (x86_64+aarch64) downloaded; NDK r28c + SDK via the pyside-setup **v6.8.3-tagged**
+  download script into `~/.pyside6_android_deploy`; Windows SDK + x86_64 AVD `refrata4tv`
+  (tv_1080p) created and **boot verified** (`sys.boot_completed=1`). `pyside6-android-deploy
+  --dry-run` passes with project_dir = `packaging/android-deploy/` (app ships as the refrata
+  wheel installed into the deploy venv; desktop-only modules therefore do not block packaging
+  — the 5.4 cleanup slice retires them for real) and `--extra-modules Quick,Controls,Layouts`
+  (the QML scanner cannot see QML inside the wheel). Known packaging wart recorded here until
+  5.4 lands: extra-modules is a guess-able list, and the tool's get_ast crashes with an
+  UnboundLocalError instead of reporting a SyntaxError (a UTF-8 BOM in the entry file tripped
+  it; the entry is now BOM-free). buildozer refuses to run as root (interactive prompt, EOF
+  under the tool's check_call, and stdin does not reach it even piped); the dev loop therefore
+  runs as a dedicated non-root WSL user `dev` (default user via /etc/wsl.conf), created by
+  copying the root caches (venv/wheels/NDK) instead of re-downloading. First real x86_64
+  build started with --keep-deployment-files for inspection. Dev-loop discipline recorded
+  after repeated PowerShell quote mangling (nested quotes / `$`): every WSL/su command that
+  contains `$` or quotes lives in a script file under build/ (dev_build.sh, dev_preinstall.sh,
+  wsl_bootstrap.sh, emulator_verify.ps1), invoked plainly. Also: buildozer 1.5.0 runs
+  `pip install --user` (venvs refuse) — dev_preinstall.sh pre-installs its host-tool list into
+  the deploy venv; p4a needs host `zlib1g-dev`.
+- **Workspace relocated (2026-12-15, user decision):** the project moved from
+  `%TEMP%\opencode\Refrata4TV` to `C:\Users\caiqu\Refrata4TV` (session moved there too).
+  The move left `docs/fork-project-spec.md` re-encoded (UTF-8 read as cp1252 -> mojibake on
+  every accented/symbol line); verified the ONLY real edit was the working-clone path update,
+  rebuilt the file from the committed bytes + that edit (UTF-8, no BOM), diff is now 1 line.
+  `build/dev_build.sh` already carried the new path; venv survived the move (53 tests green);
+  the stale project-local `.buildozer` (1 GB, absolute paths to the old location, interrupted
+  host-CPython build) was removed for a clean rebuild, which is running from the new path
+  under the `.wslconfig` caps (8 GB RAM / 8 cores - the previous attempt died with the WSL VM
+  under host memory pressure). WSL-side caches (`/home/dev`: venv, wheels, NDK r26b, SDK)
+  are unaffected by the Windows-side move.
+- **S0.1 recipe crash root-caused; packaging mechanism fixed (2026-12-15):** the build reached
+  the generated PySide6 recipe and died copying `QtLayouts.abi3.so` — the guessed
+  `--extra-modules Quick,Controls,Layouts` had been persisted into pysidedeploy.spec
+  (`[qt] modules`), and the recipe template (no existence guard, unlike its local-libs/plugins
+  loops) emits `Qt<name>.abi3.so` copies for every entry. The 6.8.3 android wheel has no
+  `QtControls` (the Python module for QtQuick.Controls is `QtQuickControls2`) and no `QtLayouts`
+  (Layouts is QML-only; its plugin ships inside the wheel). Fixed: `[qt] modules` is now
+  `Core,Gui,Qml,Widgets,Quick,QuickControls2,Multimedia` (all present in the wheel; `Qml` also
+  triggers the libpyside6qml copy; the flag is gone from dev_build.sh — the spec is the source
+  of truth, no union drift). Two structural findings recorded: (1) the tool's `cleanup()`
+  deletes buildozer.spec + .buildozer + deployment/ at the START of every run — buildozer.spec
+  is regenerated with fixed `include_exts = py,png,jpg,kv,atlas,qml,js` (no ttf/json: bundled
+  fonts fall back to the system family — theme.py degrades gracefully; revisit in a packaging
+  slice), and there are no incremental builds with this tool; (2) the "refrata wheel installed
+  into the deploy venv" premise had NO shipping mechanism — p4a builds target site-packages
+  from recipes + pip only (a local-wheel requirement would drag desktop deps PySide6==6.8.1 /
+  native Pillow through pip, and plain paths trip p4a's PEP 508 parsing). The tool's intended
+  flow is source.dir: `build/stage_android_src.py` now stages src/refrata into the deploy
+  project_dir before each build (excludes _keys.py — git-ignored API keys — and __pycache__;
+  gitignored, regenerable). main.py docstring corrected. Desktop-only modules ship inert
+  (the TV chain imports none of them; vlcpath.configure() returns None off-Windows, engine
+  degrades to the stub without python-vlc) until §5.4.
+- **S0.1 staging hardened: import-closure staging + spec-read guard (2026-12-16):** the
+  second build attempt died in the deploy tool's AUTODETECTION branch (`_find_dependent_qt_modules`
+  raising on `libQt6AxContainer_x86_64.so`): the `[qt] modules` read came back empty for that run
+  (the spec on disk was correct — verified byte-level, no BOM, parses fine; the file mtime proves
+  it predates the run), so the tool scanned the staged Python for PySide6 imports and hit
+  `quicklook.py`'s Windows-only `from PySide6.QtAxContainer import`. Fixes, all in build/ (dev-only,
+  gitignored): (1) `stage_android_src.py` is now CLOSURE-BASED — it stages the transitive
+  intra-package import closure of the entry chain (android_entry -> tvshell) plus `__init__`,
+  computed by AST: 18 modules kept (TV chain + engine's real deps colorinfo/hdr10plus/opening/
+  websites/trace/ytdlp, whose Windows-only and native imports are all lazy or platform-guarded;
+  engine's module-level `import vlc` degrades to the stub player on Android by design), 24
+  desktop-only modules dropped (quicklook included — the autodetection poison is gone, and the
+  APK no longer ships dead desktop code ahead of §5.4); `from . import __version__` binds an
+  attribute of `__init__`, not a submodule — the closure follows module names only; a post-stage
+  self-check fails loudly if any staged module imports a non-staged src module; `_keys.py` is
+  never staged. (2) `check_spec_modules.sh` guards the `[qt] modules` read before the tool runs —
+  an empty read aborts loudly instead of silently entering the fragile autodetection branch.
+  (3) `dev_build.sh` runs stage -> guard -> deploy. Also noted: the tool's "Found 'import PySide6'
+  in file 0" warning is cosmetic (its f-string evaluates `{0}` at definition time); and the host
+  `.wslconfig` memory cap was lowered 8GB -> 4GB (2026-12-16: after a Windows restart the WSL VM
+  could not be created — HCS `ERROR_NO_SYSTEM_RESOURCES` — with basalt holding ~21 GiB page-locked
+  and ~5 GiB free).
+- **S0.1 build reached final packaging; host `zip` gap fixed (2026-12-16):** with closure
+  staging + the spec guard in place, the build passed config, all recipes (shiboken6, PySide6
+  module copies) and died at the qt bootstrap's `assemble_distribution` -> `create_python_bundle`
+  with `sh.CommandNotFound: zip` (p4a zips the stdlib bundle via the host `zip`). Installed
+  `zip unzip` and added `zip` to the wsl_bootstrap apt list. Also established: the deploy tool's
+  `[qt] modules` read is INTERMITTENTLY empty across runs (drvfs on /mnt/c) — in the previous
+  run the guard read the spec's 7 modules seconds before the tool itself saw empty and took the
+  autodetection branch; thanks to closure staging that branch is now safe (the scanner sees only
+  the 18 staged modules; its ELF-dependency expansion added Network + OpenGL, both with
+  `.abi3.so` in the wheel) and `update_config` wrote the expanded 9-module list back into the
+  spec — both branches (spec-read and autodetect) now converge to a valid package. `java` is
+  present for the upcoming gradle stage.
