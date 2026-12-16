@@ -494,3 +494,17 @@
   `dev_build.sh` applies it before every run. Post-patch `--dry-run -v`: "Using existing
   config file", zero autodetect warnings, exit 0. `--qt-libs` will now carry the spec
   order (Core/Gui before Multimedia). Real rebuild + emulator verification to follow.
+- **Local-config / env audit (2026-12-16, user request):** scanned tracked files for local
+  configuration info. Env-var VALUES: none leaked — only GitHub Actions secret/variable
+  NAMES appear in docs/workflows (correct practice); real secrets stay in the provider vault
+  and the git-ignored .env (ADR-0004 / RNF-10; CI secrets-scan gate active). The build/
+  scripts (dev_build.sh, wsl_bootstrap.sh, patch scripts) are git-ignored, so the WSL user
+  `dev`, venv/wheel/NDK absolute paths and the VIRTUAL_ENV/PATH exports never entered the
+  repo. Local paths DID enter two committed docs: docs/STATUS.md (workspace-relocation
+  entry: `C:\Users\caiqu\Refrata4TV`, `%TEMP%\opencode\Refrata4TV`, `/home/dev` caches,
+  `/mnt/c`) and docs/fork-project-spec.md (working-clone path). Fix proposal (pending user
+  approval): sanitize to placeholder/relative paths; git history still contains them (history
+  rewrite = separate decision). Also added `packaging/android-deploy/*.apk` to .gitignore
+  (the debug APK was untracked-but-not-ignored). Non-issues: tests/test_data_dir.py uses a
+  fake `tester` path (fixture); tools/build_appimage.py globs `/mnt/c/Users` username-
+  agnostically; all secret/password matches are policy docs or code, no real secrets.
