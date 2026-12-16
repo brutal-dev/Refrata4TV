@@ -547,3 +547,13 @@
   build/patch_pyside_deploy.py patch 2 injects a copy of it into the generated recipe
   dir inside find_recipe_dir. link_version for 3.11 yields libpython3.11.so (no 'm' flag)
   matching shiboken's DT_NEEDED. Rebuild + emulator verification to follow.
+- **hostpython3 pinned with python3; injection generalized (2026-12-16):** p4a guards
+  `python3 == hostpython3`, so the 3.11.11 pin must cover both recipes; the tool's
+  injected copy now copies every subdir of build/recipes-local (python3 +
+  hostpython3). Patch-file layouts preserved as-is (python3 uses a patches/ subdir;
+  hostpython3 keeps its patch at the recipe root). App functionality unaffected: the
+  pin is build-side only (which CPython is compiled into the APK and which host
+  CPython runs the build tooling); the app code contract is requires-python >=3.11
+  and desktop tests run on 3.12, so 3.11 is the declared baseline; the cp311 wheels
+  are ABI-matched to 3.11 (on 3.14 they cannot load at all — the crash that
+  motivated the pin).
