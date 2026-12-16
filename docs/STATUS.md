@@ -447,3 +447,15 @@
   `.wslconfig` memory cap was lowered 8GB -> 4GB (2026-12-16: after a Windows restart the WSL VM
   could not be created — HCS `ERROR_NO_SYSTEM_RESOURCES` — with basalt holding ~21 GiB page-locked
   and ~5 GiB free).
+- **S0.1 build reached final packaging; host `zip` gap fixed (2026-12-16):** with closure
+  staging + the spec guard in place, the build passed config, all recipes (shiboken6, PySide6
+  module copies) and died at the qt bootstrap's `assemble_distribution` -> `create_python_bundle`
+  with `sh.CommandNotFound: zip` (p4a zips the stdlib bundle via the host `zip`). Installed
+  `zip unzip` and added `zip` to the wsl_bootstrap apt list. Also established: the deploy tool's
+  `[qt] modules` read is INTERMITTENTLY empty across runs (drvfs on /mnt/c) — in the previous
+  run the guard read the spec's 7 modules seconds before the tool itself saw empty and took the
+  autodetection branch; thanks to closure staging that branch is now safe (the scanner sees only
+  the 18 staged modules; its ELF-dependency expansion added Network + OpenGL, both with
+  `.abi3.so` in the wheel) and `update_config` wrote the expanded 9-module list back into the
+  spec — both branches (spec-read and autodetect) now converge to a valid package. `java` is
+  present for the upcoming gradle stage.
