@@ -579,3 +579,16 @@
   APK built with `--orientation portrait` (TV leg needs landscape); Inter font
   fallback (theme.py graceful degradation). 0.1 exit criterion met; pending user
   approval to close the slice.
+- **Orientation fixed and verified on the x86_64 emulator (2026-12-16).** Root cause:
+  `buildozer init` seeds buildozer.spec from buildozer's own default.spec
+  (`orientation = portrait`) and the deploy tool's BuildozerConfig never overrode
+  it; a stale buildozer.spec from previous runs also short-circuited regeneration.
+  Fix: patch 3 in patch_pyside_deploy.py forces `app.orientation = landscape`
+  (idempotent, marker PATCH(refrata4tv)) + stale spec removed. Evidence: build log
+  shows `--orientation landscape`; APK manifest `screenOrientation=0x0`;
+  `libpython3.11.so` still present (pin intact); emulator display 1920x1080;
+  app renders full landscape TV shell (nav Início/Vídeos/Músicas/A seguir/
+  Histórico, pt-BR literals complete); pid alive, empty crash buffer. Screenshot:
+  build/tv01d-emulator.png (dev-only). New gap observed: striped/raster artifact
+  on the `Continuar` pill button background (also visible in the portrait run) —
+  to investigate in the next slice alongside svg bundling.
