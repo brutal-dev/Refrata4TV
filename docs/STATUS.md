@@ -466,3 +466,19 @@
   verification still pending (the x86_64 debug APK build was in flight). Local `main` was
   fast-forwarded without checkout (`git fetch origin main:main`) so the running build on `dev`
   was undisturbed; ongoing work continues on `dev`, next slices merge per PR.
+- **S0.1 emulator crash root-caused; spec-order fix (2026-12-16):** the x86_64 debug APK built
+  and launched (kivy splash visible), then SIGSEGV (NULL deref) in `qtMainLoopThread`. Crash
+  buffer backtrace: `libQt6Multimedia JNI_OnLoad` -> `QJniEnvironment::getJniEnv()` (libQt6Core)
+  during `QtLoader.loadLibraries` (System.load in list order). The run's `--qt-libs` had
+  Multimedia FIRST. CORRECTION to the earlier "intermittent empty [qt] modules read" diagnosis:
+  the behavior is deterministic. `android_deploy.main` only reads an existing spec when
+  `--config-file` (-c) is passed; without it `config_file=None` -> `create_config_file`
+  overwrites pysidedeploy.spec with defaults and `existing_config_file=False`, so modules come
+  from the autodetect branch `list(set(modls))` — a per-run nondeterministic order
+  (PYTHONHASHSEED). The guard script read the spec BEFORE the tool overwrote it, which masked
+  this. libQt6Multimedia's JNI_OnLoad needs the global JNI env initialized by loading Core
+  first; a Multimedia-first load dereferences it null. Fix: dev_build.sh now passes
+  `-c pysidedeploy.spec`, and the spec `[qt] modules` is the full 9-module list in load-safe
+  order `Core,Gui,Qml,Widgets,Quick,QuickControls2,Multimedia,Network,OpenGL` (Core/Gui before
+  Multimedia; Network/OpenGL are the transitive deps the ELF expansion had added — all have
+  `.abi3.so` in the 6.8.3 wheel). Rebuild + emulator verification to follow.
