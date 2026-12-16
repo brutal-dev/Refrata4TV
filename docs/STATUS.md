@@ -482,3 +482,15 @@
   order `Core,Gui,Qml,Widgets,Quick,QuickControls2,Multimedia,Network,OpenGL` (Core/Gui before
   Multimedia; Network/OpenGL are the transitive deps the ELF expansion had added — all have
   `.abi3.so` in the 6.8.3 wheel). Rebuild + emulator verification to follow.
+- **S0.1 tool patch for the module-order bug (2026-12-16):** follow-up to the crash entry
+  above — the `-c` fix alone cannot work: upstream `Config.__init__` (deploy_lib/config.py)
+  assigns `self.modules = []`, whose setter writes `""` into the in-memory configparser
+  right after the spec file is read, so `get_value("qt","modules")` is always empty and the
+  spec-read branch is dead code; the tool always takes the `list(set(...))` autodetect
+  (nondeterministic per-run order — the earlier "intermittent" behaviour was this coin
+  flip, not drvfs). Verified: a fresh `BaseConfig` read returns the spec value while the
+  live run still autodetected. Fix: `build/patch_pyside_deploy.py` (idempotent, asserted
+  single occurrence) replaces the clearing assignment with `self._modules = []`;
+  `dev_build.sh` applies it before every run. Post-patch `--dry-run -v`: "Using existing
+  config file", zero autodetect warnings, exit 0. `--qt-libs` will now carry the spec
+  order (Core/Gui before Multimedia). Real rebuild + emulator verification to follow.
