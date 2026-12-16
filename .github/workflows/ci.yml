@@ -22,7 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       QT_QPA_PLATFORM: offscreen
-      REFRATA_DATA: ${{ runner.temp }}/refrata-data
+      # NOTE: the `runner` context is NOT available in job-level env (GitHub
+      # rejects the workflow -> "No jobs were run"); REFRATA_DATA is set on the
+      # Tests step instead, where `runner` is allowed.
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,6 +43,8 @@ jobs:
         run: python tools/lint_gate.py
 
       - name: Tests (pytest)
+        env:
+          REFRATA_DATA: ${{ runner.temp }}/refrata-data
         run: python -m pytest -q
 
       - name: Dependency audit (pip-audit / OSV)

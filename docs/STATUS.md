@@ -557,3 +557,13 @@
   and desktop tests run on 3.12, so 3.11 is the declared baseline; the cp311 wheels
   are ABI-matched to 3.11 (on 3.14 they cannot load at all — the crash that
   motivated the pin).
+- **Two root causes closed (2026-12-16):** (a) CI "No jobs were run" emails: ci.yml has
+  been invalid since step 8 — the `runner` context is not allowed in job-level `env`
+  (actionlint confirms; GitHub rejects the file -> zero jobs; every ci run since
+  2026-12-15 failed). Fix: REFRATA_DATA moved to the Tests step env (where `runner`
+  is allowed); actionlint clean on ci.yml + release.yml. (b) The 3.11-pin run still
+  produced libpython3.14.so: the one-shot fix_injected_block spliced the injected
+  block WITHOUT .format(), leaving the literal `Path("{rec}")` in android_config.py
+  so override_src.exists() was False and the pinned local recipes were never copied
+  into the forced recipe dir. Repaired (real path embedded, py_compile ok); rebuild
+  to follow.
