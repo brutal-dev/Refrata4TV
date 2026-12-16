@@ -592,3 +592,17 @@
   build/tv01d-emulator.png (dev-only). New gap observed: striped/raster artifact
   on the `Continuar` pill button background (also visible in the portrait run) —
   to investigate in the next slice alongside svg bundling.
+- **Navigation diagnosis on the emulator (2026-12-16, user-reported: keyboard arrows
+  did not navigate).** Programmatic DPAD test (adb input keyevent 20/20/21/23 +
+  screencap): screen unchanged, but logcat shows the QML Keys handler DID fire —
+  `Home.qml:158 TypeError: Cannot call method 'forceActiveFocus' of null`. Root
+  causes (app-side, not emulator, not key delivery): (1) initial focus lands on the
+  hero item (Home.qml:42 focus:true) which has no Left/Right handler, so the top
+  nav tabs are unreachable by arrows; (2) Down on the hero targets
+  shelfRep.itemAt(0), which is null in the empty state ("Nada por aqui ainda" — no
+  history), throwing TypeError and leaving focus stuck; (3) empty state has no
+  focusable target. Layout gap re-confirmed: striped raster artifact on the
+  `Continuar` pill (both orientations) — to investigate (likely the baked glow
+  PNG not bundled / swiftshader raster). Fix belongs to the next slice (frontend
+  focus-navigation pass for empty states + tab reachability); desktop 53 tests use
+  offscreen platform and never exercised key navigation, hence the miss.
