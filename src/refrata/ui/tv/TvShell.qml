@@ -174,6 +174,8 @@ Controls.ApplicationWindow {
                     item.playRequested.connect(function (p) { win.playPath(p) });
                 if (item.playListRequested !== undefined)
                     item.playListRequested.connect(function (paths, i) { win.playList(paths, i) });
+                if (item.tabsFocusRequested !== undefined)
+                    item.tabsFocusRequested.connect(function () { tabRep.itemAt(0).forceActiveFocus() });
             }
         }
     }
