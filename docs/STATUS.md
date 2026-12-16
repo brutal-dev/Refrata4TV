@@ -459,3 +459,10 @@
   `.abi3.so` in the wheel) and `update_config` wrote the expanded 9-module list back into the
   spec — both branches (spec-read and autodetect) now converge to a valid package. `java` is
   present for the upcoming gradle stage.
+- **S0.1 slice merged to main (2026-12-16, user instruction):** PR #1 (dev -> main, updated
+  to describe the slice) merged with a merge commit (`0173a10`), preserving the 11 dev commits
+  as the slice history. This advances the 2026-12-15 branch policy at the user's explicit
+  direction: main now carries the S0.1 toolchain + packaging slice with the 0.1 emulator
+  verification still pending (the x86_64 debug APK build was in flight). Local `main` was
+  fast-forwarded without checkout (`git fetch origin main:main`) so the running build on `dev`
+  was undisturbed; ongoing work continues on `dev`, next slices merge per PR.
