@@ -616,3 +616,18 @@
   slice investigates both. Next slice: frontend focus-navigation pass (empty-state
   focus targets, tab reachability, initial focus ring), Continuar artifact
   investigation, and key-event tests so offscreen tests exercise navigation.
+- **Layout investigation (2026-12-16/17, user-reported clipping on emulator).** Findings:
+  (1) clipping (only 5 of 7 tabs, hero right cut) is density-driven: AVD tv_1080p
+  renders 1920x1080 px @ 320 dpi -> logical screen 960x540 dp; TvShell forces
+  width/height 1920 (QML units = dp on Android) -> 3840 px on a 1920 px screen,
+  so only the left half is visible. Desktop harness unaffected (density 1). Proposed
+  product fix (pending approval): scale the frozen 1920x1080 canvas to the logical
+  screen (scale = min(w/1920, h/1080)) with the window filling the screen on Android
+  and fixed 1920x1080 on desktop, preserving frozen geometry as the design source.
+  (2) missing brand/icons in the user's run: they tested the PREVIOUS apk; the new
+  build bundles 40 svg in assets/private.tar (patch 4 verified) and contains the
+  focus-nav fixes (tabsFocusRequested + null guard verified in the tar). (3) striped
+  raster artifact on the Continuar pill: unresolved; hypotheses are swiftshader
+  (emulator GPU) vs real raster; isolation plan after user validation ends: rerun
+  with -gpu host and/or brief desktop-window repro. Emulator tests paused at user
+  request (validating another app in parallel).
