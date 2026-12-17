@@ -641,3 +641,18 @@
   captures against design/fidelity refs (density-160 AVD for pixel-comparable 1:1, plus
   the 320-dpi AVD to prove the scaled shell renders whole); (3) nav test; (4) stripes
   isolation (-gpu host vs swiftshader).
+- **Verification round 3 findings + fixes (2026-12-17).** (a) Canvas scaling works: the
+  320-dpi AVD now shows all 7 tabs + hero art panel (clipping gone). (b) Stripes on the
+  Continuar pill are an EMULATOR GPU (swiftshader) artifact, not product: the desktop
+  raster capture renders the pill clean (build/desktop-focus.png). (c) svg assets are
+  bundled (40 in private.tar) but Qt cannot decode them: "Unsupported image format" —
+  the qsvg imageformat plugin was not copied; spec local_libs += plugins_imageformats_qsvg
+  (wheel ships PySide6/Qt/plugins/imageformats/libplugins_imageformats_qsvg_x86_64.so).
+  (d) Android initial focus never landed (ENTER probe: window focused, no CTA handler
+  fired): the screen Loader had focus:true and stole the focus chain, so arrows died
+  inside screens. Fix: Loader focus:false, Escape handler moved to the canvas Item,
+  tabs' Down -> win.focusScreen() (screens may declare focusFirst()), Home seeds the CTA
+  via Component.onCompleted (W2 initial-focus-always-visible). Offscreen smoke clean;
+  53 tests green. Pending after rebuild: nav test on emulator, parity captures (160-dpi
+  AVD ready), stripes re-check on -gpu host, fidelity desktop re-run (ffmpeg missing on
+  this machine — window-capture fallback used instead).

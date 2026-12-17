@@ -65,6 +65,13 @@ Controls.ApplicationWindow {
         player.stop();
         win.playerOpen = false;
     }
+    // Down from the tab row: give focus to the loaded screen. Screens that want a
+    // specific entry point declare `function focusFirst()` (W2 focus model).
+    function focusScreen() {
+        var it = screenLoader.item;
+        if (it && it.focusFirst !== undefined) it.focusFirst();
+        else if (it) it.forceActiveFocus();
+    }
 
     // The screen canvas IS the design frame: screens place content at canvas coordinates and the
     // top bar (part of every frozen frame) overlays the first 96px on top of them.
@@ -77,6 +84,9 @@ Controls.ApplicationWindow {
         scale: win.canvasScale
         transformOrigin: Item.Center
         anchors.centerIn: parent
+        // Escape bubbles up from the focused screen item (the screen Loader no longer
+        // owns focus, so its own Escape handler moved here).
+        Keys.onEscapePressed: win.esc()
 
         Item {
             anchors.fill: parent
@@ -157,7 +167,7 @@ Controls.ApplicationWindow {
 
                         Keys.onLeftPressed: if (index > 0) tabRep.itemAt(index - 1).forceActiveFocus()
                         Keys.onRightPressed: if (index < win.tabs.length - 1) tabRep.itemAt(index + 1).forceActiveFocus()
-                        Keys.onDownPressed: screenLoader.forceActiveFocus()
+                        Keys.onDownPressed: win.focusScreen()
                         Keys.onReturnPressed: win.tab = index
                         Keys.onEnterPressed: win.tab = index
                         Keys.onEscapePressed: win.esc()
@@ -180,9 +190,11 @@ Controls.ApplicationWindow {
             id: screenLoader
             anchors.fill: parent
             z: 1
-            focus: true
+            // focus: false — a focusable Loader steals the focus chain from the loaded
+            // screen, so arrows died inside screens on Android (observed 2026-12-17:
+            // ENTER never fired the CTA handler). The loaded screen owns focus now;
+            // Escape bubbles up to the canvas Item below.
             source: win.tabFile(win.tab)
-            Keys.onEscapePressed: win.esc()
             // screens that can start playback declare `signal playRequested(string path)`
             // and/or `signal playListRequested(var paths, int idx)`
             onLoaded: {

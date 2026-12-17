@@ -17,6 +17,11 @@ Item {
     // Up hands focus to the tab row (tabRep.itemAt(0)) via the shell.
     signal tabsFocusRequested()
 
+    // W2: initial focus always visible — frame 02 hint puts it on the hero CTA.
+    // focusFirst() is the entry point the shell uses on Down-from-tabs.
+    function focusFirst() { cta.forceActiveFocus() }
+    Component.onCompleted: cta.forceActiveFocus()
+
     // S2: real data — the history shelf drives hero + row; empty library shows the
     // empty state (frame 20 intent) instead of mock cards.
     readonly property var hist: settings.history
