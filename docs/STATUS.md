@@ -631,3 +631,13 @@
   (emulator GPU) vs real raster; isolation plan after user validation ends: rerun
   with -gpu host and/or brief desktop-window repro. Emulator tests paused at user
   request (validating another app in parallel).
+- **Visual parity made a mandatory gate of the fix slice (user decision, 2026-12-17).**
+  Density-resistant canvas implemented in TvShell.qml: window fills the logical screen on
+  Android (Screen.width/height) and keeps the frozen 1920x1080 on desktop; a 1920x1080
+  canvas Item scales by min(w/1920, h/1080) (desktop scale 1:1 -> frozen geometry and
+  fidelity baseline unchanged). Offscreen smoke clean; 53 tests green. Parity plan:
+  (1) desktop fidelity loop re-run after the change (needs the harness window -> runs
+  when the user's parallel validation ends); (2) Android leg: install the new apk, parity
+  captures against design/fidelity refs (density-160 AVD for pixel-comparable 1:1, plus
+  the 320-dpi AVD to prove the scaled shell renders whole); (3) nav test; (4) stripes
+  isolation (-gpu host vs swiftshader).

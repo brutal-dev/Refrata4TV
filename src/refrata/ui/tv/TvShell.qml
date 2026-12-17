@@ -8,8 +8,11 @@ import QtQuick.Layouts
 // 10-foot UI: type >=24px, targets >=56px, dark-only tokens from `theme` (ADR-0002 / RN-04).
 Controls.ApplicationWindow {
     id: win
-    width: 1920
-    height: 1080
+    // Android applies density scaling to logical units: a fixed 1920 window overflows a
+    // 320-dpi screen (1920 dp = 3840 px) and clips the right half. Fill the logical screen
+    // there and let the canvas below scale; desktop keeps the frozen 1920x1080 window.
+    width: Qt.platform.os === "android" ? Screen.width : 1920
+    height: Qt.platform.os === "android" ? Screen.height : 1080
     visible: true
     // ASCII-only title: tools/fidelity.py captures this window by exact title via ffmpeg gdigrab.
     // The env suffix keeps concurrent harness instances distinguishable by title.
@@ -20,6 +23,10 @@ Controls.ApplicationWindow {
     // Design tab order (frames 02–08 + 09 Ajustes placeholder).
     readonly property var tabs: ["Início", "Vídeos", "Músicas", "A seguir", "Histórico", "Streams", "Ajustes"]
     property int tab: 0
+
+    // Density-resistant canvas: the frozen 1920x1080 frame scales to the logical screen.
+    // Desktop (density 1) -> scale 1:1, frozen geometry and fidelity captures unchanged.
+    readonly property real canvasScale: Math.min(win.width / 1920, win.height / 1080)
 
     function tabFile(t) {
         return ["Home.qml", "Videos.qml", "Music.qml", "Queue.qml", "History.qml", "Streams.qml", "Settings.qml"][t];
@@ -61,8 +68,18 @@ Controls.ApplicationWindow {
 
     // The screen canvas IS the design frame: screens place content at canvas coordinates and the
     // top bar (part of every frozen frame) overlays the first 96px on top of them.
+    // The canvas scales to the logical screen (canvasScale) so the frozen frame renders whole
+    // on any density; on Android the window fills the screen and scale shrinks 1920->logical.
     Item {
-        anchors.fill: parent
+        id: canvas
+        width: 1920
+        height: 1080
+        scale: win.canvasScale
+        transformOrigin: Item.Center
+        anchors.centerIn: parent
+
+        Item {
+            anchors.fill: parent
 
         // ---- Top bar (replaces the desktop Sidebar; design frames 02–08) ----
         Rectangle {
@@ -240,5 +257,6 @@ Controls.ApplicationWindow {
             font.pixelSize: 22
             font.family: theme.tvTextFont
         }
+    }
     }
 }
