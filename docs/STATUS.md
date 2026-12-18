@@ -680,3 +680,11 @@
   and picks the matching cached wheel; aarch64 wheels were cached 2026-12-15). The user's
   Kinhank G1 (Amlogic S905X4-J, quad 64-bit Cortex-A55, Android TV 11-14, 4 GB RAM) is one
   aarch64 data point, not a special case: nothing device-specific enters code or docs.
+- **aarch64 APK built and statically verified (2026-12-18).** Refrata4TV-0.1-arm64-v8a-
+  debug.apk (128.5 MB): 170 lib/arm64-v8a entries incl. libpython3.11.so (pin intact)
+  and libplugins_imageformats_qsvg_arm64-v8a.so; manifest screenOrientation=0x0
+  (landscape); package org.refrata4tv.refrata4tv. Pending: on-device validation on the
+  user's Kinhank G1 (aarch64, Android TV 11-14) via sideload — the real-hardware leg of
+  navigation (remote = hardware KeyEvents, the path the emulator's virtual input never
+  exercised) and of rendering (Mali-G31, real GPU; swiftshader stripes do not apply).
+  Sideload instructions are generic (any aarch64 Android TV), per the open-source target.
