@@ -739,3 +739,20 @@
   this box with the official wheel toolchain (no armv7a wheels exist upstream); a 64-bit
   Android TV device is required for the hardware leg. Outcome 64-bit: the rejection has a
   different cause; capture the `adb install` INSTALL_FAILED_* code to redirect.
+- **G1 confirmation: 32-bit userspace; rejection explained; 32-bit APK blocked upstream
+  (2026-12-18).** User read the box ABI on-device (CPU-info app): armeabi-v7a only. The
+  arm64-v8a-only APK was therefore correctly rejected (INSTALL_FAILED_NO_MATCHING_ABIS
+  class, shown as "Esse aplicativo não é compatível com o seu dispositivo"). Diagnosis
+  closed — not an app defect. Hard constraint: Qt for Python publishes no armv7a Android
+  wheels for any version (verified on download.qt.io), so a 32-bit APK is impossible with
+  the pinned-wheel toolchain; a from-source Qt+PySide6 armv7a build would be a separate
+  large slice breaking the pinned reproducibility of the whole S0.1 toolchain (not
+  recommended). Scope proposal (pending user approval): Refrata4TV targets 64-bit Android
+  TV — aarch64 hardware leg + x86_64 emulator leg; armeabi-v7a-only devices documented as
+  unsupported due to the upstream wheel distribution limit. The "armv7a deferred" option
+  from the 2026-12-18 ABI decision moves to "blocked upstream". Hardware validation of the
+  aarch64 APK (remote navigation, real-GPU rendering) requires a 64-bit Android TV device;
+  user-side alternatives noted: another 64-bit box/stick (most certified devices since
+  ~2021 are 64-bit userspace — verify with the same CPU-info app), flashing a custom 64-bit
+  firmware on the G1 (user-side risk: certification/Widevine loss), or closing the hardware
+  leg on documented constraints.
