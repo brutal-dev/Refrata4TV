@@ -756,3 +756,23 @@
   ~2021 are 64-bit userspace — verify with the same CPU-info app), flashing a custom 64-bit
   firmware on the G1 (user-side risk: certification/Widevine loss), or closing the hardware
   leg on documented constraints.
+- **armv7a (32-bit) feasibility research — user hard requirement (2026-12-18).** The user
+  needs a 32-bit build for the Kinhank G1 (armeabi-v7a-only userspace) and states there is
+  no alternative device. Evidence gathered:
+  (1) Qt 6.8 officially supports Android armeabi-v7a — Qt 6.8 docs list architectures
+  arm64-v8a/x86_64/x86/armeabi-v7a with Clang 17.0.2 / NDK r26b (the project's pinned NDK);
+  real-world precedent exists (MerginMaps mobile-sdk builds against /opt/Qt/6.8.3/android_armv7).
+  (2) Qt armv7 libraries are obtainable as prebuilts (aqtinstall documents the android_armv7
+  target / Qt SDK repository), so Qt itself need not be compiled from source.
+  (3) PySide6/shiboken6 bindings for armeabi-v7a DO NOT EXIST anywhere: download.qt.io
+  scanned across all versions (aarch64/x86_64 only, zero armv7/armeabi), PyPI (zero android
+  wheels for pyside6/shiboken6), no python-for-android recipe, no community build.
+  Conclusion: a 32-bit APK requires building the PySide6/shiboken6 bindings FROM SOURCE for
+  armeabi-v7a (cross-compile against armv7 Qt libs + NDK r26b + CPython 3.11) and packaging
+  via p4a. There is no established recipe; this is a substantial cross-compilation effort
+  with a genuine risk of dead ends (Qt ships Android bindings only as wheels via their deploy
+  tool). Proposal (pending user approval): a dedicated experimental slice whose FIRST
+  checkpoint is a feasibility spike — prove the bindings cross-compile for armeabi-v7a before
+  investing in the full pipeline — with an explicit go/no-go. This is a scope/architecture
+  change (requisitos: platform target; arquitetura: ABI/toolchain decision), so per the
+  working agreement it is treated as a review of the affected stages before implementation.
