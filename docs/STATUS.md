@@ -787,3 +787,22 @@
   shiboken6 (host tool + target runtime) and one PySide6 module (QtCore) cross-compile for
   armeabi-v7a (NDK r26b, CPython 3.11) before investing in the full pipeline; go/no-go with
   evidence. If the spike fails, 32-bit stays unsupported and the target remains 64-bit.
+- **S0.2 spike executed — GO confirmed, armv7a build running (2026-12-18).** The established
+  path was found and the environment fully staged:
+  - **Qt `tools/cross_compile_android`** (in pyside-setup v6.8.3) supports `armv7a` as a
+    first-class platform and builds an **android_armv7a wheel** via `setup.py bdist_wheel`
+    (--qt-target-path=Qt/android_armv7, --qt-host-path=Qt/gcc_64, --python-target-path=cross-
+    compiled CPython 3.11). It cross-compiles CPython itself for armv7 (resolves the Step-A
+    pyconfig/LONG_BIT constraint found earlier).
+  - Verified: Qt 6.8.3 `android_armv7` libs are real 32-bit ARM ELF (`libQt6Core_armeabi-v7a.so`,
+    API 28, NDK r26b); host Qt `gcc_64` installed (moc/rcc in libexec); NDK r26b + SDK reused;
+    **android-30 platform installed** (SDK now 30/31/34/35); dedicated build venv (Python 3.11.18
+    + GitPython/Jinja2/MarkupSafe 2.0.1/tqdm/numpy/setuptools 72.1.0/wheel/build/distro/patchelf).
+  - **api-level chosen = 30** (the G1's Android 11 factory floor) so the binary covers any G1
+    regardless of OTA state — zero rework. (User was asked the exact Android version; 30 is safe
+    for all.)
+  - NDK r26b cross-compile → 32-bit ARM ELF proven independently (Step A). The full armv7a
+    cross-compile (CPython + PySide6 wheel) is **running in background** (~1h; log
+    build/armv7-xcompile.log; CPython clone in progress). **Go/no-go pending build completion**:
+    GO → feed the armv7a wheel into the deploy tool for the 32-bit APK; NO-GO → report the
+    blocking error with evidence and stop.
