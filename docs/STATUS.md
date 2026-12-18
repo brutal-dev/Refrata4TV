@@ -705,3 +705,19 @@
   G1): exact installer message/method still unknown. If the rejection is
   INSTALL_FAILED_NO_MATCHING_ABIS, the box runs a 32-bit userspace and the deferred armv7a
   leg becomes required; otherwise sideload-path (certified ATV) or signature-scheme cause.
+- **G1 rejection diagnosed as ABI-level; armv7a leg blocked upstream (2026-12-18).**
+  User reported the exact installer message: "Esse aplicativo não é compatível com o seu
+  dispositivo" — the ABI-mismatch symptom (INSTALL_FAILED_NO_MATCHING_ABIS class). The
+  aarch64 APK ships native-code arm64-v8a only, so the box's userspace does not accept
+  64-bit libs. Verified hard constraint: the Qt for Python download server
+  (download.qt.io/official_releases/QtForPython) publishes android wheels for aarch64 and
+  x86_64 ONLY — no armv7a variant exists for any version (listing checked across 6.8.0-6.10.3
+  for pyside6 and shiboken6). The deferred armv7a leg is therefore impossible with the
+  official wheel toolchain; it would require a from-source Qt build (separate large slice).
+  Public specs confirm the G1 SoC (S905X4-J, Cortex-A55) is 64-bit-capable, but the factory
+  Android 11 firmware userspace bitness is unknown from outside. Decisive check pending on
+  the device: `adb shell getprop ro.product.cpu.abilist` (and `adb install` to capture the
+  exact INSTALL_FAILED_* code) once the user enables ADB debugging. Outcomes: (a) 32-bit
+  userspace confirmed -> test device must be 64-bit Android TV (most certified boxes/sticks
+  since ~2021 are), armv7a documented as blocked upstream; (b) 64-bit abilist -> the
+  rejection has another cause and the adb install error code redirects the investigation.
