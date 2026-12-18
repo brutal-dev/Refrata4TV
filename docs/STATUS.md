@@ -852,3 +852,20 @@
     parameterized `dev_build.sh`; log `build/armv7-apk.log`). Next: static APK verification
     (native-code armeabi-v7a, icon, landscape, signature), copy to `C:\Projetos\`, G1 sideload
     instructions, then resume the parity/fidelity gates.
+- **S0.2 armv7a: Qt Multimedia discovered and merged into the Qt install (2026-12-18).** The
+  APK build failed in the PySide6 recipe: it copies `QtMultimedia.abi3.so` unconditionally, but
+  the cross-compiled wheel lacked it — the aqt android_armv7 install ships a fixed 5-package set
+  (qtbase, qtsvg, qtdeclarative, qttools, qttranslations; no addons). Root-caused via the aqt
+  dry-run: android 6.8.3 lives under `all_os/android/qt6_683/qt6_683_armv7/`, and
+  **`qt.qt6.683.addons.qtmultimedia.android_armv7` exists** (aqt `-m qtmultimedia --noarchives`
+  fetches it; 16s). Gotchas recorded: aqt extracts to `<cwd>/<version>/<arch>` (the first run
+  left a stray `6.8.3/` at the repo root — merged into `/home/dev/Qt/6.8.3/android_armv7` with
+  `cp -a` and removed; `aqtinstall.log` cleaned); aqt's `-b/--base` is the *mirror* base URL,
+  not the install dir (run aqt with cwd=/home/dev/Qt). Merged content verified:
+  `libQt6Multimedia_armeabi-v7a.so` = ELF 32-bit ARM (Android 28, NDK r26b); cmake configs
+  `Qt6Multimedia` + `Qt6MultimediaWidgets`; plugins `androidmediaplugin` + `ffmpegmediaplugin`;
+  `qml/QtMultimedia`; `jar/Qt6AndroidMultimedia.jar`. Cross-compile relaunched — the wheel should
+  now include QtMultimedia(+Widgets), satisfying the recipe and the app's hard QtMultimedia
+  import (engine.py) and the TV QML VideoPipeline (lazy). Product note: Android playback still
+  uses the stub player (no libVLC bundled in any APK yet); Multimedia restores UI/feature parity
+  (AI-subtitles module import, player overlay pipeline).
