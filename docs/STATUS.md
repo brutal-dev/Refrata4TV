@@ -806,3 +806,16 @@
     build/armv7-xcompile.log; CPython clone in progress). **Go/no-go pending build completion**:
     GO → feed the armv7a wheel into the deploy tool for the 32-bit APK; NO-GO → report the
     blocking error with evidence and stop.
+- **S0.2 build blocker resolved: host libclang for shiboken6, without sudo (2026-12-18).** The
+  first armv7a cross-compile attempts failed at the shiboken6 host configure:
+  `find_package(Clang CONFIG REQUIRED)` — the host had no clang/LLVM dev files (conda-forge
+  ships no ClangConfig.cmake; Ubuntu clang packages ship no cmake config either). Fix, fully
+  autonomous (no root): (1) micromamba + conda-forge env tried first (clang 23.1.7, no config);
+  (2) final path — `apt-get download` of the `libclang-dev` closure (7 debs, 39.5 MB) +
+  `dpkg-deb -x` into `/home/dev/spike/llvm-sysroot` (clang-c headers + libclang-21.so.21, no
+  unresolved deps); (3) minimal `ClangConfig.cmake` shim (build-env glue, kept at
+  `build/clang_config_shim.cmake`) providing exactly the shiboken contract: imported target
+  `libclang` (RELEASE location) + `CLANG_INCLUDE_DIRS` + `Clang_VERSION`; (4) proven with a real
+  cmake test project: find_package + property reads + compile/link/run against libclang C API —
+  all green. `spike_xcompile_armv7.sh` now exports `LLVM_INSTALL_DIR` to the sysroot and drops
+  stale cmake caches; **build relaunched in background** (CPython armv7 cached).
