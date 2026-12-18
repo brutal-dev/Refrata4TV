@@ -19,7 +19,8 @@ oriented and there is no Android TV build.
 first-class priorities** — while preserving the upstream license, history and credits.
 
 **Platform.** Android TV / Google TV, min API 24 (Android 7.0), target API 34 (Android 14), 1920×1080
-reference canvas, ARM. Distribution for v1: **sideloading APK** (no store submission).
+reference canvas, ARM (**arm64-v8a** 64-bit primary; **armeabi-v7a** 32-bit for userspace-32 devices
+such as the Kinhank G1 class — ADR-0006). Distribution for v1: **sideloading APK** (no store submission).
 
 **Stack (decided).** Option A — PySide6-android over the existing stack: PySide6 6.8.1 + QML
 (`src/refrata/ui/`), libVLC engine (`src/refrata/engine.py`), semantic theme (`src/refrata/theme.py`).
@@ -248,7 +249,7 @@ player can fall back to direct streaming instead of blocking the cast action.
 | RNF-04 | 10-foot readability | Minimum UI type ≈ **24 px equivalent** at 1920×1080; overscan-safe margin ≥ **5%** per edge |
 | RNF-05 | Target size | Every interactive target ≥ **56×56 px** (transparent hit areas allowed) |
 | RNF-06 | Contrast (WCAG AA+) | Text ≥ **4.5:1**, UI components ≥ **3:1** vs effective background, per the frozen baseline; registered exceptions (on-accent 2.60:1, text-faint 3.31–3.63:1) stay flagged pending approval — never silently changed |
-| RNF-07 | Platform | min API **24**, target API **34**, ARM, leanback launcher + media keys declared |
+| RNF-07 | Platform | min API **24**, target API **34**, ARM (**arm64-v8a** + **armeabi-v7a**), leanback launcher + media keys declared |
 | RNF-08 | Theme | **1** theme (dark); zero light-mode assets or code paths on the TV branch |
 | RNF-09 | Localization | All **14** upstream languages selectable; QA gate: no overflow/truncation at 10-foot scale on frames 02–23 in any language |
 | RNF-10 | Privacy & security | **0** telemetry/analytics calls; network egress only to user-initiated third parties; **0** secrets (OMDb key, Ed25519 key, signing key) in repo or docs |

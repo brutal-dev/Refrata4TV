@@ -26,7 +26,7 @@ because the app is a single local player with no backend of its own.
 | Pillow | 13.0.0 | `requirements.txt` | pinned; bumped from 12.2.0 by the security review (2026-12-14, SEC-01: 67 known vulnerabilities in 12.2.0, all fixed ≤ 13.0.0; `docs/07-seguranca.md`) |
 | Qt for Android / python-for-android toolchain | — | `docs/android-tv.md` phase 0.1 | **"not verified" — resolved in phase 0.1** |
 | Android min / target API | 24 / 34 | `docs/01-requisitos.md` RNF-07 | decided |
-| CPU architecture | ARM (arm64-v8a primary) | RNF-07 | decided |
+| CPU architecture | ARM (arm64-v8a primary; armeabi-v7a 32-bit — ADR-0006, spike-gated) | RNF-07 | decided |
 
 > Desktop-only deps are **not** carried to the TV branch: `jeepney` (Linux MPRIS), `winrt-*`
 > (Windows media keys), per `requirements.txt` environment markers.
@@ -206,6 +206,7 @@ Each slice is small, ordered, and mapped to the phase gates in `docs/android-tv.
 |---|---|---|---|---|
 | **S0 · Skeleton** | 0 | `packaging/android/` gradle + TV manifest + leanback + activity shell | RF-01 | project opens in Android Studio; leanback declared |
 | **S0.1 · Toolchain** | 0.1 | Qt for Android / p4a: PySide6 + QML on an ARM emulator; resolve R-1, R-2 | RF-01 (enabler) | `Main.qml` renders in the emulator |
+| **S0.2 · 32-bit (armv7a)** | 0.1 | armeabi-v7a leg: Qt armv7 prebuilts (aqt) + from-source PySide6/shiboken6 bindings + p4a; **gated by feasibility spike** (ADR-0006) | RF-01 (enabler) | bindings cross-compile for armeabi-v7a (spike go/no-go with evidence) |
 | **S1 · TV shell & navigation** | 1 | dark-only `theme.py`; top bar; D-pad focus model; 10-foot scale; ≥56 px targets | RF-02, RF-03, RF-04, RF-05 | screens 02–08 navigable by remote |
 | **S2 · Library & content** | 2 | SAF ingestion + monitored folders; Home hero/rails; Videos; Music list; Queue; Streams; History; destructive dialogs | RF-06, RF-07, RF-09, RF-10, RF-11, RF-21, RF-22 | content browsable; play/queue/resume/clear work by remote |
 | **S3 · Playback** | 2 | video player overlay + panels; codec policy (MediaCodecList); HW decode; Chromecast; buffering + buffering state; subtitles (search + appearance); music stage; empty/error states | RF-08, RF-12, RF-13, RF-14, RF-15, RF-16, RF-17, RF-18, RF-19, RF-20, RF-23 | screens 10–12 and 16–18 functional; AV1 default; cast + buffering work |
@@ -267,7 +268,9 @@ RF-24, RF-25 (Should) → S4; RF-27 (Should) → S3 (cast fallback); RF-26 (Coul
 
 **Risks**
 - **R-1 · Toolchain:** PySide6 Android wheels are not officially published; packaging needs a Qt
-  for Android build or a python-for-android recipe. *Mitigation:* resolve in S0.1 before S1.
+  for Android build or a python-for-android recipe. *Mitigation:* resolve in S0.1 before S1. For
+  **armeabi-v7a (32-bit)** no wheels exist at all (any version/source) — the PySide6/shiboken6
+  bindings must be built **from source** for armv7 (ADR-0006, slice S0.2, spike-gated).
 - **R-2 · Video path on Android:** desktop renders libVLC frames through `vmem` → NV12
   `QVideoFrame` → `QVideoSink` (enables glass blur over video). Android TV hardware decode +
   SurfaceView + subtitle overlay do not map 1:1, and libVLC 3 disables HW decode for apps using
@@ -291,6 +294,7 @@ See `docs/adr/`:
 - **ADR-0003** — Android data & storage (app-private, SQLite history, SAF media).
 - **ADR-0004** — Integrations & secrets (no telemetry; keys outside repo; explicit actions).
 - **ADR-0005** — Update policy (fork Ed25519 key; deferred post-v1).
+- **ADR-0006** — 32-bit (armeabi-v7a) Android TV support (from-source PySide6/shiboken6 bindings; spike-gated, slice S0.2).
 
 ## 11. Approval
 

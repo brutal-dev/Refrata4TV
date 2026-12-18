@@ -776,3 +776,14 @@
   investing in the full pipeline — with an explicit go/no-go. This is a scope/architecture
   change (requisitos: platform target; arquitetura: ABI/toolchain decision), so per the
   working agreement it is treated as a review of the affected stages before implementation.
+- **Scope revision registered: 32-bit (armeabi-v7a) Android TV support (2026-12-18).** User hard
+  requirement (Kinhank G1 is armeabi-v7a-only userspace; no alternative device). Treated as a review
+  of the affected stages per the working agreement. Changes: **ADR-0006** created
+  (docs/adr/0006-armv7a-32bit-support.md) — decision to pursue armeabi-v7a via Qt armv7 prebuilts
+  (aqt) + from-source PySide6/shiboken6 bindings cross-compile + p4a, **gated by a feasibility
+  spike**; `docs/01-requisitos.md` §1 (platform) + RNF-07 now list arm64-v8a + armeabi-v7a;
+  `docs/03-arquitetura.md` §1.1 (CPU architecture), §7 (new slice **S0.2 · 32-bit armv7a**),
+  §9 (R-1 note) and §10 (ADR list) updated. **Next: execute the S0.2 feasibility spike** — prove
+  shiboken6 (host tool + target runtime) and one PySide6 module (QtCore) cross-compile for
+  armeabi-v7a (NDK r26b, CPython 3.11) before investing in the full pipeline; go/no-go with
+  evidence. If the spike fails, 32-bit stays unsupported and the target remains 64-bit.
