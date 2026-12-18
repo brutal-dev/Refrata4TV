@@ -68,6 +68,7 @@ Controls.ApplicationWindow {
     // Down from the tab row: give focus to the loaded screen. Screens that want a
     // specific entry point declare `function focusFirst()` (W2 focus model).
     function focusScreen() {
+        console.log("tvdbg focusScreen item=", screenLoader.item);   // DEBUG-S01: remove after diagnosis
         var it = screenLoader.item;
         if (it && it.focusFirst !== undefined) it.focusFirst();
         else if (it) it.forceActiveFocus();
@@ -76,6 +77,7 @@ Controls.ApplicationWindow {
     // component completion, so the focus chain is never seeded (observed 2026-12-17/18:
     // no item held activeFocus, every arrow key dead). Re-seed on every activation.
     onActiveChanged: {
+        console.log("tvdbg active=", active, "playerOpen=", win.playerOpen);   // DEBUG-S01: remove after diagnosis
         if (win.active && !win.playerOpen)
             Qt.callLater(function () { win.focusScreen(); });
     }
@@ -173,9 +175,11 @@ Controls.ApplicationWindow {
                         }
 
                         Keys.onLeftPressed: if (index > 0) tabRep.itemAt(index - 1).forceActiveFocus()
-                        Keys.onRightPressed: if (index < win.tabs.length - 1) tabRep.itemAt(index + 1).forceActiveFocus()
+                        Keys.onRightPressed: { console.log("tvdbg tab right idx=", index);   // DEBUG-S01: remove after diagnosis
+                                             if (index < win.tabs.length - 1) tabRep.itemAt(index + 1).forceActiveFocus() }
                         Keys.onDownPressed: win.focusScreen()
-                        Keys.onReturnPressed: win.tab = index
+                        Keys.onReturnPressed: { console.log("tvdbg tab enter idx=", index);   // DEBUG-S01: remove after diagnosis
+                                                win.tab = index }
                         Keys.onEnterPressed: win.tab = index
                         Keys.onEscapePressed: win.esc()
                     }
