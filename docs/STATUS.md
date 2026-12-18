@@ -819,3 +819,21 @@
   cmake test project: find_package + property reads + compile/link/run against libclang C API —
   all green. `spike_xcompile_armv7.sh` now exports `LLVM_INSTALL_DIR` to the sysroot and drops
   stale cmake caches; **build relaunched in background** (CPython armv7 cached).
+- **S0.2 armv7a build: first target wheel produced; two more blockers fixed (2026-12-18).**
+  With the libclang shim in place the tool got much further:
+  - **shiboken6-generator host build passed** (62s) — the Clang fix works end-to-end.
+  - **`shiboken6-6.8.3-cp311-cp311-android_armv7a.whl` produced** (first 32-bit target wheel;
+    the tool builds shiboken6 + generator + PySide6 in one `bdist_wheel` run).
+  - Blocker: the `target_qt_info` probe (queries the target Qt prefix) failed because a
+    cross-build Qt requires `QT_HOST_PATH` and the probe only passes the toolchain. Qt's
+    precedence is cache -> **env** -> initial, so `spike_xcompile_armv7.sh` now exports
+    `QT_HOST_PATH=/home/dev/Qt/6.8.3/gcc_64` (clean, no source changes).
+  - Blocker: PySide6 binding generation (QtOpenGL/QtGui/QtWidgets/QtDesigner/QtQuick) failed
+    parsing `QtGui/qopengl.h` — `GLES2/gl2.h` not found. The official Linux flow expects host
+    `libgles2-mesa-dev`; the NDK's Khronos headers live in its toolchain sysroot. Fix (surgical,
+    documented in-script): symlink stub `android-gles-include/{GLES2,GLES3,EGL,KHR}` -> NDK
+    sysroot dirs, injected via `SHIBOKEN_GENERATOR_EXTRA_FLAGS` =
+    `--clang-options=-isystem<stub>` (ApiExtractor pass-through, confirmed at
+    apiextractor.cpp:368) — patched into the generated toolchain **and** the tool template
+    (marker `PATCH(refrata4tv)`). Build relaunched (ninja incremental; PySide6 cross-compile of
+    all modules is the long leg).
