@@ -19,8 +19,8 @@ Item {
 
     // W2: initial focus always visible — frame 02 hint puts it on the hero CTA.
     // focusFirst() is the entry point the shell uses on Down-from-tabs.
-    function focusFirst() { console.log("tvdbg home focusFirst"); cta.forceActiveFocus() }   // DEBUG-S01: remove after diagnosis
-    Component.onCompleted: { console.log("tvdbg home onCompleted"); cta.forceActiveFocus() }   // DEBUG-S01: remove after diagnosis
+    function focusFirst() { cta.forceActiveFocus() }
+    Component.onCompleted: cta.forceActiveFocus()
 
     // S2: real data — the history shelf drives hero + row; empty library shows the
     // empty state (frame 20 intent) instead of mock cards.
@@ -170,8 +170,7 @@ Item {
                 if (it) it.forceActiveFocus();
             }
             Keys.onUpPressed: root.tabsFocusRequested()
-            Keys.onReturnPressed: { console.log("tvdbg cta enter");   // DEBUG-S01: remove after diagnosis
-                                    root.playRequested(heroRow ? heroRow.path : "") }
+            Keys.onReturnPressed: root.playRequested(heroRow ? heroRow.path : "")
             Keys.onEnterPressed: root.playRequested(heroRow ? heroRow.path : "")
         }
     }

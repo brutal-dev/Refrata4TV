@@ -656,3 +656,19 @@
   53 tests green. Pending after rebuild: nav test on emulator, parity captures (160-dpi
   AVD ready), stripes re-check on -gpu host, fidelity desktop re-run (ffmpeg missing on
   this machine — window-capture fallback used instead).
+- **Verification round 4/5 verdicts (2026-12-18).** (a) svg FIXED and verified on the
+  emulator: qsvg imageformat plugin now bundled via the [android] plugins key (the
+  recipe splits entries on the first "_" and reads plugins/<cat>/libplugins_..._abi.so;
+  local_libs only reads Qt/lib/ and never copied anything) — brand mark, film icon and
+  search icon render. (b) Stripes on the Continuar pill = EMULATOR swiftshader artifact:
+  -gpu host renders the shell clean (navhost-*.png); real TV GPUs unaffected. (c) Canvas
+  density fix verified (all 7 tabs on the 320-dpi AVD). (d) Focus: seeding works
+  (trace: onCompleted -> active -> focusScreen -> focusFirst) and QML key wiring works
+  (desktop SendKeys fires "tvdbg cta enter"). (e) ANDROID KEY DELIVERY GAP: on the
+  emulator no key event fires any QML handler and BACK produces no reaction at all
+  (neither Qt consumption nor activity default finish) — the gap is below QML, in
+  input delivery to the Qt-for-Android app on this emulator; toolchain/platform level,
+  NOT app logic. Real-hardware (TV remote/keyboard) verification deferred to the TV
+  test slice; the temporary trace logs are removed in the same commit as this entry.
+  (f) Next: aarch64 build for
+  the user's real TV (original real-validation path).
