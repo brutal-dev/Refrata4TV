@@ -837,3 +837,18 @@
     apiextractor.cpp:368) — patched into the generated toolchain **and** the tool template
     (marker `PATCH(refrata4tv)`). Build relaunched (ninja incremental; PySide6 cross-compile of
     all modules is the long leg).
+- **S0.2 spike: GO — armv7a wheels produced and verified (2026-12-18).** The cross-compile
+  finished (exit 0) after the three environment fixes above (libclang shim, `QT_HOST_PATH`
+  env, NDK GLES stub via `SHIBOKEN_GENERATOR_EXTRA_FLAGS`). Static verification of
+  `pyside-setup/dist/`:
+  - `shiboken6-6.8.3-cp311-cp311-android_armv7a.whl` (180K): `Shiboken.abi3.so` +
+    `libshiboken6.abi3.so` = ELF 32-bit LE ARM ✓; tag `cp311-cp311-android_armv7a` ✓.
+  - `PySide6-6.8.3-cp311-cp311-android_armv7a.whl` (36M, 149 native .so): `QtCore/QtGui.abi3.so`
+    = ELF 32-bit ARM ✓; bundled Qt libs suffixed `_armeabi-v7a` ✓; QML plugin
+    `_armeabi-v7a` ✓.
+  - Wheels copied to `/home/dev/android-wheels/` (names match `dev_build.sh` ARCH=armv7a);
+    deploy tool `platform_map` accepts `armv7a` -> `armeabi-v7a` (deploy_lib/android/__init__.py).
+  - **armeabi-v7a debug APK build launched in background** (`build/run_armv7_apk.sh` ->
+    parameterized `dev_build.sh`; log `build/armv7-apk.log`). Next: static APK verification
+    (native-code armeabi-v7a, icon, landscape, signature), copy to `C:\Projetos\`, G1 sideload
+    instructions, then resume the parity/fidelity gates.
