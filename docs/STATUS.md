@@ -672,3 +672,11 @@
   test slice; the temporary trace logs are removed in the same commit as this entry.
   (f) Next: aarch64 build for
   the user's real TV (original real-validation path).
+- **Target ABI decision (user direction, 2026-12-18): open-source project for Android TV
+  in general, not limited to the user's box.** Primary deployed ABI = aarch64 (standard
+  across current TV boxes/streams, e.g. Amlogic S905X4-class); x86_64 stays the emulator
+  verification leg; armv7a remains a documented option for legacy boxes (deferred, not
+  built). dev_build.sh is now ARCH-parameterized (sed sets the spec arch line idempotently
+  and picks the matching cached wheel; aarch64 wheels were cached 2026-12-15). The user's
+  Kinhank G1 (Amlogic S905X4-J, quad 64-bit Cortex-A55, Android TV 11-14, 4 GB RAM) is one
+  aarch64 data point, not a special case: nothing device-specific enters code or docs.
