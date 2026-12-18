@@ -72,6 +72,13 @@ Controls.ApplicationWindow {
         if (it && it.focusFirst !== undefined) it.focusFirst();
         else if (it) it.forceActiveFocus();
     }
+    // W2: initial focus always visible. On Android the window activation may run after
+    // component completion, so the focus chain is never seeded (observed 2026-12-17/18:
+    // no item held activeFocus, every arrow key dead). Re-seed on every activation.
+    onActiveChanged: {
+        if (win.active && !win.playerOpen)
+            Qt.callLater(function () { win.focusScreen(); });
+    }
 
     // The screen canvas IS the design frame: screens place content at canvas coordinates and the
     // top bar (part of every frozen frame) overlays the first 96px on top of them.
