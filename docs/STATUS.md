@@ -721,3 +721,21 @@
   userspace confirmed -> test device must be 64-bit Android TV (most certified boxes/sticks
   since ~2021 are), armv7a documented as blocked upstream; (b) 64-bit abilist -> the
   rejection has another cause and the adb install error code redirects the investigation.
+- **G1 device research + manifest feature check (2026-12-18).** User asked for the exact
+  device version from public sources. Consolidated identity: Kinhank G1, model DV8910
+  (YEG); SoC Amlogic S905X4-J (sc2) quad Cortex-A55 @ 2.0 GHz (64-bit-capable hardware);
+  Mali-G31 MP2; 4 GB RAM / 32 GB eMMC; factory Android 11 ATV (Google-certified, Widevine
+  L1, AV1/VP9/H.264/H.265, HDR10+/Dolby Vision); OTA lineage to Android 14 (build UKG,
+  2025-03-13). The Android *userspace* bitness (32- vs 64-bit) is NOT documented in any
+  public source found (specs, XDA, CoreELEC forums, DeviceAtlas, manuals) — hardware
+  64-bit-capability does not imply 64-bit userspace on Amlogic TV firmware. Manifest
+  feature check of the arm64 APK rules out feature-based installer rejection: no
+  <uses-feature android:required> entries (no touchscreen/camera demands), only
+  glEsVersion 0x20000 (GLES 2.0, trivially met by Mali-G31); permissions never block
+  install. ABI mismatch remains the only hypothesis consistent with the installer
+  message. Decisive on-device checks pending (user side): (a) no-PC route — install a
+  CPU-info app (AIDA64/CPU-Z/DevCheck) from the box's Play Store and read the ABI field;
+  (b) adb route — `getprop ro.product.cpu.abilist`. Outcome 32-bit: the app cannot run on
+  this box with the official wheel toolchain (no armv7a wheels exist upstream); a 64-bit
+  Android TV device is required for the hardware leg. Outcome 64-bit: the rejection has a
+  different cause; capture the `adb install` INSTALL_FAILED_* code to redirect.
