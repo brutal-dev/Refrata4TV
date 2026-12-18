@@ -688,3 +688,20 @@
   navigation (remote = hardware KeyEvents, the path the emulator's virtual input never
   exercised) and of rendering (Mali-G31, real GPU; swiftshader stripes do not apply).
   Sideload instructions are generic (any aarch64 Android TV), per the open-source target.
+- **aarch64 rebuild with launcher icon: built and statically verified (2026-12-18).**
+  Root cause of the two failed rebuilds after the repo move: pysidedeploy.spec (machine-local)
+  carries absolute paths baked at first generation (project_dir/input_file/recipe_dir/jars_dir);
+  the move to C:\Projetos stranded them, so the tool's spec-existence check missed the cwd
+  spec, ran `buildozer init`, and died on the post-init check. dev_build.sh now re-anchors
+  those four keys to the current directory every run (idempotent sed) and enforces the
+  buildozer.spec-absent-at-start invariant (rm -f; a stale/default-template spec is used
+  un-customized or trips the init contradiction). Build succeeded after both fixes.
+  Static verification of Refrata4TV-0.1-arm64-v8a-debug.apk (129 MB): native-code arm64-v8a
+  only; sdkVersion 21 / targetSdkVersion 31; **icon embedded** — res/mipmap/icon.png
+  (6817 bytes = make_icon.py brand-symbol output) wired as application-icon and manifest
+  android:icon; screenOrientation=0x0 (landscape); V2 signature (Android Debug cert,
+  apksigner verify). Copied to C:\Projetos\ for sideload.
+  Open question from the previous on-device attempt ("Instalação rejeitada" on the Kinhank
+  G1): exact installer message/method still unknown. If the rejection is
+  INSTALL_FAILED_NO_MATCHING_ABIS, the box runs a 32-bit userspace and the deferred armv7a
+  leg becomes required; otherwise sideload-path (certified ATV) or signature-scheme cause.
