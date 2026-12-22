@@ -888,3 +888,25 @@
   relaunched** (CPython 3.11.11 armeabi-v7a cross-compile — the long leg; hostpython3 3.11.11
   too). Next after rebuild: re-verify (`libpython3.11.so` present, NEEDED satisfied), copy to
   `C:\Projetos\`, G1 sideload instructions.
+- **Rebuild verified + first real-device report on the G1 (2026-12-22).** Rebuild clean:
+  `libpython3.11.so` present, `QtCore.abi3.so`/`libshiboken6.abi3.so` NEEDED satisfied,
+  pybundle = 58 `cpython-311` entries / 0 `cpython-314`, QtMultimedia QML plugin inside the
+  bundle; APK copied to `<projects-root>\` for sideload. The user installed it on the G1 and
+  the app **starts and renders the UI** — the 3.11 pin works at runtime (the previous APK could
+  not launch at all). User report (4 issues): (1) navigation slow; (2) D-pad arrows do not
+  navigate page items; (3) no focus visibility (cannot tell which component is selected);
+  (4) Ajustes screen empty. Triage: (4) is **by design** — `Settings.qml` is the documented S4
+  placeholder ("Tabs e cards ... chegam com a fatia S4"); scope gap, not a regression —
+  implementing Ajustes proposed as a frontend slice, pending user approval. (1)-(3) under
+  `sdlc-debug` (no fix without reproduction): H1 key events never reach QML on the device
+  (same class as the emulator gap, round 4e — below QML); H2 focus never seeded on the device
+  (no activeFocus -> arrows have no handler AND no ring: both symptoms at once; the seeding
+  chain works on the emulator per the round 4d trace); H3 intermittent delivery (the user
+  reached Ajustes somehow — question asked). Device data needed: ADB access (logcat + getevent
+  while pressing keys) or precise answers. **Manifest gaps found via aapt (real packaging
+  defects for the TV target, fix proposed after reproduction):** no `LEANBACK_LAUNCHER`
+  category (app absent from the TV home/launcher), no `android:banner`, `uses-feature`
+  camera/bluetooth without `required="false"` (implied features wrong for TV), activity is the
+  p4a default `org.kivy.android.PythonActivity`. No continuous animations on the main screens
+  (equalizer/spinner run only in player stages) — the slowness hypothesis is not animation
+  load; needs device measurement.
