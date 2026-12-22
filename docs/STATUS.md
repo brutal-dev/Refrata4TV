@@ -910,3 +910,20 @@
   p4a default `org.kivy.android.PythonActivity`. No continuous animations on the main screens
   (equalizer/spinner run only in player stages) — the slowness hypothesis is not animation
   load; needs device measurement.
+- **Navigation triage continues — BACK behavior explained by p4a bootstrap code (2026-12-22).**
+  User answers: installed via LocalSend (no USB adb); BACK closes the app only on the second
+  press. The qt-bootstrap `PythonActivity.java` (verified in the build tree) implements exactly
+  double-back-to-close: first BACK within the session shows an English toast ("Click again to
+  close the app") and consumes the event; a second BACK within 2s passes through to
+  `QtActivity.onKeyDown`. This matches the user report precisely and proves key events DO reach
+  the activity; non-BACK keys are forwarded to `super.onKeyDown` (Qt's QtActivity -> Qt native).
+  So H1 ("keys never arrive") is weakened; the navigation failure is downstream of the activity:
+  H-A = DPAD keys reach QML but no item holds activeFocus on the device (focus-seed chain fails
+  there -> arrows have no handler AND no ring: explains symptoms 2+3 together); H-B = QtActivity
+  receives keys but does not forward them into the QML scene (platform-level, as the emulator
+  round-4e gap). Discriminating A vs B needs device data. User direction: navigation first
+  (Ajustes implementation deferred). Requested from the user: enable ADB on the G1 (network adb
+  -> `adb connect <box-ip>:5555` for logcat/getevent/focus inspection, no rebuild) OR fallback
+  plan B = diagnostic-overlay APK (on-screen win.active/focus/last-key readout, LocalSend
+  install, full rebuild since the tool wipes .buildozer at run start). Also noted: the p4a
+  double-back toast is English (not localized) — cosmetic, packaging slice later.
