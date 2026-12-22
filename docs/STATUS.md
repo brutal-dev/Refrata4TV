@@ -869,3 +869,22 @@
   import (engine.py) and the TV QML VideoPipeline (lazy). Product note: Android playback still
   uses the stub player (no libVLC bundled in any APK yet); Multimedia restores UI/feature parity
   (AI-subtitles module import, player overlay pipeline).
+- **S0.2 armv7a APK: Python-version mismatch root-caused + patch fixed (2026-12-22).** The
+  armeabi-v7a APK built, but static verification found it packaged **CPython 3.14**
+  (`libpython3.14.so` + `_python_bundle/*.cpython-314-*`), while the cp311 wheels' modules
+  carry `DT_NEEDED libpython3.11.so` (verified on `QtCore.abi3.so`) -> the app would fail at
+  import on device. Root cause: patch 2 (recipes-local injection into the tool's
+  `android_config.py`) bakes an absolute path at application time; the repo move
+  (husk -> `C:\Projetos`) left a stale `/mnt/c/Users/caiqu/...` path, the `PATCH(refrata4tv)`
+  marker made the patch skip re-application, and `override_src.exists()` silently failed ->
+  p4a built its built-in CPython 3.14.2 (log: `Downloading hostpython3 ... v3.14.2.tar.gz`).
+  The pinned `build/recipes-local` (3.11.11) was correct all along. Fix:
+  `patch_pyside_deploy.py` now refreshes the injected path on every run
+  (`fix_recipe_override_path` + `AND_PATH_RE`; move-proof) — verified refreshed to
+  `/mnt/c/Projetos/Refrata4TV/build/recipes-local`. Also verified good: the QtMultimedia QML
+  plugin (`quickmultimediaplugin_armeabi-v7a.so` + `qmldir`) is packaged inside the pybundle
+  site-packages (parity with the other ABIs); `lib/armeabi-v7a/` only, 96 ELF32-ARM .so,
+  minSdk 21 / target 31, icon + landscape + qsvg + Multimedia libs all present. **APK rebuild
+  relaunched** (CPython 3.11.11 armeabi-v7a cross-compile — the long leg; hostpython3 3.11.11
+  too). Next after rebuild: re-verify (`libpython3.11.so` present, NEEDED satisfied), copy to
+  `C:\Projetos\`, G1 sideload instructions.
