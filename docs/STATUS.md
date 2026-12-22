@@ -927,3 +927,28 @@
   plan B = diagnostic-overlay APK (on-screen win.active/focus/last-key readout, LocalSend
   install, full rebuild since the tool wipes .buildozer at run start). Also noted: the p4a
   double-back toast is English (not localized) — cosmetic, packaging slice later.
+- **User chose option 2 (no adb): diagnostic APK build (2026-12-22).** Instrumentation
+  (all blocks marked `DIAG(2026-12-22)`, single switch `TvShell.diagnostics`, removal plan
+  in each header comment): (1) on-screen overlay panel (bottom-left, z 100) reporting
+  `win.active` + activation count + focus-seed count + current focus identity (objectName of
+  tab/cta/card via reporters) + key counter/last key + window geometry/scale/platform;
+  (2) `Keys.onPressed` catch-all on the canvas — Qt Quick ignores key events entirely when no
+  item holds activeFocus (verified against Qt 6 docs + QQuickDeliveryAgent::deliverKeyEvent
+  source), so a rising counter proves delivery while something is focused; (3) `diagReseed`
+  Timer experiment — re-seeds focus every 400ms while nothing holds it: discriminates
+  "seed-chain timing failure" (focus lands, keys flow) vs "forceActiveFocus never lands on
+  this device" (seed grows, focus stays null) vs "window never activates" (ativações stays 0);
+  doubles as the candidate fix direction; (4) `_Diag` QObject context property in tvshell.py
+  (keyCount/lastKey/focusNote/hasFocus/seedCount + note* slots).
+  **Verification finding (fixed before the build):** a temporary object passed to
+  `QQmlContext.setContextProperty` is GC'd right after the call (repro evidence: property gone
+  from the context, bindings see null) — the documented contract is "the context holds the
+  property, not a Python reference"; the first `_Diag()` wiring was a temporary -> fixed with
+  an `engine._diag` keep-alive anchor (callers hold the engine). Offscreen smoke (deploy venv,
+  python3.11 + PySide6 6.8.3): clean load, context readback non-null, diag slots work, reseed
+  timer + activation chain fire (seedCount 1->2), zero QML errors. Note: the repo `.venv` is
+  absent (missing since ~2026-12-20); the smoke ran on the WSL deploy venv instead — the 53-test
+  suite was not run (logic-level tests unaffected by these QML/context changes; venv recreation
+  pending). **armv7a diagnostic APK rebuild running** (`build/armv7-apk-diag.log`); after it:
+  static verify, copy to `<projects-root>\Refrata4TV-0.1-armeabi-v7a-DIAG.apk`, user installs
+  via LocalSend and reports the overlay readout (or a photo) after pressing D-pad keys.
