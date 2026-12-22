@@ -952,3 +952,12 @@
   pending). **armv7a diagnostic APK rebuild running** (`build/armv7-apk-diag.log`); after it:
   static verify, copy to `<projects-root>\Refrata4TV-0.1-armeabi-v7a-DIAG.apk`, user installs
   via LocalSend and reports the overlay readout (or a photo) after pressing D-pad keys.
+- **DIAG armv7a APK built + statically verified (2026-12-22).** `Refrata4TV-0.1-armeabi-v7a-
+  debug.apk` (97.7 MB, exit 0): `lib/armeabi-v7a` only, `libpython3.11.so` present, bundle =
+  58 `cpython-311` entries / 0 `cpython-314`, icon + landscape intact. The diag code ships in
+  `assets/private.tar` (app private data, not the pybundle): `refrata/ui/tv/TvShell.qml` carries
+  10 `DIAG(2026-12-22)` markers, `Home.qml` 2, `refrata/tvshell.pyc` carries the `_Diag`
+  symbols (12 hits). Copied to `<projects-root>\Refrata4TV-0.1-armeabi-v7a-DIAG.apk` for
+  LocalSend sideload. Pending: user install + overlay readout (ativa/ativações/seed, foco,
+  teclas/última) after pressing D-pad -> root-cause confirmation -> definitive fix build
+  (diagnostics removed, regression test added).
