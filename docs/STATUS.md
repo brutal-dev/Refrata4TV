@@ -1062,3 +1062,7 @@
   shows the white CTA ring and the accent tab ring rendering at 3x/4x zoom crops. The bundle
   lives inside `libpybundle.so` (gzip of a tar) — verification scripts updated accordingly.
   armv7a rebuild with the ring fix launched; on-device ring re-check after it.
+  Device screenshot evidence (`build/figma_audit/device-fix-04-videos.png`, old APK): the diag
+  overlay reads `foco: sort-0 · tela: Videos.qml` — focusFirst seed and tab navigation work on
+  hardware — yet **no ring renders around the focused "Recentes" chip**, confirming the binding
+  root cause visually on the G1.
