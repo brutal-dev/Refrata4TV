@@ -36,10 +36,23 @@ Controls.ApplicationWindow {
         else win.tab = 0;
     }
 
+    // ---- search overlay (W-FIX-4a, frames 22/23): above the screens, under the top bar ----
+    property bool searchOpen: false
+    function openSearch() { win.searchOpen = true; }
+    function closeSearch() {
+        win.searchOpen = false;   // the Loader unmounts Search.qml (query resets)
+        Qt.callLater(function () { win.focusScreen(); });   // re-seed the screen under it
+    }
+    function focusSearch() {
+        var it = searchLoader.item;
+        if (it && it.focusFirst !== undefined) it.focusFirst();
+    }
+
     // ---- player (S3): overlay over the screens; Back closes it first, then leaves ----
     property bool playerOpen: false
     function esc() {
         if (win.playerOpen) win.closePlayer();
+        else if (win.searchOpen) win.closeSearch();
         else win.leave();
     }
     function openPlayer(idx) {
@@ -97,7 +110,12 @@ Controls.ApplicationWindow {
     // no item held activeFocus, every arrow key dead). Re-seed on every activation.
     onActiveChanged: {
         if (win.active && !win.playerOpen)
-            Qt.callLater(function () { win.focusScreen(); });
+            Qt.callLater(function () {
+                // With the search open the screen under the overlay must NOT take focus
+                // (its ring would be invisible and the keys would land hidden).
+                if (win.searchOpen) win.focusSearch();
+                else win.focusScreen();
+            });
     }
 
     // The screen canvas IS the design frame: screens place content at canvas coordinates and the
@@ -119,8 +137,9 @@ Controls.ApplicationWindow {
             anchors.fill: parent
 
         // ---- Top bar (replaces the desktop Sidebar; design frames 02–08) ----
+        // z 3: stays visible above the search overlay (frames 22/23 keep the top bar).
         Rectangle {
-            z: 2
+            z: 3
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
@@ -195,7 +214,7 @@ Controls.ApplicationWindow {
 
                         Keys.onLeftPressed: if (index > 0) tabRep.itemAt(index - 1).forceActiveFocus()
                         Keys.onRightPressed: if (index < win.tabs.length - 1) tabRep.itemAt(index + 1).forceActiveFocus()
-                        Keys.onDownPressed: win.focusScreen()
+                        Keys.onDownPressed: if (win.searchOpen) win.focusSearch(); else win.focusScreen()
                         Keys.onReturnPressed: win.tab = index
                         Keys.onEnterPressed: win.tab = index
                         Keys.onEscapePressed: win.esc()
@@ -203,13 +222,30 @@ Controls.ApplicationWindow {
                 }
             }
 
-            // search affordance (frame 22/23 live in S4; icon only here) — the frame's vector
-            Image {
-                anchors.right: parent.right
-                anchors.rightMargin: 108   // design: 32x32 icon at x=1780
-                anchors.verticalCenter: parent.verticalCenter
-                width: 32; height: 32
-                source: "assets/search.svg"
+            // Search button (frozen 150:376 lupa-hit-56 @(1768,20) 56x56 + icon 32 @(1780,32)).
+            // OK opens the search overlay (W-FIX-4a); accent icon + outline while open
+            // (census: "lupa da top bar em estado ativo (outline Brasa)").
+            Rectangle {
+                x: 1768; y: 20
+                width: 56; height: 56
+                radius: 28
+                color: "transparent"
+                focus: true
+                objectName: "top-search"   // focus identity (regression anchor)
+                Image {
+                    anchors.centerIn: parent
+                    width: 32; height: 32
+                    source: win.searchOpen ? "assets/search-accent.svg" : "assets/search.svg"
+                }
+                Rectangle {   // focus ring (W-FIX-2 family); 2px accent outline while open
+                    anchors.fill: parent
+                    radius: 28
+                    color: "transparent"
+                    border.width: parent.activeFocus ? 6 : (win.searchOpen ? 2 : 0)
+                    border.color: theme.accent
+                }
+                Keys.onReturnPressed: win.openSearch()
+                Keys.onEnterPressed: win.openSearch()
             }
         }
 
@@ -237,6 +273,22 @@ Controls.ApplicationWindow {
                 // only re-seeded on window activation, so a tab switch left the new screen
                 // unfocused (on-device: focus null inside the page).
                 Qt.callLater(function () { win.focusScreen(); });
+            }
+        }
+
+        // ---- Search overlay (W-FIX-4a, frames 22/23): above the screens, under the top bar ----
+        Loader {
+            id: searchLoader
+            anchors.fill: parent
+            z: 2
+            active: win.searchOpen
+            source: win.searchOpen ? "Search.qml" : ""
+            onLoaded: {
+                if (!item) return;
+                if (item.playRequested !== undefined)
+                    item.playRequested.connect(function (p) { win.playPath(p) });
+                if (item.closeRequested !== undefined)
+                    item.closeRequested.connect(win.closeSearch);
             }
         }
     }

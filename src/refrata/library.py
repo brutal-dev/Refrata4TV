@@ -9,13 +9,16 @@ import threading
 import time
 from pathlib import Path
 
-import vlc
+try:
+    import vlc
+except ImportError:  # no libVLC on this device (G1): the library still scans, searches and
+    vlc = None       # lists; only duration/tags/stills need a decoder (W-FIX-4a, 2026-12-23).
 from PySide6.QtCore import (
     Property, QAbstractListModel, QByteArray, QModelIndex, QObject, QSortFilterProxyModel,
     Qt, QTimer, QUrl, Signal, Slot,
 )
 
-from .engine import FrameRenderer
+from .history import fold  # accent/case folding shared with the history store (search, W-FIX-4a)
 from .media import AUDIO_EXT, VIDEO_EXT, nice_title
 from .settings import DATA_DIR
 
@@ -187,7 +190,7 @@ class Thumbnailer(threading.Thread):
         self._q: queue.Queue = queue.Queue()
         self._on_result = on_result
         self._vlc = vlc.Instance(["--quiet", "--verbose=-1", "--no-audio", "--no-spu", "--no-sub-autodetect-file",
-                                  "--avcodec-hw=none", "--no-video-title-show", "--no-osd"])
+                                  "--avcodec-hw=none", "--no-video-title-show", "--no-osd"]) if vlc else None
         self._stopping = False
         self._halt = threading.Event()
         self._go = threading.Event()      # cleared while a video plays: see hold()
@@ -242,6 +245,8 @@ class Thumbnailer(threading.Thread):
         return media
 
     def _process(self, it):
+        if self._vlc is None:
+            return   # no decoder on this device: nothing to probe, the scan result stands
         media = self._parse(it["path"])
         try:
             self._process_media(it, media)
@@ -273,6 +278,7 @@ class Thumbnailer(threading.Thread):
         self._on_result(path, res)
 
     def _grab(self, media, duration, target: Path):
+        from .engine import FrameRenderer   # engine imports vlc: keep it off the import chain
         mp = self._vlc.media_player_new()
         got = threading.Event()
         frames = [0]
@@ -371,6 +377,23 @@ class Library(QObject):
         """Every scanned path of one kind ("" = all) — the TV "Reproduzir tudo" hands these to
         the player as its queue."""
         return [it["path"] for it in self._model.items() if not kind or it["kind"] == kind]
+
+    # ----------------------------------------------------------------- search
+    @Slot(str, result=list)
+    def findByTitle(self, q):
+        """Case- and accent-insensitive title match over the whole model (W-FIX-4a search
+        overlay, frames 22/23). Returns plain dicts so QML can bind fields directly.
+        NOT named `search`: __init__ binds `self.search` to the MediaFilter proxy model
+        (the Videos screen's filter), so a slot of that name is shadowed on the instance."""
+        nq = fold(q)
+        if not nq:
+            return []
+        out = []
+        for it in self._model.items():
+            hay = fold(" ".join((it.get("title") or "", it.get("artist") or "", it.get("album") or "")))
+            if nq in hay:
+                out.append(dict(it))
+        return out
 
     # ----------------------------------------------------------------- scan
     @Slot()
