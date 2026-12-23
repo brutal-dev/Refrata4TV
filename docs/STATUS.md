@@ -1118,3 +1118,13 @@
   re-verified on-device with this slice's rebuild (focus seed, rings, shelf bindings); revert
   to `QApplication` on Android if it regresses. Unverified lever: QML disk cache (run-as is
   blocked on the box, `/mnt` ownership) — recorded, not assumed.
+- **W-FIX-3 verified on-device (2026-12-23).** armv7a rebuild (10:54) statically verified (hint
+  line gone from the bundle QML, `_application_class` + `QGuiApplication` present in
+  `tvshell.pyc`, 34 rings, no DIAG) and installed on the G1. Probe re-measured with the new
+  branch: **3.67 / 3.09 / 2.99 s** steady cold start (median 3.09 vs 3.94 on the
+  `QApplication` baseline; shell setup 1.45–1.56 s vs 1.6–3.7 s — the cut removed the
+  QtWidgets load and its variance). The `QGuiApplication` branch is functionally green on
+  hardware: focus seed on the CTA, white ring, `DPAD_UP` → accent tab ring, hint line absent
+  (`ring-wfix3-01-home.png`, `ring-wfix3-02-tab.png`). RNF-01 stays PARTIAL: the residual is
+  native bootstrap + QML compile, not app logic. APK copied to
+  `<projects-root>\Refrata4TV-0.1-armeabi-v7a-clean.apk`.
