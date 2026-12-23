@@ -1044,3 +1044,21 @@
   by script (ring/note/text pass; white-on-accent = frozen flag). Open: on-device verification
   of the fix APK, DIAG removal + clean build, W-FIX-3, W-FIX-4, packaging slice (Inter,
   manifest), supervised decisions (on-accent ink, glow, frame-20 states).
+- **On-device verification of the FIX APK + the real focus-ring root cause (2026-12-22/23).**
+  The armv7a FIX APK was statically verified (ABI armeabi-v7a only; `libpython3.11.so` present;
+  bundle inner magic `a70d0d0a` = CPython 3.11; 56 `cpython-311` extension modules inside
+  `libpybundle.so`; qsvg + Multimedia plugins; W-FIX/DIAG markers in the bundled QML; manifest
+  sdk 21 / target 31 / icon / p4a activity; signature ok) and installed on the G1 via adb.
+  First launch after install re-extracts the bundle (~70 s, known one-time-per-install cost).
+  The first screencap caught the box's daydream (`DreamActivity` holding focus) — wake +
+  `svc power stayon` fixed the capture. On-device readout with the diag overlay: `foco:
+  home-cta` (the seed lands on hardware) and injected `DPAD_UP` moved focus to `tab-0` —
+  tab-level navigation works on the real remote path. **New root cause for "no focus
+  visibility": every focus ring binding `activeFocus ? N : 0` lives inside the ring's own
+  Rectangle, where the unqualified `activeFocus` resolves to the ring's property (always
+  false — a non-focusable child) — the rings never rendered on any platform; the 1.5 physical
+  px width was a secondary factor.** Fix: all 34 rings now read `parent.activeFocus` (each
+  ring is a direct child of its focusable control — verified per site); offscreen re-verification
+  shows the white CTA ring and the accent tab ring rendering at 3x/4x zoom crops. The bundle
+  lives inside `libpybundle.so` (gzip of a tar) — verification scripts updated accordingly.
+  armv7a rebuild with the ring fix launched; on-device ring re-check after it.

@@ -100,7 +100,7 @@ Item {
             color: theme.glassStrong
             focus: true
             Text { anchors.centerIn: parent; text: "←"; color: theme.text; font.pixelSize: 28 }
-            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: ov.backRequested()
             Keys.onEnterPressed: ov.backRequested()
         }
@@ -132,7 +132,7 @@ Item {
             color: theme.glassStrong
             focus: true
             Text { anchors.centerIn: parent; text: "−10s"; color: theme.text; font.pixelSize: 16 }
-            Rectangle { anchors.fill: parent; radius: 36; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 36; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: { player.skip(-10000); ov.wake() }
             Keys.onEnterPressed: { player.skip(-10000); ov.wake() }
         }
@@ -144,7 +144,7 @@ Item {
             focus: true
             Image { anchors.centerIn: parent; width: 36; height: 36
                     source: player.playing ? "assets/pause36.svg" : "assets/play.svg" }
-            Rectangle { anchors.fill: parent; radius: 48; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 48; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: { player.togglePlay(); ov.wake() }
             Keys.onEnterPressed: { player.togglePlay(); ov.wake() }
         }
@@ -155,7 +155,7 @@ Item {
             color: theme.glassStrong
             focus: true
             Text { anchors.centerIn: parent; text: "+10s"; color: theme.text; font.pixelSize: 16 }
-            Rectangle { anchors.fill: parent; radius: 36; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 36; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: { player.skip(10000); ov.wake() }
             Keys.onEnterPressed: { player.skip(10000); ov.wake() }
         }
@@ -206,7 +206,7 @@ Item {
                 color: theme.surface2; border.width: 0
                 focus: true
                 Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/prev.svg" }
-                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
                 Keys.onReturnPressed: player.previous()
                 Keys.onEnterPressed: player.previous()
             }
@@ -215,7 +215,7 @@ Item {
                 color: theme.surface2; border.width: 0
                 focus: true
                 Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/next.svg" }
-                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
                 Keys.onReturnPressed: player.next()
                 Keys.onEnterPressed: player.next()
             }
@@ -229,7 +229,7 @@ Item {
                 focus: true
                 Image { x: 31; y: 16; width: 24; height: 24; source: "assets/tracks.svg" }
                 Text { x: 63; y: 18; text: "Faixas"; color: theme.text; font.pixelSize: 18 }
-                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             }
             Rectangle {   // Velocidade 170x56 @(378,900) (36:328; icon @(399,916), label @(431,918))
                 width: 170; height: 56; radius: 28
@@ -237,7 +237,7 @@ Item {
                 focus: true
                 Image { x: 21; y: 16; width: 24; height: 24; source: "assets/speed.svg" }
                 Text { x: 53; y: 18; text: "Velocidade"; color: theme.text; font.pixelSize: 18 }
-                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             }
             Rectangle {   // Sono 130x56 @(560,900) (36:332; icon @(586.5,916), label @(618.5,918))
                 width: 130; height: 56; radius: 28
@@ -245,7 +245,7 @@ Item {
                 focus: true
                 Image { x: 26; y: 16; width: 24; height: 24; source: "assets/sleep.svg" }
                 Text { x: 58; y: 18; text: "Sono"; color: theme.text; font.pixelSize: 18 }
-                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             }
         }
         Rectangle {   // A seguir 168x56 @(1480,900) (36:337; icon @(1512.5,916), label @(1544.5,918))
@@ -256,7 +256,7 @@ Item {
             focus: true
             Image { x: 32; y: 16; width: 24; height: 24; source: "assets/queue-next.svg" }
             Text { x: 64; y: 18; text: "A seguir"; color: theme.text; font.pixelSize: 18 }
-            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: ov.backRequested()
             Keys.onEnterPressed: ov.backRequested()
         }
@@ -271,7 +271,7 @@ Item {
                 color: theme.surface2; border.width: 0
                 focus: true
                 Image { anchors.centerIn: parent; width: 24; height: 24; source: modelData }
-                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+                Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             }
         }
 

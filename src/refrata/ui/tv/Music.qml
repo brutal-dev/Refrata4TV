@@ -95,7 +95,7 @@ Item {
             color: theme.surface2
             focus: true
             Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/prev.svg" }
-            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: player.previous()
             Keys.onEnterPressed: player.previous()
         }
@@ -113,7 +113,7 @@ Item {
                 focus: true
                 Image { anchors.centerIn: parent; width: 30; height: 30
                         source: player.playing ? "assets/pause36.svg" : "assets/play.svg" }
-                Rectangle { anchors.fill: parent; radius: 36; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.text }
+                Rectangle { anchors.fill: parent; radius: 36; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.text }
                 Keys.onReturnPressed: player.togglePlay()
                 Keys.onEnterPressed: player.togglePlay()
             }
@@ -125,7 +125,7 @@ Item {
             color: theme.surface2
             focus: true
             Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/next.svg" }
-            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: player.next()
             Keys.onEnterPressed: player.next()
         }
@@ -162,7 +162,7 @@ Item {
                     }
                     // focus = accent ring + glow (hint 11:164), around the cover
                     Rectangle { anchors.fill: parent; anchors.bottomMargin: 80; radius: 16; color: "transparent"
-                                border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+                                border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
                     Text {   // title @(y790) -> dock-relative? shelf-relative: 790-580=210
                         y: 210
                         width: 190

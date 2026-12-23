@@ -102,7 +102,7 @@ Item {
             color: theme.textDim; font.pixelSize: 20
         }
         Rectangle { anchors.fill: parent; anchors.margins: -6; radius: 16; color: "transparent"
-                    border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+                    border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
     }
 
     // ---- hero (23:207 @(80,140) 1760x400) ----
@@ -166,7 +166,7 @@ Item {
             Behavior on scale { NumberAnimation { duration: 90 } }
             Image { x: 24; y: 18; width: 20; height: 20; source: "assets/play.svg" }
             Text { x: 54; y: 17; text: "Continuar"; color: theme.onAccent; font.pixelSize: 18; font.weight: Font.DemiBold }
-            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.text }
+            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.text }
             Keys.onDownPressed: {
                 // Empty state has no shelf item (frame 20 intent): keep focus on the
                 // CTA instead of throwing TypeError on itemAt(0) === null.

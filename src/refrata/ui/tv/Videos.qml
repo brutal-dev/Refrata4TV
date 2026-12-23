@@ -107,7 +107,7 @@ Item {
             font.pixelSize: 20
         }
         Rectangle { anchors.fill: parent; anchors.margins: -6; radius: 16; color: "transparent"
-                    border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+                    border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
     }
 
     // ---- header (9:25/26/27) ----
@@ -176,7 +176,7 @@ Item {
         focus: true
         Image { x: 24; y: 18; width: 20; height: 20; source: "assets/play.svg" }
         Text { x: 54; y: 17; text: "Reproduzir tudo"; color: theme.onAccent; font.pixelSize: 18; font.weight: Font.Light }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.text }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.text }
         Keys.onReturnPressed: root.playListRequested((typeof library !== "undefined" && library !== null) ? library.paths("video") : [], 0)
         Keys.onEnterPressed: root.playListRequested((typeof library !== "undefined" && library !== null) ? library.paths("video") : [], 0)
         Keys.onDownPressed: grid.forceActiveFocus()
@@ -192,7 +192,7 @@ Item {
         focus: true
         Image { x: 24; y: 18; width: 20; height: 20; source: "assets/plus.svg" }
         Text { x: 54; y: 17; text: "Adicionar pasta"; color: theme.text; font.pixelSize: 18 }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
     }
     // view toggle (9:38 @(1115,316) 56x56, icon 24 @(16,16))
     Rectangle {
@@ -203,7 +203,7 @@ Item {
         color: theme.surface2
         focus: true
         Image { x: 16; y: 16; width: 24; height: 24; source: "assets/view-toggle.svg" }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
     }
 
     // ---- card grid (44:295..44:386: x 80/520/960/1400, y 420/740) ----

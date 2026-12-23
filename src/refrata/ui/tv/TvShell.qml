@@ -250,7 +250,7 @@ Controls.ApplicationWindow {
                             anchors.fill: parent
                             radius: 12
                             color: "transparent"
-                            border.width: activeFocus ? 6 : 0
+                            border.width: parent.activeFocus ? 6 : 0
                             border.color: theme.accent
                         }
 

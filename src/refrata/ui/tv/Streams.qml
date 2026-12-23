@@ -80,7 +80,7 @@ Item {
             focus: true
             Image { x: 24; y: 22; width: 20; height: 20; source: "assets/clipboard.svg" }
             Text { x: 54; y: 21; text: "Colar"; color: theme.text; font.pixelSize: 20; font.weight: Font.Medium }
-            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
         }
         Rectangle {   // 49:126 Reproduzir 172x64 @(1628,430) -> card-relative (1548,100)
             x: 1548; y: 100
@@ -90,7 +90,7 @@ Item {
             focus: true
             Image { x: 24; y: 22; width: 20; height: 20; source: "assets/play.svg" }
             Text { x: 54; y: 21; text: "Reproduzir"; color: theme.onAccent; font.pixelSize: 20; font.weight: Font.Light }
-            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.text }
+            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.text }
             Keys.onReturnPressed: root.playRequested("https://")
             Keys.onEnterPressed: root.playRequested("https://")
         }
@@ -135,7 +135,7 @@ Item {
                 text: modelData.w
                 color: theme.textDim; font.pixelSize: 18
             }
-            Rectangle { anchors.fill: parent; radius: 16; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 16; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onUpPressed: if (index > 0) recRep.itemAt(index - 1).forceActiveFocus()
             Keys.onDownPressed: if (index < root.recents.length - 1) recRep.itemAt(index + 1).forceActiveFocus()
             Keys.onReturnPressed: root.playRequested(modelData.u)

@@ -45,7 +45,7 @@ Item {
         color: "transparent"
         focus: true
         Image { anchors.centerIn: parent; width: 28; height: 28; source: "assets/shuffle28.svg" }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
     }
     Rectangle {
         id: repeatBtn
@@ -55,7 +55,7 @@ Item {
         color: "transparent"
         focus: true
         Image { anchors.centerIn: parent; width: 28; height: 28; source: "assets/repeat28.svg" }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
     }
     Rectangle {
         id: clearQueueBtn
@@ -68,7 +68,7 @@ Item {
         focus: true
         Image { x: 24; y: 18; width: 20; height: 20; source: "assets/trash.svg" }
         Text { x: 54; y: 17; text: "Limpar fila"; color: theme.text; font.pixelSize: 18 }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
     }
 
     // ---- queue rows (19:162..19:186: y 320 step 100) ----
@@ -144,7 +144,7 @@ Item {
                     color: theme.textDim; font.pixelSize: 18
                 }
                 Rectangle { anchors.fill: parent; radius: 14; color: "transparent"
-                            border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+                            border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
                 Keys.onReturnPressed: root.playListRequested(queueList.model.map(function (q) { return q.path }), index)
                 Keys.onEnterPressed: root.playListRequested(queueList.model.map(function (q) { return q.path }), index)
             }

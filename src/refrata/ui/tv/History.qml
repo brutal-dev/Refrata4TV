@@ -85,7 +85,7 @@ Item {
         focus: true
         Image { x: 24; y: 18; width: 20; height: 20; source: "assets/trash.svg" }
         Text { x: 54; y: 17; text: "Limpar histórico"; color: theme.text; font.pixelSize: 18 }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
     }
 
     // ---- day sections + rows (ListView section on role "day") ----
@@ -159,7 +159,7 @@ Item {
                     text: modelData.plays + "×"
                     color: theme.textDim; font.pixelSize: 18
                 }
-                Rectangle { anchors.fill: parent; radius: 14; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+                Rectangle { anchors.fill: parent; radius: 14; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
                 Keys.onReturnPressed: root.playRequested(modelData.path)
                 Keys.onEnterPressed: root.playRequested(modelData.path)
             }

@@ -75,6 +75,14 @@ is the only visual delta and it is the approved one.
   matches the design's ring color and elevation.
 - Ring width is now **6 canvas px** (W-FIX-2, user-approved): at the device canvasScale 0.50 that
   is 3 physical px, versus the previous 1.5 px that was imperceptible on the G1.
+- **Root cause found during on-device verification (2026-12-23):** the ring bindings
+  `activeFocus ? N : 0` live inside the ring's own Rectangle, where the unqualified
+  `activeFocus` resolves to the ring's own property — always false for a non-focusable
+  child — so **the rings never rendered on any platform**; the width was a secondary factor.
+  All 34 rings now read `parent.activeFocus` (each ring is a direct child of its focusable
+  control); offscreen zoom-crop re-verification shows the rings rendering (white on the CTA,
+  accent on the tab). The G1 readout confirmed focus seeding (`foco: home-cta`) and tab
+  movement (injected `DPAD_UP` → `tab-0`) work on the hardware remote path.
 - Deltas recorded, **not changed** (RN-04):
   1. **Glow** — the hints mention a glow; the frozen PNGs show no clearly visible glow. Not
      implemented. Optional supervised follow-up if on-device focus still reads weak.

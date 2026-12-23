@@ -133,7 +133,7 @@ Item {
             color: theme.glassStrong
             focus: true
             Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/prev.svg" }
-            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: player.previous()
             Keys.onEnterPressed: player.previous()
         }
@@ -151,7 +151,7 @@ Item {
                 color: theme.accent
                 focus: true
                 Image { anchors.centerIn: parent; width: 20; height: 20; source: player.playing ? "assets/pause.svg" : "assets/play.svg" }
-                Rectangle { anchors.fill: parent; radius: 27; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.text }
+                Rectangle { anchors.fill: parent; radius: 27; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.text }
                 Keys.onReturnPressed: player.togglePlay()
                 Keys.onEnterPressed: player.togglePlay()
             }
@@ -165,7 +165,7 @@ Item {
             color: theme.glassStrong
             focus: true
             Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/next.svg" }
-            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: player.next()
             Keys.onEnterPressed: player.next()
         }
