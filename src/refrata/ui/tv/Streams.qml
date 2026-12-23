@@ -58,7 +58,7 @@ Item {
             border.color: inputField.activeFocus ? theme.accent : theme.strokeStrong
             focus: true
             id: inputField
-            objectName: "streams-url"   // DIAG(2026-12-22): focus identity
+            objectName: "streams-url"   // focus identity (regression anchor)
             Image {   // 22:212 link 24 @(144,450) -> (24,20)
                 x: 24; y: 20
                 width: 24; height: 24
@@ -108,7 +108,7 @@ Item {
         delegate: Rectangle {
             required property int index
             required property var modelData
-            objectName: "stream-" + index   // DIAG(2026-12-22): focus identity
+            objectName: "stream-" + index   // focus identity (regression anchor)
             x: 80; y: 660 + index * 84
             width: 1760; height: 72
             radius: 16

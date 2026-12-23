@@ -38,7 +38,7 @@ Item {
     // ---- queue controls (22:184/22:186 icon buttons; 48:119 Limpar fila) ----
     Rectangle {
         id: shuffleBtn
-        objectName: "queue-shuffle"   // DIAG(2026-12-22): focus identity
+        objectName: "queue-shuffle"   // focus identity (regression anchor)
         x: 1466; y: 182
         width: 56; height: 56
         radius: 28
@@ -88,7 +88,7 @@ Item {
             readonly property bool current: index === player.currentIndex
 
             Rectangle {   // row bg: accent-soft on the current line (19:162)
-                objectName: "queue-row"   // DIAG(2026-12-22): focus identity
+                objectName: "queue-row"   // focus identity (regression anchor)
                 width: 1760; height: 88
                 radius: 14
                 color: current ? theme.accentSoft : theme.surface

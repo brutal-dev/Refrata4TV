@@ -133,7 +133,7 @@ Item {
             delegate: Item {
                 required property int index
                 required property var modelData
-                objectName: "sort-" + index   // DIAG(2026-12-22): focus identity
+                objectName: "sort-" + index   // focus identity (regression anchor)
                 x: index === 0 ? 24 : (index === 1 ? 163 : (index === 2 ? 272 : 403))
                 y: 15
                 width: 140; height: 22
@@ -218,7 +218,7 @@ Item {
         keyNavigationEnabled: true
         Keys.onUpPressed: sortRep.itemAt(0).forceActiveFocus()
         delegate: VideoCard {
-            objectName: "vid-card-" + index   // DIAG(2026-12-22): focus identity
+            objectName: "vid-card-" + index   // focus identity (regression anchor)
             title: model.title
             meta: (model.folder ? model.folder + " · " : "") + (model.ext || "").toUpperCase() + (model.size ? "  ·  " + root.fmtSize(model.size) : "")
             dur: root.fmt(model.duration)

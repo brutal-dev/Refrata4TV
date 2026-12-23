@@ -158,10 +158,7 @@ Item {
             radius: 28
             color: theme.accent
             focus: true
-            objectName: "home-cta"   // DIAG(2026-12-22): focus identity
-            onActiveFocusChanged:
-                if (typeof diag !== "undefined")
-                    diag.noteFocus(activeFocus ? objectName : "");
+            objectName: "home-cta"   // focus identity (regression anchor)
             scale: activeFocus ? 1.05 : 1.0
             Behavior on scale { NumberAnimation { duration: 90 } }
             Image { x: 24; y: 18; width: 20; height: 20; source: "assets/play.svg" }
@@ -197,10 +194,7 @@ Item {
                 id: shelfRep
                 model: root.hist
                 delegate: MediaCard {
-                    objectName: "card-" + index   // DIAG(2026-12-22): focus identity
-                    onActiveFocusChanged:
-                        if (typeof diag !== "undefined")
-                            diag.noteFocus(activeFocus ? objectName : "");
+                    objectName: "card-" + index   // focus identity (regression anchor)
                     title: modelData.title
                     meta: {
                         var i = (typeof library !== "undefined" && library) ? library.info(modelData.path) : {}

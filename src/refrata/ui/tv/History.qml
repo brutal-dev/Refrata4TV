@@ -75,7 +75,7 @@ Item {
     // ---- clear history (52:116 @(1623,190) 217x56) — double confirm lands with the settings slice ----
     Rectangle {
         id: clearBtn
-        objectName: "hist-clear"   // DIAG(2026-12-22): focus identity
+        objectName: "hist-clear"   // focus identity (regression anchor)
         x: 1623; y: 190
         width: 217; height: 56
         radius: 28
@@ -117,7 +117,7 @@ Item {
             required property var modelData
             width: 1760; height: 78   // 64 row + 14 gap to the next delegate
             Rectangle {
-                objectName: "hist-row"   // DIAG(2026-12-22): focus identity
+                objectName: "hist-row"   // focus identity (regression anchor)
                 width: 1760; height: 64
                 radius: 14
                 color: theme.surface

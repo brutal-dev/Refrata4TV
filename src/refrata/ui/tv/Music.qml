@@ -88,7 +88,7 @@ Item {
         }
         Rectangle {   // prev 56 @(1496,38) (46:122), icon 24 @(1512,54)
             id: dockPrev
-            objectName: "dock-prev"   // DIAG(2026-12-22): focus identity
+            objectName: "dock-prev"   // focus identity (regression anchor)
             x: 1496; y: 38
             width: 56; height: 56
             radius: 28
@@ -150,7 +150,7 @@ Item {
                 delegate: Item {
                     required property int index
                     required property var modelData
-                    objectName: "cover-" + index   // DIAG(2026-12-22): focus identity
+                    objectName: "cover-" + index   // focus identity (regression anchor)
                     width: 190; height: 270
                     focus: true
                     Rectangle {   // cover 190x190 (11:146) + note 40 (32:308)

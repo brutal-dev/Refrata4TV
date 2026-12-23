@@ -24,26 +24,6 @@ Controls.ApplicationWindow {
     readonly property var tabs: ["Início", "Vídeos", "Músicas", "A seguir", "Histórico", "Streams", "Ajustes"]
     property int tab: 0
 
-    // DIAG(2026-12-22): temporary navigation diagnostics for the G1 report (arrows dead,
-    // no focus ring; BACK works). Single switch + counters. Qt Quick ignores key events
-    // entirely when no item holds activeFocus, so the overlay reports activation, the
-    // seed chain, who holds focus and which keys reach QML. Remove every block marked
-    // DIAG(2026-12-22) (this file + Home.qml + tvshell.py _Diag) once confirmed.
-    readonly property bool diagnostics: true
-    property int diagActivations: 0
-
-    // DIAG(2026-12-22): human-readable Qt key names for the overlay.
-    function diagKeyName(k) {
-        if (k === Qt.Key_Up) return "CIMA";
-        if (k === Qt.Key_Down) return "BAIXO";
-        if (k === Qt.Key_Left) return "ESQ";
-        if (k === Qt.Key_Right) return "DIR";
-        if (k === Qt.Key_Return || k === Qt.Key_Enter) return "OK";
-        if (k === Qt.Key_Escape) return "ESC";
-        if (typeof Qt.Key_Back !== "undefined" && k === Qt.Key_Back) return "BACK";
-        return "OUTRA";
-    }
-
     // Density-resistant canvas: the frozen 1920x1080 frame scales to the logical screen.
     // Desktop (density 1) -> scale 1:1, frozen geometry and fidelity captures unchanged.
     readonly property real canvasScale: Math.min(win.width / 1920, win.height / 1080)
@@ -88,7 +68,6 @@ Controls.ApplicationWindow {
     // Down from the tab row: give focus to the loaded screen. Screens that want a
     // specific entry point declare `function focusFirst()` (W2 focus model).
     function focusScreen() {
-        if (typeof diag !== "undefined") diag.noteSeed();   // DIAG(2026-12-22)
         var it = screenLoader.item;
         if (!it) return;
         if (it.focusFirst !== undefined) {
@@ -101,7 +80,6 @@ Controls.ApplicationWindow {
             var f = firstFocusable(it);
             if (f) f.forceActiveFocus();
         }
-        diagReportFocus(canvas);   // DIAG(2026-12-22): overlay shows who actually holds focus
     }
 
     function firstFocusable(it) {
@@ -114,41 +92,12 @@ Controls.ApplicationWindow {
         return null;
     }
 
-    // DIAG(2026-12-22): report the item that actually holds activeFocus anywhere in the
-    // canvas (tabs + screen), so the overlay is truthful for every screen.
-    function diagReportFocus(scope) {
-        if (typeof diag === "undefined") return;
-        var acc = [];
-        collectActiveFocus(scope, 0, acc);
-        var best = null, bestD = -1;
-        for (var i = 0; i < acc.length; i++)
-            if (acc[i].d > bestD) { bestD = acc[i].d; best = acc[i].it; }
-        diag.noteFocus(best ? (best.objectName || "(sem nome)") : "");
-    }
-
-    // Collect every item whose activeFocus is true and report the deepest one. Ancestors of
-    // a focused item can report activeFocus=true (Qt's hasActiveFocus covers descendants),
-    // while the true holder is the leaf — the 2026-12-22 smoke showed both behaviors across
-    // Qt versions, so collect-then-deepest is correct under either reading.
-    function collectActiveFocus(it, depth, acc) {
-        if (!it) return;
-        if (it.activeFocus) acc.push({ it: it, d: depth });
-        for (var i = 0; i < it.children.length; i++)
-            collectActiveFocus(it.children[i], depth + 1, acc);
-    }
     // W2: initial focus always visible. On Android the window activation may run after
     // component completion, so the focus chain is never seeded (observed 2026-12-17/18:
     // no item held activeFocus, every arrow key dead). Re-seed on every activation.
     onActiveChanged: {
-        win.diagActivations++;   // DIAG(2026-12-22)
         if (win.active && !win.playerOpen)
             Qt.callLater(function () { win.focusScreen(); });
-    }
-    // DIAG(2026-12-22): a destroyed focused item never emits activeFocusChanged(false), so
-    // hasFocus goes stale on screen switches and the reseed timer stops. Reset on tab change
-    // (the onLoaded seed above re-seeds immediately anyway).
-    onTabChanged: {
-        if (typeof diag !== "undefined") diag.noteFocus("");
     }
 
     // The screen canvas IS the design frame: screens place content at canvas coordinates and the
@@ -165,13 +114,6 @@ Controls.ApplicationWindow {
         // Escape bubbles up from the focused screen item (the screen Loader no longer
         // owns focus, so its own Escape handler moved here).
         Keys.onEscapePressed: win.esc()
-        // DIAG(2026-12-22): catch-all — key events propagate up the parent chain to the
-        // canvas (the window contentItem's child), so this fires for every key that
-        // reaches QML while some item holds activeFocus. Qt ignores keys entirely when
-        // nothing is focused, so a rising counter here proves delivery.
-        Keys.onPressed:
-            if (typeof diag !== "undefined")
-                diag.noteKey(win.diagKeyName(event.key) + " (" + event.key + ")");
 
         Item {
             anchors.fill: parent
@@ -220,10 +162,7 @@ Controls.ApplicationWindow {
                         radius: 12
                         color: "transparent"
                         focus: true
-                        objectName: "tab-" + index   // DIAG(2026-12-22): focus identity
-                        onActiveFocusChanged:
-                            if (typeof diag !== "undefined")
-                                diag.noteFocus(activeFocus ? objectName : "");
+                        objectName: "tab-" + index   // focus identity (regression anchor)
                         scale: activeFocus ? 1.03 : 1.0
                         Behavior on scale { NumberAnimation { duration: 90 } }
 
@@ -311,7 +250,9 @@ Controls.ApplicationWindow {
                                       ".wma", ".alac", ".aiff", ".ape", ".mka", ".mid", ".midi",
                                       ".amr", ".ac3", ".dts"]
     readonly property bool musicStage: {
-        if (player.isAudio) return true;
+        // Guard: the binding can re-evaluate during teardown, after the context
+        // property is gone (observed offscreen at shutdown: "isAudio of null").
+        if (player && player.isAudio) return true;
         var p = (player.currentPath || "").toLowerCase();
         return audioExts.some(function (e) { return p.endsWith(e); });
     }
@@ -364,61 +305,5 @@ Controls.ApplicationWindow {
         }
     }
 
-    // ---- DIAG(2026-12-22): temporary on-screen diagnostics (G1 navigation investigation).
-    // Remove this panel + diagReseed + every DIAG(2026-12-22) block once the cause is
-    // confirmed. Font 24 canvas units so it stays readable after canvasScale on TV densities.
-    Rectangle {
-        visible: win.diagnostics
-        z: 100
-        x: 80
-        y: 872
-        width: 980
-        height: 192
-        radius: 12
-        color: Qt.rgba(0, 0, 0, 0.85)
-        border.width: 1
-        border.color: theme.accent
-        Column {
-            anchors.centerIn: parent
-            spacing: 5
-            Text { text: "DIAG navegação — build temporário (2026-12-22)"; color: theme.accent; font.pixelSize: 24; font.weight: Font.Bold; font.family: theme.tvTextFont }
-            Text {
-                text: "ativa: " + win.active + "   ativações: " + win.diagActivations
-                      + "   seed: " + ((typeof diag !== "undefined" && diag) ? diag.seedCount : 0)
-                color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
-            }
-            Text {
-                text: "foco: " + ((typeof diag !== "undefined" && diag && diag.hasFocus) ? diag.focusNote : "null")
-                      + "   tela: " + screenLoader.source
-                color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
-            }
-            Text {
-                text: "teclas: " + ((typeof diag !== "undefined" && diag) ? diag.keyCount : 0)
-                      + "   última: " + ((typeof diag !== "undefined" && diag) ? diag.lastKey : "-")
-                color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
-            }
-            Text {
-                text: "janela: " + win.width + "x" + win.height
-                      + "   escala: " + win.canvasScale.toFixed(2)
-                      + "   qt: " + Qt.platform.os
-                color: theme.textDim; font.pixelSize: 24; font.family: theme.tvTextFont
-            }
-        }
-    }
-
-    // DIAG(2026-12-22): experiment — re-seed focus every 400ms while nothing holds it.
-    // If the ring appears and the keys counter rises, the seed mechanism works and the
-    // original chain's timing/activation was the failure; if seed grows while foco stays
-    // "null", forceActiveFocus never lands on this device. Also the candidate fix direction.
-    Timer {
-        id: diagReseed
-        interval: 400
-        repeat: true
-        running: win.diagnostics && !win.playerOpen
-        onTriggered: {
-            if (win.active && typeof diag !== "undefined" && !diag.hasFocus)
-                win.focusScreen();
-        }
-    }
     }
 }
