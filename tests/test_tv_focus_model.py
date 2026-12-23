@@ -64,12 +64,13 @@ def test_rings_read_a_qualified_activefocus():
 
 def test_ring_family_count_locked():
     """Ring-family lock: 34 frozen rings (2026-12-22/23 audit) + 1 search result row
-    (W-FIX-4a, 2026-12-23). A drop means rings were deleted silently (RN-04 visual
-    changes need supervised unlock)."""
+    (W-FIX-4a, 2026-12-23) + 2 Settings rings (tab pill + enabled row, W-FIX-4b,
+    2026-12-23). A drop means rings were deleted silently (RN-04 visual changes
+    need supervised unlock)."""
     hits = 0
     for qml in _tv_qml_files():
         hits += len(RING6.findall(qml.read_text(encoding="utf-8")))
-    assert hits == 35, f"{hits} ring-family bindings (locked at 35)"
+    assert hits == 37, f"{hits} ring-family bindings (locked at 37)"
 
 
 @pytest.mark.parametrize("screen", SCREENS)
