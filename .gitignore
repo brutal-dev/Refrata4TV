@@ -42,3 +42,5 @@ packaging/android-deploy/.gradle/
 packaging/android-deploy/deployment/
 # staged app source for the android deploy (build/stage_android_src.py, regenerable)
 packaging/android-deploy/refrata/
+# build outputs of the android deploy (debug/release APKs land in bin_dir = project dir)
+packaging/android-deploy/*.apk

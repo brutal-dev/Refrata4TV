@@ -8,8 +8,11 @@ import QtQuick.Layouts
 // 10-foot UI: type >=24px, targets >=56px, dark-only tokens from `theme` (ADR-0002 / RN-04).
 Controls.ApplicationWindow {
     id: win
-    width: 1920
-    height: 1080
+    // Android applies density scaling to logical units: a fixed 1920 window overflows a
+    // 320-dpi screen (1920 dp = 3840 px) and clips the right half. Fill the logical screen
+    // there and let the canvas below scale; desktop keeps the frozen 1920x1080 window.
+    width: Qt.platform.os === "android" ? Screen.width : 1920
+    height: Qt.platform.os === "android" ? Screen.height : 1080
     visible: true
     // ASCII-only title: tools/fidelity.py captures this window by exact title via ffmpeg gdigrab.
     // The env suffix keeps concurrent harness instances distinguishable by title.
@@ -20,6 +23,30 @@ Controls.ApplicationWindow {
     // Design tab order (frames 02–08 + 09 Ajustes placeholder).
     readonly property var tabs: ["Início", "Vídeos", "Músicas", "A seguir", "Histórico", "Streams", "Ajustes"]
     property int tab: 0
+
+    // DIAG(2026-12-22): temporary navigation diagnostics for the G1 report (arrows dead,
+    // no focus ring; BACK works). Single switch + counters. Qt Quick ignores key events
+    // entirely when no item holds activeFocus, so the overlay reports activation, the
+    // seed chain, who holds focus and which keys reach QML. Remove every block marked
+    // DIAG(2026-12-22) (this file + Home.qml + tvshell.py _Diag) once confirmed.
+    readonly property bool diagnostics: true
+    property int diagActivations: 0
+
+    // DIAG(2026-12-22): human-readable Qt key names for the overlay.
+    function diagKeyName(k) {
+        if (k === Qt.Key_Up) return "CIMA";
+        if (k === Qt.Key_Down) return "BAIXO";
+        if (k === Qt.Key_Left) return "ESQ";
+        if (k === Qt.Key_Right) return "DIR";
+        if (k === Qt.Key_Return || k === Qt.Key_Enter) return "OK";
+        if (k === Qt.Key_Escape) return "ESC";
+        if (typeof Qt.Key_Back !== "undefined" && k === Qt.Key_Back) return "BACK";
+        return "OUTRA";
+    }
+
+    // Density-resistant canvas: the frozen 1920x1080 frame scales to the logical screen.
+    // Desktop (density 1) -> scale 1:1, frozen geometry and fidelity captures unchanged.
+    readonly property real canvasScale: Math.min(win.width / 1920, win.height / 1080)
 
     function tabFile(t) {
         return ["Home.qml", "Videos.qml", "Music.qml", "Queue.qml", "History.qml", "Streams.qml", "Settings.qml"][t];
@@ -58,11 +85,47 @@ Controls.ApplicationWindow {
         player.stop();
         win.playerOpen = false;
     }
+    // Down from the tab row: give focus to the loaded screen. Screens that want a
+    // specific entry point declare `function focusFirst()` (W2 focus model).
+    function focusScreen() {
+        if (typeof diag !== "undefined") diag.noteSeed();   // DIAG(2026-12-22)
+        var it = screenLoader.item;
+        if (it && it.focusFirst !== undefined) it.focusFirst();
+        else if (it) it.forceActiveFocus();
+    }
+    // W2: initial focus always visible. On Android the window activation may run after
+    // component completion, so the focus chain is never seeded (observed 2026-12-17/18:
+    // no item held activeFocus, every arrow key dead). Re-seed on every activation.
+    onActiveChanged: {
+        win.diagActivations++;   // DIAG(2026-12-22)
+        if (win.active && !win.playerOpen)
+            Qt.callLater(function () { win.focusScreen(); });
+    }
 
     // The screen canvas IS the design frame: screens place content at canvas coordinates and the
     // top bar (part of every frozen frame) overlays the first 96px on top of them.
+    // The canvas scales to the logical screen (canvasScale) so the frozen frame renders whole
+    // on any density; on Android the window fills the screen and scale shrinks 1920->logical.
     Item {
-        anchors.fill: parent
+        id: canvas
+        width: 1920
+        height: 1080
+        scale: win.canvasScale
+        transformOrigin: Item.Center
+        anchors.centerIn: parent
+        // Escape bubbles up from the focused screen item (the screen Loader no longer
+        // owns focus, so its own Escape handler moved here).
+        Keys.onEscapePressed: win.esc()
+        // DIAG(2026-12-22): catch-all — key events propagate up the parent chain to the
+        // canvas (the window contentItem's child), so this fires for every key that
+        // reaches QML while some item holds activeFocus. Qt ignores keys entirely when
+        // nothing is focused, so a rising counter here proves delivery.
+        Keys.onPressed:
+            if (typeof diag !== "undefined")
+                diag.noteKey(win.diagKeyName(event.key) + " (" + event.key + ")");
+
+        Item {
+            anchors.fill: parent
 
         // ---- Top bar (replaces the desktop Sidebar; design frames 02–08) ----
         Rectangle {
@@ -108,6 +171,10 @@ Controls.ApplicationWindow {
                         radius: 12
                         color: "transparent"
                         focus: true
+                        objectName: "tab-" + index   // DIAG(2026-12-22): focus identity
+                        onActiveFocusChanged:
+                            if (typeof diag !== "undefined")
+                                diag.noteFocus(activeFocus ? objectName : "");
                         scale: activeFocus ? 1.03 : 1.0
                         Behavior on scale { NumberAnimation { duration: 90 } }
 
@@ -140,7 +207,7 @@ Controls.ApplicationWindow {
 
                         Keys.onLeftPressed: if (index > 0) tabRep.itemAt(index - 1).forceActiveFocus()
                         Keys.onRightPressed: if (index < win.tabs.length - 1) tabRep.itemAt(index + 1).forceActiveFocus()
-                        Keys.onDownPressed: screenLoader.forceActiveFocus()
+                        Keys.onDownPressed: win.focusScreen()
                         Keys.onReturnPressed: win.tab = index
                         Keys.onEnterPressed: win.tab = index
                         Keys.onEscapePressed: win.esc()
@@ -163,9 +230,11 @@ Controls.ApplicationWindow {
             id: screenLoader
             anchors.fill: parent
             z: 1
-            focus: true
+            // focus: false — a focusable Loader steals the focus chain from the loaded
+            // screen, so arrows died inside screens on Android (observed 2026-12-17:
+            // ENTER never fired the CTA handler). The loaded screen owns focus now;
+            // Escape bubbles up to the canvas Item below.
             source: win.tabFile(win.tab)
-            Keys.onEscapePressed: win.esc()
             // screens that can start playback declare `signal playRequested(string path)`
             // and/or `signal playListRequested(var paths, int idx)`
             onLoaded: {
@@ -174,6 +243,8 @@ Controls.ApplicationWindow {
                     item.playRequested.connect(function (p) { win.playPath(p) });
                 if (item.playListRequested !== undefined)
                     item.playListRequested.connect(function (paths, i) { win.playList(paths, i) });
+                if (item.tabsFocusRequested !== undefined)
+                    item.tabsFocusRequested.connect(function () { tabRep.itemAt(0).forceActiveFocus() });
             }
         }
     }
@@ -238,5 +309,63 @@ Controls.ApplicationWindow {
             font.pixelSize: 22
             font.family: theme.tvTextFont
         }
+    }
+
+    // ---- DIAG(2026-12-22): temporary on-screen diagnostics (G1 navigation investigation).
+    // Remove this panel + diagReseed + every DIAG(2026-12-22) block once the cause is
+    // confirmed. Font 24 canvas units so it stays readable after canvasScale on TV densities.
+    Rectangle {
+        visible: win.diagnostics
+        z: 100
+        x: 80
+        y: 872
+        width: 980
+        height: 192
+        radius: 12
+        color: Qt.rgba(0, 0, 0, 0.85)
+        border.width: 1
+        border.color: theme.accent
+        Column {
+            anchors.centerIn: parent
+            spacing: 5
+            Text { text: "DIAG navegação — build temporário (2026-12-22)"; color: theme.accent; font.pixelSize: 24; font.weight: Font.Bold; font.family: theme.tvTextFont }
+            Text {
+                text: "ativa: " + win.active + "   ativações: " + win.diagActivations
+                      + "   seed: " + ((typeof diag !== "undefined") ? diag.seedCount : 0)
+                color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
+            }
+            Text {
+                text: "foco: " + ((typeof diag !== "undefined" && diag.hasFocus) ? diag.focusNote : "null")
+                      + "   tela: " + screenLoader.source
+                color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
+            }
+            Text {
+                text: "teclas: " + ((typeof diag !== "undefined") ? diag.keyCount : 0)
+                      + "   última: " + ((typeof diag !== "undefined") ? diag.lastKey : "-")
+                color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
+            }
+            Text {
+                text: "janela: " + win.width + "x" + win.height
+                      + "   escala: " + win.canvasScale.toFixed(2)
+                      + "   qt: " + Qt.platform.os
+                color: theme.textDim; font.pixelSize: 24; font.family: theme.tvTextFont
+            }
+        }
+    }
+
+    // DIAG(2026-12-22): experiment — re-seed focus every 400ms while nothing holds it.
+    // If the ring appears and the keys counter rises, the seed mechanism works and the
+    // original chain's timing/activation was the failure; if seed grows while foco stays
+    // "null", forceActiveFocus never lands on this device. Also the candidate fix direction.
+    Timer {
+        id: diagReseed
+        interval: 400
+        repeat: true
+        running: win.diagnostics && !win.playerOpen
+        onTriggered: {
+            if (win.active && typeof diag !== "undefined" && !diag.hasFocus)
+                win.focusScreen();
+        }
+    }
     }
 }

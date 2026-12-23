@@ -154,6 +154,73 @@ class _StubPlayer(QObject):
     def addSink(self, sink): pass
 
 
+class _Diag(QObject):
+    """TEMPORARY on-device diagnostics (2026-12-22 G1 navigation investigation).
+
+    The G1 report: D-pad arrows do not navigate and no focus ring is visible,
+    while BACK works (the p4a qt-bootstrap activity double-back toast proves
+    Android delivers keys). Qt Quick ignores key events entirely when no item
+    holds activeFocus (QQuickDeliveryAgent::deliverKeyEvent), so the overlay in
+    TvShell.qml reports: window activation, the focus-seed chain, who holds
+    focus, and which keys reach QML while something is focused.
+
+    Remove this class, its context property and every block marked
+    DIAG(2026-12-22) (TvShell.qml, Home.qml) once the cause is confirmed."""
+
+    keyChanged = Signal()
+    focusChanged = Signal()
+    stateChanged = Signal()
+
+    def __init__(self):
+        super().__init__()
+        self._keys = 0
+        self._last_key = "-"
+        self._focus = "-"
+        self._has_focus = False
+        self._seeds = 0
+
+    @Property(int, notify=keyChanged)
+    def keyCount(self):
+        return self._keys
+
+    @Property(str, notify=keyChanged)
+    def lastKey(self):
+        return self._last_key
+
+    @Property(str, notify=focusChanged)
+    def focusNote(self):
+        return self._focus
+
+    @Property(bool, notify=focusChanged)
+    def hasFocus(self):
+        return self._has_focus
+
+    @Property(int, notify=stateChanged)
+    def seedCount(self):
+        return self._seeds
+
+    @Slot(str)
+    def noteKey(self, label):
+        self._keys += 1
+        self._last_key = str(label)
+        self.keyChanged.emit()
+
+    @Slot(str)
+    def noteFocus(self, who):
+        # "" means "this item lost focus"; the last non-empty note wins.
+        if who:
+            self._focus = str(who)
+            self._has_focus = True
+        else:
+            self._has_focus = False
+        self.focusChanged.emit()
+
+    @Slot()
+    def noteSeed(self):
+        self._seeds += 1
+        self.stateChanged.emit()
+
+
 class _TvCtl(QObject):
     """Dev control hook (REFRATA_TV_CONTROL=1): lets tools/fidelity.py drive the shell
     (switch tabs, open/close the player) from Python while ffmpeg captures the window.
@@ -268,6 +335,14 @@ def build(argv=None):
         print(f"tvshell: library unavailable ({exc})", file=sys.stderr)
         ctx.setContextProperty("library", None)
     ctx.setContextProperty("titleSuffix", os.environ.get("REFRATA_TV_TITLE_SUFFIX", ""))
+    # DIAG(2026-12-22): temporary on-device diagnostics object (see _Diag). Remove with the
+    # marked blocks in ui/tv/TvShell.qml + ui/tv/Home.qml once the navigation cause is confirmed.
+    # The context holds the property, not a Python reference (same contract as settings/theme):
+    # a temporary here would be GC'd right after this call and every diag.* binding would see
+    # null. Keep it alive on the engine object, which every caller of build() holds.
+    diag = _Diag()
+    ctx.setContextProperty("diag", diag)
+    engine._diag = diag   # keep-alive anchor (DIAG)
     engine.load(QUrl.fromLocalFile(str(vlcpath.ui_dir() / "tv" / "TvShell.qml")))
     if not engine.rootObjects():
         print("tvshell: failed to load ui/tv/TvShell.qml", file=sys.stderr)

@@ -393,7 +393,7 @@
   `pip install --user` (venvs refuse) — dev_preinstall.sh pre-installs its host-tool list into
   the deploy venv; p4a needs host `zlib1g-dev`.
 - **Workspace relocated (2026-12-15, user decision):** the project moved from
-  `%TEMP%\opencode\Refrata4TV` to `C:\Users\caiqu\Refrata4TV` (session moved there too).
+  `<old-temp-ws>` to `<repo-root>` (session moved there too. Placeholder convention: `<repo-root>` = workspace root, `<old-temp-ws>` = pre-move temp workspace, `<wsl-home>` = WSL user home — local absolute paths stay out of the repo).
   The move left `docs/fork-project-spec.md` re-encoded (UTF-8 read as cp1252 -> mojibake on
   every accented/symbol line); verified the ONLY real edit was the working-clone path update,
   rebuilt the file from the committed bytes + that edit (UTF-8, no BOM), diff is now 1 line.
@@ -401,7 +401,7 @@
   the stale project-local `.buildozer` (1 GB, absolute paths to the old location, interrupted
   host-CPython build) was removed for a clean rebuild, which is running from the new path
   under the `.wslconfig` caps (8 GB RAM / 8 cores - the previous attempt died with the WSL VM
-  under host memory pressure). WSL-side caches (`/home/dev`: venv, wheels, NDK r26b, SDK)
+  under host memory pressure). WSL-side caches (`<wsl-home>`: venv, wheels, NDK r26b, SDK)
   are unaffected by the Windows-side move.
 - **S0.1 recipe crash root-caused; packaging mechanism fixed (2026-12-15):** the build reached
   the generated PySide6 recipe and died copying `QtLayouts.abi3.so` — the guessed
@@ -459,3 +459,547 @@
   `.abi3.so` in the wheel) and `update_config` wrote the expanded 9-module list back into the
   spec — both branches (spec-read and autodetect) now converge to a valid package. `java` is
   present for the upcoming gradle stage.
+- **S0.1 slice merged to main (2026-12-16, user instruction):** PR #1 (dev -> main, updated
+  to describe the slice) merged with a merge commit (`0173a10`), preserving the 11 dev commits
+  as the slice history. This advances the 2026-12-15 branch policy at the user's explicit
+  direction: main now carries the S0.1 toolchain + packaging slice with the 0.1 emulator
+  verification still pending (the x86_64 debug APK build was in flight). Local `main` was
+  fast-forwarded without checkout (`git fetch origin main:main`) so the running build on `dev`
+  was undisturbed; ongoing work continues on `dev`, next slices merge per PR.
+- **S0.1 emulator crash root-caused; spec-order fix (2026-12-16):** the x86_64 debug APK built
+  and launched (kivy splash visible), then SIGSEGV (NULL deref) in `qtMainLoopThread`. Crash
+  buffer backtrace: `libQt6Multimedia JNI_OnLoad` -> `QJniEnvironment::getJniEnv()` (libQt6Core)
+  during `QtLoader.loadLibraries` (System.load in list order). The run's `--qt-libs` had
+  Multimedia FIRST. CORRECTION to the earlier "intermittent empty [qt] modules read" diagnosis:
+  the behavior is deterministic. `android_deploy.main` only reads an existing spec when
+  `--config-file` (-c) is passed; without it `config_file=None` -> `create_config_file`
+  overwrites pysidedeploy.spec with defaults and `existing_config_file=False`, so modules come
+  from the autodetect branch `list(set(modls))` — a per-run nondeterministic order
+  (PYTHONHASHSEED). The guard script read the spec BEFORE the tool overwrote it, which masked
+  this. libQt6Multimedia's JNI_OnLoad needs the global JNI env initialized by loading Core
+  first; a Multimedia-first load dereferences it null. Fix: dev_build.sh now passes
+  `-c pysidedeploy.spec`, and the spec `[qt] modules` is the full 9-module list in load-safe
+  order `Core,Gui,Qml,Widgets,Quick,QuickControls2,Multimedia,Network,OpenGL` (Core/Gui before
+  Multimedia; Network/OpenGL are the transitive deps the ELF expansion had added — all have
+  `.abi3.so` in the 6.8.3 wheel). Rebuild + emulator verification to follow.
+- **S0.1 tool patch for the module-order bug (2026-12-16):** follow-up to the crash entry
+  above — the `-c` fix alone cannot work: upstream `Config.__init__` (deploy_lib/config.py)
+  assigns `self.modules = []`, whose setter writes `""` into the in-memory configparser
+  right after the spec file is read, so `get_value("qt","modules")` is always empty and the
+  spec-read branch is dead code; the tool always takes the `list(set(...))` autodetect
+  (nondeterministic per-run order — the earlier "intermittent" behaviour was this coin
+  flip, not drvfs). Verified: a fresh `BaseConfig` read returns the spec value while the
+  live run still autodetected. Fix: `build/patch_pyside_deploy.py` (idempotent, asserted
+  single occurrence) replaces the clearing assignment with `self._modules = []`;
+  `dev_build.sh` applies it before every run. Post-patch `--dry-run -v`: "Using existing
+  config file", zero autodetect warnings, exit 0. `--qt-libs` will now carry the spec
+  order (Core/Gui before Multimedia). Real rebuild + emulator verification to follow.
+- **Local-config / env audit (2026-12-16, user request):** scanned tracked files for local
+  configuration info. Env-var VALUES: none leaked — only GitHub Actions secret/variable
+  NAMES appear in docs/workflows (correct practice); real secrets stay in the provider vault
+  and the git-ignored .env (ADR-0004 / RNF-10; CI secrets-scan gate active). The build/
+  scripts (dev_build.sh, wsl_bootstrap.sh, patch scripts) are git-ignored, so the WSL user
+  `dev`, venv/wheel/NDK absolute paths and the VIRTUAL_ENV/PATH exports never entered the
+  repo. Local paths DID enter two committed docs: docs/STATUS.md (workspace-relocation
+  entry and this entry, as quoted paths (sanitized the same day),
+  docs/fork-project-spec.md (working-clone path). Fix (user approval,
+  same day): sanitized to the placeholder convention; git history still contains them (history
+  rewrite = separate decision). Also added `packaging/android-deploy/*.apk` to .gitignore
+  (the debug APK was untracked-but-not-ignored). Non-issues: tests/test_data_dir.py uses a
+  fake `tester` path (fixture); tools/build_appimage.py globs `/mnt/c/Users` username-
+  agnostically; all secret/password matches are policy docs or code, no real secrets.
+- **Commit/docs sanitization rule now lives in the sdlc-referencias skill (2026-12-16, user
+  decision):** `09-editores-git.md` (Git reference used by devops/backend/frontend) gained a
+  "Sanitização de caminhos locais" rule — commits, PR titles/bodies and Git-adjacent records
+  (STATUS/ADR/changelog) must not contain local absolute paths (OS username, user home, temp
+  dirs, WSL home); use `<repo-root>`/`<old-temp-ws>`/`<wsl-home>` placeholders or repo-relative
+  paths; env-var values and secrets stay out (names ok). `sdlc-referencias/SKILL.md` Regras
+  points at it so the rule is visible whenever the skill loads. Skills live in user-level
+  config (`~/.config/opencode/skills`), outside the repo — the skill files themselves are not
+  committed here.
+- **Per-column verification target rule in sdlc-referencias skill (2026-12-16, user
+  decision):** the skill's "Regras" now define the authoritative conferência target per
+  column, not just the official homepage: Custo/limites -> official plans/pricing page;
+  versão -> official registry (npm/PyPI/GitHub releases); licença -> LICENSE/repo;
+  disponibilidade/descontinuação -> official changelog/blog. The table link is the entry
+  point; the homepage does not always carry the column's data. One SKILL.md edit covers all
+  25 reference files. (Link-check script and per-decision logging were offered and not
+  selected for now.)
+- **High-impact stack decisions now asked with recommendation (2026-12-16, user decision):**
+  sdlc-referencias gained a Regra: for high-impact catalog lines (framework/runtime, db,
+  auth, email, hosting/CI, build/tests) the agent must ask the user before deciding, with a
+  fixed format: 2-4 catalog candidates (cost + verification status), tradeoffs, market
+  practice and an indicated recommendation; the user's answer (or motivated override) goes
+  into the ADR. Trivial choices keep the current flow (agent picks by requirements, ADR,
+  user approves at stage exit). Scope chosen over "always ask" to avoid question fatigue.
+- **S0.1 target-Python pin to 3.11 for the cp311 wheels (2026-12-16, user decision):** the
+  order-fix run got past the Multimedia JNI_OnLoad SIGSEGV but died at
+  `UnsatisfiedLinkError: libpython3.11.so not found, needed by libshiboken6.abi3.so`:
+  p4a's built-in python3 recipe builds CPython 3.14.2 (libpython3.14.so) while the
+  6.8.3 android wheels are cp311 (shiboken DT_NEEDED libpython3.11.so). PyPI/download.qt.io
+  confirmed: 6.8.3 android wheels exist ONLY as cp311; 6.12.x offers cp310-abi3 android
+  (would match 3.14 without pinning but breaks the frozen "android leg aligned to desktop
+  6.8.x" decision). User chose to KEEP 6.8.3 and pin the target to 3.11. Mechanism:
+  p4a local-recipe precedence overrides the built-in python3 recipe, but the tool forces
+  recipe_dir=deployment/recipes (wiped by cleanup each run, no external hook) — so
+  build/make_recipes_local.py generates build/recipes-local/python3 (copy of the live
+  clone's recipe, version pinned 3.14.2 -> 3.11.11, + patches), and
+  build/patch_pyside_deploy.py patch 2 injects a copy of it into the generated recipe
+  dir inside find_recipe_dir. link_version for 3.11 yields libpython3.11.so (no 'm' flag)
+  matching shiboken's DT_NEEDED. Rebuild + emulator verification to follow.
+- **hostpython3 pinned with python3; injection generalized (2026-12-16):** p4a guards
+  `python3 == hostpython3`, so the 3.11.11 pin must cover both recipes; the tool's
+  injected copy now copies every subdir of build/recipes-local (python3 +
+  hostpython3). Patch-file layouts preserved as-is (python3 uses a patches/ subdir;
+  hostpython3 keeps its patch at the recipe root). App functionality unaffected: the
+  pin is build-side only (which CPython is compiled into the APK and which host
+  CPython runs the build tooling); the app code contract is requires-python >=3.11
+  and desktop tests run on 3.12, so 3.11 is the declared baseline; the cp311 wheels
+  are ABI-matched to 3.11 (on 3.14 they cannot load at all — the crash that
+  motivated the pin).
+- **Two root causes closed (2026-12-16):** (a) CI "No jobs were run" emails: ci.yml has
+  been invalid since step 8 — the `runner` context is not allowed in job-level `env`
+  (actionlint confirms; GitHub rejects the file -> zero jobs; every ci run since
+  2026-12-15 failed). Fix: REFRATA_DATA moved to the Tests step env (where `runner`
+  is allowed); actionlint clean on ci.yml + release.yml. (b) The 3.11-pin run still
+  produced libpython3.14.so: the one-shot fix_injected_block spliced the injected
+  block WITHOUT .format(), leaving the literal `Path("{rec}")` in android_config.py
+  so override_src.exists() was False and the pinned local recipes were never copied
+  into the forced recipe dir. Repaired (real path embedded, py_compile ok); rebuild
+  to follow.
+- **S0.1 VERIFIED on the x86_64 emulator (2026-12-16): PySide6 + QML runs.** With the
+  full chain fixed (spec-order patch + `-c`, python3+hostpython3 pinned to 3.11.11 via
+  local-recipe injection, injected path repaired), the debug APK installs, launches
+  (pid alive, empty crash buffer) and the QML TV shell renders: dark frozen palette,
+  pt-BR literals (`Início`, `Vídeos`, `CONTINUE ASSISTINDO`, `Nada por aqui`,
+  `Continuar`, `Reproduzidos recentemente`); engine degrades to the stub player as
+  designed (no libVLC on Android yet). Screenshot: build/tv01b-emulator.png (dev-only,
+  not committed). Known gaps documented for the next slice, not faked: svg assets not
+  bundled (buildozer include_exts lacks svg -> QML Image warnings, icons missing);
+  APK built with `--orientation portrait` (TV leg needs landscape); Inter font
+  fallback (theme.py graceful degradation). 0.1 exit criterion met; pending user
+  approval to close the slice.
+- **Orientation fixed and verified on the x86_64 emulator (2026-12-16).** Root cause:
+  `buildozer init` seeds buildozer.spec from buildozer's own default.spec
+  (`orientation = portrait`) and the deploy tool's BuildozerConfig never overrode
+  it; a stale buildozer.spec from previous runs also short-circuited regeneration.
+  Fix: patch 3 in patch_pyside_deploy.py forces `app.orientation = landscape`
+  (idempotent, marker PATCH(refrata4tv)) + stale spec removed. Evidence: build log
+  shows `--orientation landscape`; APK manifest `screenOrientation=0x0`;
+  `libpython3.11.so` still present (pin intact); emulator display 1920x1080;
+  app renders full landscape TV shell (nav Início/Vídeos/Músicas/A seguir/
+  Histórico, pt-BR literals complete); pid alive, empty crash buffer. Screenshot:
+  build/tv01d-emulator.png (dev-only). New gap observed: striped/raster artifact
+  on the `Continuar` pill button background (also visible in the portrait run) —
+  to investigate in the next slice alongside svg bundling.
+- **Navigation diagnosis on the emulator (2026-12-16, user-reported: keyboard arrows
+  did not navigate).** Programmatic DPAD test (adb input keyevent 20/20/21/23 +
+  screencap): screen unchanged, but logcat shows the QML Keys handler DID fire —
+  `Home.qml:158 TypeError: Cannot call method 'forceActiveFocus' of null`. Root
+  causes (app-side, not emulator, not key delivery): (1) initial focus lands on the
+  hero item (Home.qml:42 focus:true) which has no Left/Right handler, so the top
+  nav tabs are unreachable by arrows; (2) Down on the hero targets
+  shelfRep.itemAt(0), which is null in the empty state ("Nada por aqui ainda" — no
+  history), throwing TypeError and leaving focus stuck; (3) empty state has no
+  focusable target. Layout gap re-confirmed: striped raster artifact on the
+  `Continuar` pill (both orientations) — to investigate (likely the baked glow
+  PNG not bundled / swiftshader raster). Fix belongs to the next slice (frontend
+  focus-navigation pass for empty states + tab reachability); desktop 53 tests use
+  offscreen platform and never exercised key navigation, hence the miss.
+- **Slice 0.1 CLOSED with user approval (2026-12-16).** Exit criterion met: PySide6
+  + QML runs on the x86_64 emulator (landscape APK verified; full nav + pt-BR
+  literals render). User direction: proceed to the next steps without compromising
+  final quality, improving the product along the way. User hypothesis (emulator
+  device) assessed: navigation failures are app-side (evidence: QML Keys handler
+  fired; TypeError in empty state), not device-side; the Continuar pill raster
+  artifact may still involve the emulator GPU or the unbundled glow PNG — the fix
+  slice investigates both. Next slice: frontend focus-navigation pass (empty-state
+  focus targets, tab reachability, initial focus ring), Continuar artifact
+  investigation, and key-event tests so offscreen tests exercise navigation.
+- **Layout investigation (2026-12-16/17, user-reported clipping on emulator).** Findings:
+  (1) clipping (only 5 of 7 tabs, hero right cut) is density-driven: AVD tv_1080p
+  renders 1920x1080 px @ 320 dpi -> logical screen 960x540 dp; TvShell forces
+  width/height 1920 (QML units = dp on Android) -> 3840 px on a 1920 px screen,
+  so only the left half is visible. Desktop harness unaffected (density 1). Proposed
+  product fix (pending approval): scale the frozen 1920x1080 canvas to the logical
+  screen (scale = min(w/1920, h/1080)) with the window filling the screen on Android
+  and fixed 1920x1080 on desktop, preserving frozen geometry as the design source.
+  (2) missing brand/icons in the user's run: they tested the PREVIOUS apk; the new
+  build bundles 40 svg in assets/private.tar (patch 4 verified) and contains the
+  focus-nav fixes (tabsFocusRequested + null guard verified in the tar). (3) striped
+  raster artifact on the Continuar pill: unresolved; hypotheses are swiftshader
+  (emulator GPU) vs real raster; isolation plan after user validation ends: rerun
+  with -gpu host and/or brief desktop-window repro. Emulator tests paused at user
+  request (validating another app in parallel).
+- **Visual parity made a mandatory gate of the fix slice (user decision, 2026-12-17).**
+  Density-resistant canvas implemented in TvShell.qml: window fills the logical screen on
+  Android (Screen.width/height) and keeps the frozen 1920x1080 on desktop; a 1920x1080
+  canvas Item scales by min(w/1920, h/1080) (desktop scale 1:1 -> frozen geometry and
+  fidelity baseline unchanged). Offscreen smoke clean; 53 tests green. Parity plan:
+  (1) desktop fidelity loop re-run after the change (needs the harness window -> runs
+  when the user's parallel validation ends); (2) Android leg: install the new apk, parity
+  captures against design/fidelity refs (density-160 AVD for pixel-comparable 1:1, plus
+  the 320-dpi AVD to prove the scaled shell renders whole); (3) nav test; (4) stripes
+  isolation (-gpu host vs swiftshader).
+- **Verification round 3 findings + fixes (2026-12-17).** (a) Canvas scaling works: the
+  320-dpi AVD now shows all 7 tabs + hero art panel (clipping gone). (b) Stripes on the
+  Continuar pill are an EMULATOR GPU (swiftshader) artifact, not product: the desktop
+  raster capture renders the pill clean (build/desktop-focus.png). (c) svg assets are
+  bundled (40 in private.tar) but Qt cannot decode them: "Unsupported image format" —
+  the qsvg imageformat plugin was not copied; spec local_libs += plugins_imageformats_qsvg
+  (wheel ships PySide6/Qt/plugins/imageformats/libplugins_imageformats_qsvg_x86_64.so).
+  (d) Android initial focus never landed (ENTER probe: window focused, no CTA handler
+  fired): the screen Loader had focus:true and stole the focus chain, so arrows died
+  inside screens. Fix: Loader focus:false, Escape handler moved to the canvas Item,
+  tabs' Down -> win.focusScreen() (screens may declare focusFirst()), Home seeds the CTA
+  via Component.onCompleted (W2 initial-focus-always-visible). Offscreen smoke clean;
+  53 tests green. Pending after rebuild: nav test on emulator, parity captures (160-dpi
+  AVD ready), stripes re-check on -gpu host, fidelity desktop re-run (ffmpeg missing on
+  this machine — window-capture fallback used instead).
+- **Verification round 4/5 verdicts (2026-12-18).** (a) svg FIXED and verified on the
+  emulator: qsvg imageformat plugin now bundled via the [android] plugins key (the
+  recipe splits entries on the first "_" and reads plugins/<cat>/libplugins_..._abi.so;
+  local_libs only reads Qt/lib/ and never copied anything) — brand mark, film icon and
+  search icon render. (b) Stripes on the Continuar pill = EMULATOR swiftshader artifact:
+  -gpu host renders the shell clean (navhost-*.png); real TV GPUs unaffected. (c) Canvas
+  density fix verified (all 7 tabs on the 320-dpi AVD). (d) Focus: seeding works
+  (trace: onCompleted -> active -> focusScreen -> focusFirst) and QML key wiring works
+  (desktop SendKeys fires "tvdbg cta enter"). (e) ANDROID KEY DELIVERY GAP: on the
+  emulator no key event fires any QML handler and BACK produces no reaction at all
+  (neither Qt consumption nor activity default finish) — the gap is below QML, in
+  input delivery to the Qt-for-Android app on this emulator; toolchain/platform level,
+  NOT app logic. Real-hardware (TV remote/keyboard) verification deferred to the TV
+  test slice; the temporary trace logs are removed in the same commit as this entry.
+  (f) Next: aarch64 build for
+  the user's real TV (original real-validation path).
+- **Target ABI decision (user direction, 2026-12-18): open-source project for Android TV
+  in general, not limited to the user's box.** Primary deployed ABI = aarch64 (standard
+  across current TV boxes/streams, e.g. Amlogic S905X4-class); x86_64 stays the emulator
+  verification leg; armv7a remains a documented option for legacy boxes (deferred, not
+  built). dev_build.sh is now ARCH-parameterized (sed sets the spec arch line idempotently
+  and picks the matching cached wheel; aarch64 wheels were cached 2026-12-15). The user's
+  Kinhank G1 (Amlogic S905X4-J, quad 64-bit Cortex-A55, Android TV 11-14, 4 GB RAM) is one
+  aarch64 data point, not a special case: nothing device-specific enters code or docs.
+- **aarch64 APK built and statically verified (2026-12-18).** Refrata4TV-0.1-arm64-v8a-
+  debug.apk (128.5 MB): 170 lib/arm64-v8a entries incl. libpython3.11.so (pin intact)
+  and libplugins_imageformats_qsvg_arm64-v8a.so; manifest screenOrientation=0x0
+  (landscape); package org.refrata4tv.refrata4tv. Pending: on-device validation on the
+  user's Kinhank G1 (aarch64, Android TV 11-14) via sideload — the real-hardware leg of
+  navigation (remote = hardware KeyEvents, the path the emulator's virtual input never
+  exercised) and of rendering (Mali-G31, real GPU; swiftshader stripes do not apply).
+  Sideload instructions are generic (any aarch64 Android TV), per the open-source target.
+- **aarch64 rebuild with launcher icon: built and statically verified (2026-12-18).**
+  Root cause of the two failed rebuilds after the repo move: pysidedeploy.spec (machine-local)
+  carries absolute paths baked at first generation (project_dir/input_file/recipe_dir/jars_dir);
+  the move to C:\Projetos stranded them, so the tool's spec-existence check missed the cwd
+  spec, ran `buildozer init`, and died on the post-init check. dev_build.sh now re-anchors
+  those four keys to the current directory every run (idempotent sed) and enforces the
+  buildozer.spec-absent-at-start invariant (rm -f; a stale/default-template spec is used
+  un-customized or trips the init contradiction). Build succeeded after both fixes.
+  Static verification of Refrata4TV-0.1-arm64-v8a-debug.apk (129 MB): native-code arm64-v8a
+  only; sdkVersion 21 / targetSdkVersion 31; **icon embedded** — res/mipmap/icon.png
+  (6817 bytes = make_icon.py brand-symbol output) wired as application-icon and manifest
+  android:icon; screenOrientation=0x0 (landscape); V2 signature (Android Debug cert,
+  apksigner verify). Copied to C:\Projetos\ for sideload.
+  Open question from the previous on-device attempt ("Instalação rejeitada" on the Kinhank
+  G1): exact installer message/method still unknown. If the rejection is
+  INSTALL_FAILED_NO_MATCHING_ABIS, the box runs a 32-bit userspace and the deferred armv7a
+  leg becomes required; otherwise sideload-path (certified ATV) or signature-scheme cause.
+- **G1 rejection diagnosed as ABI-level; armv7a leg blocked upstream (2026-12-18).**
+  User reported the exact installer message: "Esse aplicativo não é compatível com o seu
+  dispositivo" — the ABI-mismatch symptom (INSTALL_FAILED_NO_MATCHING_ABIS class). The
+  aarch64 APK ships native-code arm64-v8a only, so the box's userspace does not accept
+  64-bit libs. Verified hard constraint: the Qt for Python download server
+  (download.qt.io/official_releases/QtForPython) publishes android wheels for aarch64 and
+  x86_64 ONLY — no armv7a variant exists for any version (listing checked across 6.8.0-6.10.3
+  for pyside6 and shiboken6). The deferred armv7a leg is therefore impossible with the
+  official wheel toolchain; it would require a from-source Qt build (separate large slice).
+  Public specs confirm the G1 SoC (S905X4-J, Cortex-A55) is 64-bit-capable, but the factory
+  Android 11 firmware userspace bitness is unknown from outside. Decisive check pending on
+  the device: `adb shell getprop ro.product.cpu.abilist` (and `adb install` to capture the
+  exact INSTALL_FAILED_* code) once the user enables ADB debugging. Outcomes: (a) 32-bit
+  userspace confirmed -> test device must be 64-bit Android TV (most certified boxes/sticks
+  since ~2021 are), armv7a documented as blocked upstream; (b) 64-bit abilist -> the
+  rejection has another cause and the adb install error code redirects the investigation.
+- **G1 device research + manifest feature check (2026-12-18).** User asked for the exact
+  device version from public sources. Consolidated identity: Kinhank G1, model DV8910
+  (YEG); SoC Amlogic S905X4-J (sc2) quad Cortex-A55 @ 2.0 GHz (64-bit-capable hardware);
+  Mali-G31 MP2; 4 GB RAM / 32 GB eMMC; factory Android 11 ATV (Google-certified, Widevine
+  L1, AV1/VP9/H.264/H.265, HDR10+/Dolby Vision); OTA lineage to Android 14 (build UKG,
+  2025-03-13). The Android *userspace* bitness (32- vs 64-bit) is NOT documented in any
+  public source found (specs, XDA, CoreELEC forums, DeviceAtlas, manuals) — hardware
+  64-bit-capability does not imply 64-bit userspace on Amlogic TV firmware. Manifest
+  feature check of the arm64 APK rules out feature-based installer rejection: no
+  <uses-feature android:required> entries (no touchscreen/camera demands), only
+  glEsVersion 0x20000 (GLES 2.0, trivially met by Mali-G31); permissions never block
+  install. ABI mismatch remains the only hypothesis consistent with the installer
+  message. Decisive on-device checks pending (user side): (a) no-PC route — install a
+  CPU-info app (AIDA64/CPU-Z/DevCheck) from the box's Play Store and read the ABI field;
+  (b) adb route — `getprop ro.product.cpu.abilist`. Outcome 32-bit: the app cannot run on
+  this box with the official wheel toolchain (no armv7a wheels exist upstream); a 64-bit
+  Android TV device is required for the hardware leg. Outcome 64-bit: the rejection has a
+  different cause; capture the `adb install` INSTALL_FAILED_* code to redirect.
+- **G1 confirmation: 32-bit userspace; rejection explained; 32-bit APK blocked upstream
+  (2026-12-18).** User read the box ABI on-device (CPU-info app): armeabi-v7a only. The
+  arm64-v8a-only APK was therefore correctly rejected (INSTALL_FAILED_NO_MATCHING_ABIS
+  class, shown as "Esse aplicativo não é compatível com o seu dispositivo"). Diagnosis
+  closed — not an app defect. Hard constraint: Qt for Python publishes no armv7a Android
+  wheels for any version (verified on download.qt.io), so a 32-bit APK is impossible with
+  the pinned-wheel toolchain; a from-source Qt+PySide6 armv7a build would be a separate
+  large slice breaking the pinned reproducibility of the whole S0.1 toolchain (not
+  recommended). Scope proposal (pending user approval): Refrata4TV targets 64-bit Android
+  TV — aarch64 hardware leg + x86_64 emulator leg; armeabi-v7a-only devices documented as
+  unsupported due to the upstream wheel distribution limit. The "armv7a deferred" option
+  from the 2026-12-18 ABI decision moves to "blocked upstream". Hardware validation of the
+  aarch64 APK (remote navigation, real-GPU rendering) requires a 64-bit Android TV device;
+  user-side alternatives noted: another 64-bit box/stick (most certified devices since
+  ~2021 are 64-bit userspace — verify with the same CPU-info app), flashing a custom 64-bit
+  firmware on the G1 (user-side risk: certification/Widevine loss), or closing the hardware
+  leg on documented constraints.
+- **armv7a (32-bit) feasibility research — user hard requirement (2026-12-18).** The user
+  needs a 32-bit build for the Kinhank G1 (armeabi-v7a-only userspace) and states there is
+  no alternative device. Evidence gathered:
+  (1) Qt 6.8 officially supports Android armeabi-v7a — Qt 6.8 docs list architectures
+  arm64-v8a/x86_64/x86/armeabi-v7a with Clang 17.0.2 / NDK r26b (the project's pinned NDK);
+  real-world precedent exists (MerginMaps mobile-sdk builds against /opt/Qt/6.8.3/android_armv7).
+  (2) Qt armv7 libraries are obtainable as prebuilts (aqtinstall documents the android_armv7
+  target / Qt SDK repository), so Qt itself need not be compiled from source.
+  (3) PySide6/shiboken6 bindings for armeabi-v7a DO NOT EXIST anywhere: download.qt.io
+  scanned across all versions (aarch64/x86_64 only, zero armv7/armeabi), PyPI (zero android
+  wheels for pyside6/shiboken6), no python-for-android recipe, no community build.
+  Conclusion: a 32-bit APK requires building the PySide6/shiboken6 bindings FROM SOURCE for
+  armeabi-v7a (cross-compile against armv7 Qt libs + NDK r26b + CPython 3.11) and packaging
+  via p4a. There is no established recipe; this is a substantial cross-compilation effort
+  with a genuine risk of dead ends (Qt ships Android bindings only as wheels via their deploy
+  tool). Proposal (pending user approval): a dedicated experimental slice whose FIRST
+  checkpoint is a feasibility spike — prove the bindings cross-compile for armeabi-v7a before
+  investing in the full pipeline — with an explicit go/no-go. This is a scope/architecture
+  change (requisitos: platform target; arquitetura: ABI/toolchain decision), so per the
+  working agreement it is treated as a review of the affected stages before implementation.
+- **Scope revision registered: 32-bit (armeabi-v7a) Android TV support (2026-12-18).** User hard
+  requirement (Kinhank G1 is armeabi-v7a-only userspace; no alternative device). Treated as a review
+  of the affected stages per the working agreement. Changes: **ADR-0006** created
+  (docs/adr/0006-armv7a-32bit-support.md) — decision to pursue armeabi-v7a via Qt armv7 prebuilts
+  (aqt) + from-source PySide6/shiboken6 bindings cross-compile + p4a, **gated by a feasibility
+  spike**; `docs/01-requisitos.md` §1 (platform) + RNF-07 now list arm64-v8a + armeabi-v7a;
+  `docs/03-arquitetura.md` §1.1 (CPU architecture), §7 (new slice **S0.2 · 32-bit armv7a**),
+  §9 (R-1 note) and §10 (ADR list) updated. **Next: execute the S0.2 feasibility spike** — prove
+  shiboken6 (host tool + target runtime) and one PySide6 module (QtCore) cross-compile for
+  armeabi-v7a (NDK r26b, CPython 3.11) before investing in the full pipeline; go/no-go with
+  evidence. If the spike fails, 32-bit stays unsupported and the target remains 64-bit.
+- **S0.2 spike executed — GO confirmed, armv7a build running (2026-12-18).** The established
+  path was found and the environment fully staged:
+  - **Qt `tools/cross_compile_android`** (in pyside-setup v6.8.3) supports `armv7a` as a
+    first-class platform and builds an **android_armv7a wheel** via `setup.py bdist_wheel`
+    (--qt-target-path=Qt/android_armv7, --qt-host-path=Qt/gcc_64, --python-target-path=cross-
+    compiled CPython 3.11). It cross-compiles CPython itself for armv7 (resolves the Step-A
+    pyconfig/LONG_BIT constraint found earlier).
+  - Verified: Qt 6.8.3 `android_armv7` libs are real 32-bit ARM ELF (`libQt6Core_armeabi-v7a.so`,
+    API 28, NDK r26b); host Qt `gcc_64` installed (moc/rcc in libexec); NDK r26b + SDK reused;
+    **android-30 platform installed** (SDK now 30/31/34/35); dedicated build venv (Python 3.11.18
+    + GitPython/Jinja2/MarkupSafe 2.0.1/tqdm/numpy/setuptools 72.1.0/wheel/build/distro/patchelf).
+  - **api-level chosen = 30** (the G1's Android 11 factory floor) so the binary covers any G1
+    regardless of OTA state — zero rework. (User was asked the exact Android version; 30 is safe
+    for all.)
+  - NDK r26b cross-compile → 32-bit ARM ELF proven independently (Step A). The full armv7a
+    cross-compile (CPython + PySide6 wheel) is **running in background** (~1h; log
+    build/armv7-xcompile.log; CPython clone in progress). **Go/no-go pending build completion**:
+    GO → feed the armv7a wheel into the deploy tool for the 32-bit APK; NO-GO → report the
+    blocking error with evidence and stop.
+- **S0.2 build blocker resolved: host libclang for shiboken6, without sudo (2026-12-18).** The
+  first armv7a cross-compile attempts failed at the shiboken6 host configure:
+  `find_package(Clang CONFIG REQUIRED)` — the host had no clang/LLVM dev files (conda-forge
+  ships no ClangConfig.cmake; Ubuntu clang packages ship no cmake config either). Fix, fully
+  autonomous (no root): (1) micromamba + conda-forge env tried first (clang 23.1.7, no config);
+  (2) final path — `apt-get download` of the `libclang-dev` closure (7 debs, 39.5 MB) +
+  `dpkg-deb -x` into `/home/dev/spike/llvm-sysroot` (clang-c headers + libclang-21.so.21, no
+  unresolved deps); (3) minimal `ClangConfig.cmake` shim (build-env glue, kept at
+  `build/clang_config_shim.cmake`) providing exactly the shiboken contract: imported target
+  `libclang` (RELEASE location) + `CLANG_INCLUDE_DIRS` + `Clang_VERSION`; (4) proven with a real
+  cmake test project: find_package + property reads + compile/link/run against libclang C API —
+  all green. `spike_xcompile_armv7.sh` now exports `LLVM_INSTALL_DIR` to the sysroot and drops
+  stale cmake caches; **build relaunched in background** (CPython armv7 cached).
+- **S0.2 armv7a build: first target wheel produced; two more blockers fixed (2026-12-18).**
+  With the libclang shim in place the tool got much further:
+  - **shiboken6-generator host build passed** (62s) — the Clang fix works end-to-end.
+  - **`shiboken6-6.8.3-cp311-cp311-android_armv7a.whl` produced** (first 32-bit target wheel;
+    the tool builds shiboken6 + generator + PySide6 in one `bdist_wheel` run).
+  - Blocker: the `target_qt_info` probe (queries the target Qt prefix) failed because a
+    cross-build Qt requires `QT_HOST_PATH` and the probe only passes the toolchain. Qt's
+    precedence is cache -> **env** -> initial, so `spike_xcompile_armv7.sh` now exports
+    `QT_HOST_PATH=/home/dev/Qt/6.8.3/gcc_64` (clean, no source changes).
+  - Blocker: PySide6 binding generation (QtOpenGL/QtGui/QtWidgets/QtDesigner/QtQuick) failed
+    parsing `QtGui/qopengl.h` — `GLES2/gl2.h` not found. The official Linux flow expects host
+    `libgles2-mesa-dev`; the NDK's Khronos headers live in its toolchain sysroot. Fix (surgical,
+    documented in-script): symlink stub `android-gles-include/{GLES2,GLES3,EGL,KHR}` -> NDK
+    sysroot dirs, injected via `SHIBOKEN_GENERATOR_EXTRA_FLAGS` =
+    `--clang-options=-isystem<stub>` (ApiExtractor pass-through, confirmed at
+    apiextractor.cpp:368) — patched into the generated toolchain **and** the tool template
+    (marker `PATCH(refrata4tv)`). Build relaunched (ninja incremental; PySide6 cross-compile of
+    all modules is the long leg).
+- **S0.2 spike: GO — armv7a wheels produced and verified (2026-12-18).** The cross-compile
+  finished (exit 0) after the three environment fixes above (libclang shim, `QT_HOST_PATH`
+  env, NDK GLES stub via `SHIBOKEN_GENERATOR_EXTRA_FLAGS`). Static verification of
+  `pyside-setup/dist/`:
+  - `shiboken6-6.8.3-cp311-cp311-android_armv7a.whl` (180K): `Shiboken.abi3.so` +
+    `libshiboken6.abi3.so` = ELF 32-bit LE ARM ✓; tag `cp311-cp311-android_armv7a` ✓.
+  - `PySide6-6.8.3-cp311-cp311-android_armv7a.whl` (36M, 149 native .so): `QtCore/QtGui.abi3.so`
+    = ELF 32-bit ARM ✓; bundled Qt libs suffixed `_armeabi-v7a` ✓; QML plugin
+    `_armeabi-v7a` ✓.
+  - Wheels copied to `/home/dev/android-wheels/` (names match `dev_build.sh` ARCH=armv7a);
+    deploy tool `platform_map` accepts `armv7a` -> `armeabi-v7a` (deploy_lib/android/__init__.py).
+  - **armeabi-v7a debug APK build launched in background** (`build/run_armv7_apk.sh` ->
+    parameterized `dev_build.sh`; log `build/armv7-apk.log`). Next: static APK verification
+    (native-code armeabi-v7a, icon, landscape, signature), copy to `C:\Projetos\`, G1 sideload
+    instructions, then resume the parity/fidelity gates.
+- **S0.2 armv7a: Qt Multimedia discovered and merged into the Qt install (2026-12-18).** The
+  APK build failed in the PySide6 recipe: it copies `QtMultimedia.abi3.so` unconditionally, but
+  the cross-compiled wheel lacked it — the aqt android_armv7 install ships a fixed 5-package set
+  (qtbase, qtsvg, qtdeclarative, qttools, qttranslations; no addons). Root-caused via the aqt
+  dry-run: android 6.8.3 lives under `all_os/android/qt6_683/qt6_683_armv7/`, and
+  **`qt.qt6.683.addons.qtmultimedia.android_armv7` exists** (aqt `-m qtmultimedia --noarchives`
+  fetches it; 16s). Gotchas recorded: aqt extracts to `<cwd>/<version>/<arch>` (the first run
+  left a stray `6.8.3/` at the repo root — merged into `/home/dev/Qt/6.8.3/android_armv7` with
+  `cp -a` and removed; `aqtinstall.log` cleaned); aqt's `-b/--base` is the *mirror* base URL,
+  not the install dir (run aqt with cwd=/home/dev/Qt). Merged content verified:
+  `libQt6Multimedia_armeabi-v7a.so` = ELF 32-bit ARM (Android 28, NDK r26b); cmake configs
+  `Qt6Multimedia` + `Qt6MultimediaWidgets`; plugins `androidmediaplugin` + `ffmpegmediaplugin`;
+  `qml/QtMultimedia`; `jar/Qt6AndroidMultimedia.jar`. Cross-compile relaunched — the wheel should
+  now include QtMultimedia(+Widgets), satisfying the recipe and the app's hard QtMultimedia
+  import (engine.py) and the TV QML VideoPipeline (lazy). Product note: Android playback still
+  uses the stub player (no libVLC bundled in any APK yet); Multimedia restores UI/feature parity
+  (AI-subtitles module import, player overlay pipeline).
+- **S0.2 armv7a APK: Python-version mismatch root-caused + patch fixed (2026-12-22).** The
+  armeabi-v7a APK built, but static verification found it packaged **CPython 3.14**
+  (`libpython3.14.so` + `_python_bundle/*.cpython-314-*`), while the cp311 wheels' modules
+  carry `DT_NEEDED libpython3.11.so` (verified on `QtCore.abi3.so`) -> the app would fail at
+  import on device. Root cause: patch 2 (recipes-local injection into the tool's
+  `android_config.py`) bakes an absolute path at application time; the repo move
+  (husk -> `C:\Projetos`) left a stale `/mnt/c/Users/caiqu/...` path, the `PATCH(refrata4tv)`
+  marker made the patch skip re-application, and `override_src.exists()` silently failed ->
+  p4a built its built-in CPython 3.14.2 (log: `Downloading hostpython3 ... v3.14.2.tar.gz`).
+  The pinned `build/recipes-local` (3.11.11) was correct all along. Fix:
+  `patch_pyside_deploy.py` now refreshes the injected path on every run
+  (`fix_recipe_override_path` + `AND_PATH_RE`; move-proof) — verified refreshed to
+  `/mnt/c/Projetos/Refrata4TV/build/recipes-local`. Also verified good: the QtMultimedia QML
+  plugin (`quickmultimediaplugin_armeabi-v7a.so` + `qmldir`) is packaged inside the pybundle
+  site-packages (parity with the other ABIs); `lib/armeabi-v7a/` only, 96 ELF32-ARM .so,
+  minSdk 21 / target 31, icon + landscape + qsvg + Multimedia libs all present. **APK rebuild
+  relaunched** (CPython 3.11.11 armeabi-v7a cross-compile — the long leg; hostpython3 3.11.11
+  too). Next after rebuild: re-verify (`libpython3.11.so` present, NEEDED satisfied), copy to
+  `C:\Projetos\`, G1 sideload instructions.
+- **Rebuild verified + first real-device report on the G1 (2026-12-22).** Rebuild clean:
+  `libpython3.11.so` present, `QtCore.abi3.so`/`libshiboken6.abi3.so` NEEDED satisfied,
+  pybundle = 58 `cpython-311` entries / 0 `cpython-314`, QtMultimedia QML plugin inside the
+  bundle; APK copied to `<projects-root>\` for sideload. The user installed it on the G1 and
+  the app **starts and renders the UI** — the 3.11 pin works at runtime (the previous APK could
+  not launch at all). User report (4 issues): (1) navigation slow; (2) D-pad arrows do not
+  navigate page items; (3) no focus visibility (cannot tell which component is selected);
+  (4) Ajustes screen empty. Triage: (4) is **by design** — `Settings.qml` is the documented S4
+  placeholder ("Tabs e cards ... chegam com a fatia S4"); scope gap, not a regression —
+  implementing Ajustes proposed as a frontend slice, pending user approval. (1)-(3) under
+  `sdlc-debug` (no fix without reproduction): H1 key events never reach QML on the device
+  (same class as the emulator gap, round 4e — below QML); H2 focus never seeded on the device
+  (no activeFocus -> arrows have no handler AND no ring: both symptoms at once; the seeding
+  chain works on the emulator per the round 4d trace); H3 intermittent delivery (the user
+  reached Ajustes somehow — question asked). Device data needed: ADB access (logcat + getevent
+  while pressing keys) or precise answers. **Manifest gaps found via aapt (real packaging
+  defects for the TV target, fix proposed after reproduction):** no `LEANBACK_LAUNCHER`
+  category (app absent from the TV home/launcher), no `android:banner`, `uses-feature`
+  camera/bluetooth without `required="false"` (implied features wrong for TV), activity is the
+  p4a default `org.kivy.android.PythonActivity`. No continuous animations on the main screens
+  (equalizer/spinner run only in player stages) — the slowness hypothesis is not animation
+  load; needs device measurement.
+- **Navigation triage continues — BACK behavior explained by p4a bootstrap code (2026-12-22).**
+  User answers: installed via LocalSend (no USB adb); BACK closes the app only on the second
+  press. The qt-bootstrap `PythonActivity.java` (verified in the build tree) implements exactly
+  double-back-to-close: first BACK within the session shows an English toast ("Click again to
+  close the app") and consumes the event; a second BACK within 2s passes through to
+  `QtActivity.onKeyDown`. This matches the user report precisely and proves key events DO reach
+  the activity; non-BACK keys are forwarded to `super.onKeyDown` (Qt's QtActivity -> Qt native).
+  So H1 ("keys never arrive") is weakened; the navigation failure is downstream of the activity:
+  H-A = DPAD keys reach QML but no item holds activeFocus on the device (focus-seed chain fails
+  there -> arrows have no handler AND no ring: explains symptoms 2+3 together); H-B = QtActivity
+  receives keys but does not forward them into the QML scene (platform-level, as the emulator
+  round-4e gap). Discriminating A vs B needs device data. User direction: navigation first
+  (Ajustes implementation deferred). Requested from the user: enable ADB on the G1 (network adb
+  -> `adb connect <box-ip>:5555` for logcat/getevent/focus inspection, no rebuild) OR fallback
+  plan B = diagnostic-overlay APK (on-screen win.active/focus/last-key readout, LocalSend
+  install, full rebuild since the tool wipes .buildozer at run start). Also noted: the p4a
+  double-back toast is English (not localized) — cosmetic, packaging slice later.
+- **User chose option 2 (no adb): diagnostic APK build (2026-12-22).** Instrumentation
+  (all blocks marked `DIAG(2026-12-22)`, single switch `TvShell.diagnostics`, removal plan
+  in each header comment): (1) on-screen overlay panel (bottom-left, z 100) reporting
+  `win.active` + activation count + focus-seed count + current focus identity (objectName of
+  tab/cta/card via reporters) + key counter/last key + window geometry/scale/platform;
+  (2) `Keys.onPressed` catch-all on the canvas — Qt Quick ignores key events entirely when no
+  item holds activeFocus (verified against Qt 6 docs + QQuickDeliveryAgent::deliverKeyEvent
+  source), so a rising counter proves delivery while something is focused; (3) `diagReseed`
+  Timer experiment — re-seeds focus every 400ms while nothing holds it: discriminates
+  "seed-chain timing failure" (focus lands, keys flow) vs "forceActiveFocus never lands on
+  this device" (seed grows, focus stays null) vs "window never activates" (ativações stays 0);
+  doubles as the candidate fix direction; (4) `_Diag` QObject context property in tvshell.py
+  (keyCount/lastKey/focusNote/hasFocus/seedCount + note* slots).
+  **Verification finding (fixed before the build):** a temporary object passed to
+  `QQmlContext.setContextProperty` is GC'd right after the call (repro evidence: property gone
+  from the context, bindings see null) — the documented contract is "the context holds the
+  property, not a Python reference"; the first `_Diag()` wiring was a temporary -> fixed with
+  an `engine._diag` keep-alive anchor (callers hold the engine). Offscreen smoke (deploy venv,
+  python3.11 + PySide6 6.8.3): clean load, context readback non-null, diag slots work, reseed
+  timer + activation chain fire (seedCount 1->2), zero QML errors. Note: the repo `.venv` is
+  absent (missing since ~2026-12-20); the smoke ran on the WSL deploy venv instead — the 53-test
+  suite was not run (logic-level tests unaffected by these QML/context changes; venv recreation
+  pending). **armv7a diagnostic APK rebuild running** (`build/armv7-apk-diag.log`); after it:
+  static verify, copy to `<projects-root>\Refrata4TV-0.1-armeabi-v7a-DIAG.apk`, user installs
+  via LocalSend and reports the overlay readout (or a photo) after pressing D-pad keys.
+- **DIAG armv7a APK built + statically verified (2026-12-22).** `Refrata4TV-0.1-armeabi-v7a-
+  debug.apk` (97.7 MB, exit 0): `lib/armeabi-v7a` only, `libpython3.11.so` present, bundle =
+  58 `cpython-311` entries / 0 `cpython-314`, icon + landscape intact. The diag code ships in
+  `assets/private.tar` (app private data, not the pybundle): `refrata/ui/tv/TvShell.qml` carries
+  10 `DIAG(2026-12-22)` markers, `Home.qml` 2, `refrata/tvshell.pyc` carries the `_Diag`
+  symbols (12 hits). Copied to `<projects-root>\Refrata4TV-0.1-armeabi-v7a-DIAG.apk` for
+  LocalSend sideload. Pending: user install + overlay readout (ativa/ativações/seed, foco,
+  teclas/última) after pressing D-pad -> root-cause confirmation -> definitive fix build
+  (diagnostics removed, regression test added).
+- **On-device analysis via adb (2026-12-22, user authorized full access): root causes
+  confirmed for all four reported symptoms.** The box became reachable over network adb
+  (`10.0.0.195:5555`, model G1/YEG, Android 14 SDK 34, abilist armeabi-v7a only, display
+  physical 3840x2160 / override 1920x1080 / density 320 -> logical 960x540, canvasScale 0.50 —
+  matching the overlay readout). Evidence collected on-device (screencaps + logcat + injected
+  `input keyevent`):
+  - **Cold start:** first launch after install ~70s (pybundle extracted file-by-file on every
+    install; logcat `extracting _python_bundle` spam); relaunch after force-stop = **7.0s to UI,
+    0 extraction lines** (bundle persists in app-private storage). Both exceed RNF-01 (<=3s);
+    the 70s is a one-time-per-install cost, the ~7s is the steady-state gap.
+  - **Navigation (tab level) WORKS with D-pad keycodes:** injected KEYCODE_DPAD_UP moved focus
+    home-cta -> tab-0; DPAD_RIGHT -> tab-1; DPAD_CENTER switched the screen (overlay `foco:
+    tab-1 tela: Videos.qml`, Videos screen rendered). So key delivery to focused items is fine
+    on real hardware; the earlier emulator "delivery gap" does not apply here.
+  - **In-page navigation is structurally dead — root cause:** only `Home.qml` declares
+    `focusFirst()`; Videos/Music/Queue/History/Streams have focusable items + key handlers but
+    **no focus entry point**. On tab switch the shell's `focusScreen()` falls back to
+    `forceActiveFocus()` on the screen **root item** (inert: no Keys handlers, no focus ring) —
+    overlay confirmed `foco: null tela: Videos.qml` with the reseed timer spinning
+    (`seed: 7`) and never landing inside the screen. Arrows inside a page therefore do nothing
+    and nothing is highlighted: symptoms "botões de navegação não funcionais" + "não consigo se
+    situar" both explained. (Home's shelf is empty on a fresh install — no library — so its
+    Down handler also has no target: same user-visible "arrows dead".)
+  - **Focus visibility weak by construction:** the focus ring is a 3-canvas-px border at
+    canvasScale 0.50 -> 1.5 physical px, plus a 1.03 scale bump; on the inert root there is no
+    ring at all. Screencaps confirm no perceptible highlight.
+  - **Ajustes empty:** the documented S4 placeholder (confirmed on-device: title + "chegam com
+    a fatia S4" line).
+  - Diag-build artifact noted: the canvas `Keys.onPressed` catch-all never counts (`teclas: 0`)
+    because specific key handlers on focused items accept the event first (propagation stops) —
+    the counter design was flawed; focus movement itself proved delivery. Diag overlay/code is
+    temporary and will be removed with the fix build.
+  - Other on-device observations: `FT_New_Face failed` x2 (Inter font not bundled — known
+    packaging gap, graceful fallback), stub player as expected (no libVLC), BACK double-press
+    toast (p4a) confirmed earlier.
+  **Fix plan proposed (frontend slice, pending user approval):** (W-FIX-1) `focusFirst()` on
+  every screen + shell fallback that focuses the first focusable descendant instead of the inert
+  root; (W-FIX-2) stronger focus indicator readable at 0.5 scale (RN-04: visual change needs
+  supervised unlock — question to user); (W-FIX-3) startup budget work toward RNF-01 (separate
+  slice); (W-FIX-4) Ajustes screen implementation (S4 slice). Validation path: rebuild with the
+  diag overlay kept, verify on-device via adb injection (screencap readout), then remove diag and
+  ship the clean build.

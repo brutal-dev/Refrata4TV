@@ -13,6 +13,14 @@ Item {
     id: root
 
     signal playRequested(string path)
+    // W2 focus order: top bar -> rows. The CTA is the initial focus (frame 02 hint);
+    // Up hands focus to the tab row (tabRep.itemAt(0)) via the shell.
+    signal tabsFocusRequested()
+
+    // W2: initial focus always visible — frame 02 hint puts it on the hero CTA.
+    // focusFirst() is the entry point the shell uses on Down-from-tabs.
+    function focusFirst() { cta.forceActiveFocus() }
+    Component.onCompleted: cta.forceActiveFocus()
 
     // S2: real data — the history shelf drives hero + row; empty library shows the
     // empty state (frame 20 intent) instead of mock cards.
@@ -150,12 +158,22 @@ Item {
             radius: 28
             color: theme.accent
             focus: true
+            objectName: "home-cta"   // DIAG(2026-12-22): focus identity
+            onActiveFocusChanged:
+                if (typeof diag !== "undefined")
+                    diag.noteFocus(activeFocus ? objectName : "");
             scale: activeFocus ? 1.05 : 1.0
             Behavior on scale { NumberAnimation { duration: 90 } }
             Image { x: 24; y: 18; width: 20; height: 20; source: "assets/play.svg" }
             Text { x: 54; y: 17; text: "Continuar"; color: theme.onAccent; font.pixelSize: 18; font.weight: Font.DemiBold }
             Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
-            Keys.onDownPressed: shelfRep.itemAt(0).forceActiveFocus()
+            Keys.onDownPressed: {
+                // Empty state has no shelf item (frame 20 intent): keep focus on the
+                // CTA instead of throwing TypeError on itemAt(0) === null.
+                var it = shelfRep.itemAt(0);
+                if (it) it.forceActiveFocus();
+            }
+            Keys.onUpPressed: root.tabsFocusRequested()
             Keys.onReturnPressed: root.playRequested(heroRow ? heroRow.path : "")
             Keys.onEnterPressed: root.playRequested(heroRow ? heroRow.path : "")
         }
@@ -179,6 +197,10 @@ Item {
                 id: shelfRep
                 model: root.hist
                 delegate: MediaCard {
+                    objectName: "card-" + index   // DIAG(2026-12-22): focus identity
+                    onActiveFocusChanged:
+                        if (typeof diag !== "undefined")
+                            diag.noteFocus(activeFocus ? objectName : "");
                     title: modelData.title
                     meta: {
                         var i = (typeof library !== "undefined" && library) ? library.info(modelData.path) : {}
