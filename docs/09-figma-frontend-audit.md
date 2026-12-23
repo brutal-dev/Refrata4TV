@@ -83,6 +83,21 @@ is the only visual delta and it is the approved one.
   control); offscreen zoom-crop re-verification shows the rings rendering (white on the CTA,
   accent on the tab). The G1 readout confirmed focus seeding (`foco: home-cta`) and tab
   movement (injected `DPAD_UP` → `tab-0`) work on the hardware remote path.
+- **On-device verification of the ring-fix APK: green (2026-12-23).** Captures
+  (`build/figma_audit/ring-device-03-home-now.png`, `-03-cta-zoom.png`, `-04-tab.png`): the white
+  CTA ring renders (4x zoom crop) and injected `DPAD_UP` moves focus to `tab-0` with the accent
+  ring around the tab while the CTA ring clears. The "no focus visibility" complaint is closed on
+  hardware. The clean (DIAG-free) rebuild was then verified on-device the same way
+  (`ring-clean-01-home.png`, `ring-clean-02-tab.png`): rings render, no overlay on screen.
+- **Design annotations baked into the frozen frames (finding, 2026-12-23).** The frozen captures
+  carry Portuguese design-handoff notes at the canvas bottom (e.g. `03-home-foco.png`: "Estado de
+  foco D-pad na prateleira: anel accent 3px + glow + elevação (scale 1.03 no app). Wrap no fim da
+  linha volta ao primeiro cartão."). These describe implementation intent — they are not product
+  copy. `Home.qml` had mirrored a paraphrase of one such note as a rendered line at (80,1010)
+  ("Foco inicial da tela: CTA do hero (anel accent + glow). D-pad desce para a prateleira."),
+  which reads as stray debug text on the device. The cited node (`23:272`) is absent from
+  `census.json`. Removal is a visual change vs the frozen baseline → supervised decision
+  (RN-04); recommended: drop the line (dev-facing copy, not UI copy) and record the deviation.
 - Deltas recorded, **not changed** (RN-04):
   1. **Glow** — the hints mention a glow; the frozen PNGs show no clearly visible glow. Not
      implemented. Optional supervised follow-up if on-device focus still reads weak.
@@ -166,11 +181,17 @@ units, and the visual enlargement of small targets remains deferred to its own s
 
 ## 8. Open items / next
 
-1. On-device verification of the fix APK (armv7a DIAG build running): focus lands per screen,
-   ring visible at 0.5 scale, D-pad in-page navigation, note icon in the carousel.
-2. Remove every `DIAG(2026-12-22)` block + `_Diag`, clean rebuild, regression test.
-3. W-FIX-3 startup budget toward RNF-01 (separate slice).
-4. W-FIX-4 Ajustes screen (S4 slice) + busca frames 22/23 + History search.
-5. Packaging slice: Inter bundling, manifest gaps (`LEANBACK_LAUNCHER`, banner,
+1. ~~On-device verification of the fix APK~~ **done 2026-12-23**: focus lands per screen, rings
+   visible at 0.5 scale on the G1 (white CTA + accent tab), D-pad in-page navigation works.
+   Note-icon-in-carousel check still pending real media on the device.
+2. ~~Remove every `DIAG(2026-12-22)` block + `_Diag`, clean rebuild, regression test~~
+   **done 2026-12-23** (commit `927fbdb`; clean armv7a APK verified on-device; regression suite
+   `tests/test_tv_focus_model.py`, 65 tests green).
+3. Supervised decision (RN-04): drop the dev-facing focus hint line rendered at (80,1010) in
+   `Home.qml` (see §3 finding) — recommendation: remove.
+4. W-FIX-3 startup budget toward RNF-01 (separate slice).
+5. W-FIX-4 Ajustes screen (S4 slice) + busca frames 22/23 + History search.
+6. Packaging slice: Inter bundling, manifest gaps (`LEANBACK_LAUNCHER`, banner,
    `uses-feature required=false`), p4a toast localization.
-6. Supervised decisions: on-accent ink (frozen flag), focus glow, frame-20 states.
+7. Supervised decisions: on-accent ink (frozen flag), focus glow, frame-20 states,
+   the Home hint-line removal above.

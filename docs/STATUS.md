@@ -1084,5 +1084,15 @@
   Offscreen focus smoke rewritten without `_diag` (`build/spike_focus_smoke.py`): it initially
   reported "nothing holds focus" — root cause was a traversal bug in the smoke itself (the
   per-iteration result clobbered the holder it had just recorded), not in the shell; the seed
-  lands on every tab once the collector takes the deepest holder. Clean armv7a rebuild (DIAG-free)
-  pending the smoke run, then copy to `<projects-root>\` and push `dev`.
+  lands on every tab once the collector takes the deepest holder. The smoke is pathologically
+  slow across the 9p mount and tab 6 (Ajustes) is anonymous by design; it is kept as a dev aid —
+  the gates are on-device + pytest. Clean armv7a rebuild (DIAG-free, 97,744,096 bytes) statically
+  verified (zero DIAG markers in QML, `_Diag` gone from `tvshell.pyc`, 34 `parent.activeFocus`
+  rings, `focusFirst` on all six screens, `note28` in the carousel) and verified on-device:
+  rings render with **no overlay** (`build/figma_audit/ring-clean-01-home.png`,
+  `ring-clean-02-tab.png`); copied to `<projects-root>\Refrata4TV-0.1-armeabi-v7a-clean.apk`.
+  Note: the adb daemon had died mid-session and the G1 dropped off the device list —
+  `adb connect 10.0.0.195:5555` restored it. New finding (audit §3): the frozen frames bake in
+  Portuguese design-handoff notes at the canvas bottom; `Home.qml` mirrored a paraphrase of one
+  as a rendered hint line at (80,1010), which reads as stray debug text on the device — removal
+  is an RN-04 supervised decision (recommendation: remove); user decision pending.
