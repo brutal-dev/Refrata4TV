@@ -1128,3 +1128,21 @@
   (`ring-wfix3-01-home.png`, `ring-wfix3-02-tab.png`). RNF-01 stays PARTIAL: the residual is
   native bootstrap + QML compile, not app logic. APK copied to
   `<projects-root>\Refrata4TV-0.1-armeabi-v7a-clean.apk`.
+- **W-FIX-4a search overlay landed (2026-12-23, commits `1d33800` + `6bc2bca`).** The top-bar
+  lupa is now a 56px focusable button (`top-search`, accent icon + 2px outline while open,
+  reachable by D-pad: last tab RIGHT hands over, lupa LEFT returns, DOWN enters the page);
+  `Search.qml` renders frames 22/23 at frozen geometry (field @(80,140) 1760x64 r32, group
+  headers + 72px rows with thumb/titulo/meta/direita, accent row ring, frame-23 empty state with
+  the 64px accent lupa and centered title/sub). Data: `Library.findByTitle` slot (case/accent
+  folding shared with history; **not** named `search` — `__init__` binds `self.search` to the
+  MediaFilter proxy, so a slot of that name is shadowed and QML calls fail with
+  "'MediaFilter' object is not callable"; locked by `tests/test_library_search.py`).
+  `library.py` no longer hard-imports vlc (optional import + guarded thumbnailer + lazy
+  `FrameRenderer`), so the library scans and searches on devices without libVLC — previously the
+  whole library context was None on the G1. Offscreen smoke (`build/spike_search_smoke.py`,
+  dev-only) is green end to end: field takes focus on open, "zzqxq" shows the frame-23 empty
+  state, a seeded history row shows "Histórico · 1 resultado · Interstellar", Escape closes and
+  re-seeds `home-cta`. Ring-family lock moved 34 → 35 (result-row ring). Suite 71 green; ruff
+  gate scope clean. On-device verification of the overlay rides the next armv7a rebuild; the
+  lupa-reachability fix (`6bc2bca`) may miss that rebuild's pack — static-verify the APK for it
+  and rebuild if absent.
