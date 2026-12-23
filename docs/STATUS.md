@@ -1146,3 +1146,21 @@
   gate scope clean. On-device verification of the overlay rides the next armv7a rebuild; the
   lupa-reachability fix (`6bc2bca`) may miss that rebuild's pack — static-verify the APK for it
   and rebuild if absent.
+- **W-FIX-4b Ajustes screen landed (2026-12-23, commit `de38f13`).** `Settings.qml` replicates
+  frames 09–15 at frozen geometry (eyebrow @(80,150), title @(80,186) 56, sub @(80,262), icon
+  pill tabs @(80,306) h72 gap 12, 2-column cards x80/w1150 + x1280/w560 gap 30 r32, row pitch
+  90, controls right edge cardW−70); geometry extracted via Figma `get_metadata` (frames
+  `12:228`, `71:114`, `71:198`, `71:293`, `71:389`, `71:476`, `71:562`) and curated in
+  `build/wfix4b_geometry.json`. **Policy (user-approved 2026-12-23):** rows without a TV backend
+  (Chromecast, codecs, seek, EQ, subtitle style, metadata/cache, telemetry/updates, storage
+  backup) render frozen with a dimmed (opacity 0.4) non-focusable control + helper
+  "Indisponível nesta versão"; wired rows are `settings.resume`, `settings.hwdec` and the accent
+  swatches (`settings.accent`). D-pad model: pills LEFT/RIGHT, DOWN into the left column; rows
+  vertical per column with LEFT/RIGHT column jump (accent row consumes it for swatches); ring
+  family 35 → 37 (pill + row). QML lessons locked by the smoke: `component` declarations need
+  UpperCamelCase names and cannot be used as `Component{}` ids for inline instantiation; a
+  Repeater delegate's attached `modelData` shadows a same-named property (binding loop) — the
+  row/control components take an explicit `row` property; `Item.data` is read-only (renamed the
+  data accessor to `tabData()`). Offscreen smoke `build/spike_settings_smoke.py` green with zero
+  warnings (seed on active pill, inner tab switch, resume toggle flips `settings.resume`,
+  disabled row inert). Suite 71 green; ruff gate scope clean.
