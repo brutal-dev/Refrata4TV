@@ -190,6 +190,26 @@ def _demo_media() -> list[str]:
     return sorted(os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(DEMO_EXT))
 
 
+def _application_class():
+    """Qt application class for the platform (W-FIX-3 startup budget, 2026-12-23).
+
+    Android runs on ``QGuiApplication``: widgets are not needed there and importing
+    ``QtWidgets`` puts ``libQt6Widgets`` + its plugin registration on the cold-start
+    path (measured steady cold start straddles RNF-01's 3 s; see docs/06-testes.md).
+    Desktop keeps ``QApplication`` — the 2026-12-15 harness finding: with a bare
+    ``QGuiApplication`` the QML context properties evaluated null at binding time.
+    The Android branch is verified on-device with the W-FIX-3 rebuild (focus seed,
+    rings, shelf bindings); revert to ``QApplication`` on Android if it regresses.
+    """
+    if os.environ.get("ANDROID_ROOT") or os.environ.get("ANDROID_ARGUMENT") or os.environ.get("ANDROID_DATA"):
+        from PySide6.QtGui import QGuiApplication
+
+        return QGuiApplication
+    from PySide6.QtWidgets import QApplication
+
+    return QApplication
+
+
 def build(argv=None):
     """Bootstrap the harness (app, settings, theme, player, QML engine, root window).
     Shared by run() and by tools/fidelity.py so both drive the exact same shell."""
@@ -200,7 +220,6 @@ def build(argv=None):
 
     from PySide6.QtCore import QUrl
     from PySide6.QtQml import QQmlApplicationEngine
-    from PySide6.QtWidgets import QApplication
 
     from . import vlcpath
     from .settings import Settings
@@ -208,9 +227,10 @@ def build(argv=None):
 
     vlcpath.configure()   # point python-vlc at a libVLC before anything imports it
 
-    # QApplication (widgets), matching __main__: with a bare QGuiApplication the QML
-    # context properties evaluate null at binding time (verified 2026-12-15).
-    app = QApplication.instance() or QApplication(argv or sys.argv)
+    # App class per platform (W-FIX-3): QGuiApplication on Android (widgets not needed,
+    # QtWidgets off the cold-start path), QApplication on desktop (2026-12-15 finding).
+    app_cls = _application_class()
+    app = app_cls.instance() or app_cls(argv or sys.argv)
     settings = Settings()
     theme = Theme(settings)
 

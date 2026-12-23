@@ -1104,3 +1104,17 @@
   after context teardown): `TvShell.musicStage` (`player.currentPath`) and `Home.hist`
   (`settings.history`) — both guarded. Gates re-run: 65 tests green, ruff gate scope clean,
   compileall clean.
+- **W-FIX-3 startup budget measured + first cut landed (2026-12-23).** New on-device probe
+  (`build/spike_startup_probe.ps1`, dev-only): logcat phase markers (python init / shell setup /
+  last pre-load print) + screencap poll for the first frame. Steady cold start on the G1:
+  **2.62 / 5.21 / 3.94 s** over 3 runs vs RNF-01 ≤3 s — phase split: python init 0.1 s,
+  PySide6 import + shell setup 1.6–3.7 s, QML load + first frame 0.9–2.2 s; the ~70 s first
+  launch is the one-time p4a bundle extraction per install (not a per-start cost). The budget
+  straddles the target on this SoC; attribution recorded in `docs/06-testes.md` (RNF-01 row
+  PARTIAL). First controllable cut: `tvshell._application_class()` — Android now runs on
+  `QGuiApplication`, keeping `QtWidgets` (libQt6Widgets + plugin registration) off the
+  cold-start path; desktop keeps `QApplication` (2026-12-15 finding). Locked by
+  `tests/test_tv_startup.py` (4 tests; suite now 69 green). The Android branch must be
+  re-verified on-device with this slice's rebuild (focus seed, rings, shelf bindings); revert
+  to `QApplication` on Android if it regresses. Unverified lever: QML disk cache (run-as is
+  blocked on the box, `/mnt` ownership) — recorded, not assumed.
