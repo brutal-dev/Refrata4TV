@@ -25,6 +25,9 @@ Item {
                                      "assets/sort-duracao.svg", "assets/sort-tamanho.svg"]
     readonly property var sortHit: [[38, -2, 105, 56], [177, -2, 75, 56], [286, -2, 97, 56], [417, -2, 104, 56]]
 
+    // W-FIX-1 (2026-12-22): focus entry point — first sort chip (top-left control row).
+    function focusFirst() { var it = sortRep.itemAt(0); if (it) it.forceActiveFocus(); }
+
     function fmt(ms) {
         var s = Math.max(0, Math.floor((ms || 0) / 1000))
         var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60
@@ -104,7 +107,7 @@ Item {
             font.pixelSize: 20
         }
         Rectangle { anchors.fill: parent; anchors.margins: -6; radius: 16; color: "transparent"
-                    border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+                    border.width: activeFocus ? 6 : 0; border.color: theme.accent }
     }
 
     // ---- header (9:25/26/27) ----
@@ -130,6 +133,7 @@ Item {
             delegate: Item {
                 required property int index
                 required property var modelData
+                objectName: "sort-" + index   // DIAG(2026-12-22): focus identity
                 x: index === 0 ? 24 : (index === 1 ? 163 : (index === 2 ? 272 : 403))
                 y: 15
                 width: 140; height: 22
@@ -172,7 +176,7 @@ Item {
         focus: true
         Image { x: 24; y: 18; width: 20; height: 20; source: "assets/play.svg" }
         Text { x: 54; y: 17; text: "Reproduzir tudo"; color: theme.onAccent; font.pixelSize: 18; font.weight: Font.Light }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.text }
         Keys.onReturnPressed: root.playListRequested((typeof library !== "undefined" && library !== null) ? library.paths("video") : [], 0)
         Keys.onEnterPressed: root.playListRequested((typeof library !== "undefined" && library !== null) ? library.paths("video") : [], 0)
         Keys.onDownPressed: grid.forceActiveFocus()
@@ -188,7 +192,7 @@ Item {
         focus: true
         Image { x: 24; y: 18; width: 20; height: 20; source: "assets/plus.svg" }
         Text { x: 54; y: 17; text: "Adicionar pasta"; color: theme.text; font.pixelSize: 18 }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
     }
     // view toggle (9:38 @(1115,316) 56x56, icon 24 @(16,16))
     Rectangle {
@@ -199,7 +203,7 @@ Item {
         color: theme.surface2
         focus: true
         Image { x: 16; y: 16; width: 24; height: 24; source: "assets/view-toggle.svg" }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
     }
 
     // ---- card grid (44:295..44:386: x 80/520/960/1400, y 420/740) ----
@@ -214,6 +218,7 @@ Item {
         keyNavigationEnabled: true
         Keys.onUpPressed: sortRep.itemAt(0).forceActiveFocus()
         delegate: VideoCard {
+            objectName: "vid-card-" + index   // DIAG(2026-12-22): focus identity
             title: model.title
             meta: (model.folder ? model.folder + " · " : "") + (model.ext || "").toUpperCase() + (model.size ? "  ·  " + root.fmtSize(model.size) : "")
             dur: root.fmt(model.duration)

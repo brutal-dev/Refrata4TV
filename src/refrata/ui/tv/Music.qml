@@ -32,6 +32,9 @@ Item {
         return parts.length ? parts.join(" · ") : "Escolha uma faixa abaixo"
     }
 
+    // W-FIX-1 (2026-12-22): focus entry point — dock prev (first focusable, declaration order).
+    function focusFirst() { dockPrev.forceActiveFocus(); }
+
     // ---- header (11:129/130/131) ----
     Text { x: 80; y: 150; text: "BIBLIOTECA"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
     Text { x: 80; y: 186; text: "Músicas"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.tvDisplayFont }
@@ -84,13 +87,15 @@ Item {
             }
         }
         Rectangle {   // prev 56 @(1496,38) (46:122), icon 24 @(1512,54)
+            id: dockPrev
+            objectName: "dock-prev"   // DIAG(2026-12-22): focus identity
             x: 1496; y: 38
             width: 56; height: 56
             radius: 28
             color: theme.surface2
             focus: true
             Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/prev.svg" }
-            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: player.previous()
             Keys.onEnterPressed: player.previous()
         }
@@ -108,7 +113,7 @@ Item {
                 focus: true
                 Image { anchors.centerIn: parent; width: 30; height: 30
                         source: player.playing ? "assets/pause36.svg" : "assets/play.svg" }
-                Rectangle { anchors.fill: parent; radius: 36; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
+                Rectangle { anchors.fill: parent; radius: 36; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.text }
                 Keys.onReturnPressed: player.togglePlay()
                 Keys.onEnterPressed: player.togglePlay()
             }
@@ -120,7 +125,7 @@ Item {
             color: theme.surface2
             focus: true
             Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/next.svg" }
-            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: player.next()
             Keys.onEnterPressed: player.next()
         }
@@ -145,6 +150,7 @@ Item {
                 delegate: Item {
                     required property int index
                     required property var modelData
+                    objectName: "cover-" + index   // DIAG(2026-12-22): focus identity
                     width: 190; height: 270
                     focus: true
                     Rectangle {   // cover 190x190 (11:146) + note 40 (32:308)
@@ -156,7 +162,7 @@ Item {
                     }
                     // focus = accent ring + glow (hint 11:164), around the cover
                     Rectangle { anchors.fill: parent; anchors.bottomMargin: 80; radius: 16; color: "transparent"
-                                border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+                                border.width: activeFocus ? 6 : 0; border.color: theme.accent }
                     Text {   // title @(y790) -> dock-relative? shelf-relative: 790-580=210
                         y: 210
                         width: 190

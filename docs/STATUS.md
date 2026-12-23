@@ -1003,3 +1003,44 @@
   slice); (W-FIX-4) Ajustes screen implementation (S4 slice). Validation path: rebuild with the
   diag overlay kept, verify on-device via adb injection (screencap readout), then remove diag and
   ship the clean build.
+- **Fix slice implemented + verified offscreen; armv7a DIAG rebuild running (2026-12-22, user
+  approval "Siga com todos os fix").** (W-FIX-1) `focusFirst()` added to Videos (first sort
+  chip), Music (dock prev), Queue (shuffle), History (first row, else clear), Streams (URL
+  field); the shell `focusScreen()` fallback now focuses the first focusable descendant in
+  declaration order instead of the inert screen root; focus is seeded as soon as a screen loads
+  (`onLoaded` + `Qt.callLater`) and the diag focus state resets on tab change (a destroyed
+  focused item never emits `activeFocusChanged(false)`, so `hasFocus` went stale and the reseed
+  timer stopped). Offscreen smoke over all 7 tabs reports the focus leaf per screen:
+  `home-cta` / `sort-0` / `dock-prev` / `queue-shuffle` / `hist-clear` (empty history) /
+  `streams-url`; Ajustes reports anonymous focus (S4 placeholder has no focusable controls —
+  W-FIX-4). Platform facts recorded while verifying: QML `Item.activeFocus` reads as
+  "self or descendants" in traversals (the report uses a deepest-collector); Repeater delegates
+  are QObject children of the repeater's parent item (reachable via `.children`); Qt names the
+  `ApplicationWindow` content item after the QML file (`QQuickContentItem name='TvShell'`) —
+  internal naming, not app code. (W-FIX-2) all 34 focus rings 3 → 6 canvas px across the 9 tv
+  QML files (3 physical px at canvasScale 0.50 vs the imperceptible 1.5 before); contrast
+  computed by script (`build/contrast_fix2.py`): accent ring 5.42–7.47:1 PASS ≥3:1 on every
+  surface, note glyph 3.04–3.63:1 PASS, white-on-accent CTA ring 2.39:1 = the frozen on-accent
+  flag (not changed — RN-04). (History) `ViewSection.FirstItem` does not exist in Qt 6.8 (the
+  binding failed silently; reproduced in isolation) → `ViewSection.FullString`, one section per
+  day. (Music note) a carousel cover without artwork now shows the traditional beamed-note line
+  art (`note28.svg`, same family as the hero `filmframe.svg`) instead of an empty square; shelf/
+  dock/queue already carried it. **armv7a DIAG APK rebuild launched** (full cross-compile; the
+  tool wipes `.buildozer` at run start).
+- **Figma × frontend end-to-end audit (2026-12-22, user: "utilize todas as skills de
+  ui-ux/figma, para garantir que nada seja ignorado").** Skills: `sdlc-ux-ui`,
+  `sdlc-ux-heuristics`, `sdlc-ux-ui-states`, `sdlc-ux-a11y-check`, `sdlc-frontend` + Figma MCP
+  read-only. Report: `docs/09-figma-frontend-audit.md`. Audit 1 (design side): live Figma
+  (file `wh52BNYV7Z7gChOkzSweRf`, page `03 · Telas`) × frozen baseline — 22 frames sampled
+  pixel-diff 0.000% + MD5 spot-identical → **zero drift; the freeze is still the truth**.
+  Audit 2 (implementation side): offscreen canvas `grabToImage` renders per tab × frozen with
+  the DIAG overlay masked; chrome geometry visually confirmed on 02/05; the mean-error numbers
+  are dominated by non-layout factors (Inter not bundled → fallback glyphs, empty library vs
+  mock content, approved ring) and are documented as such; no layout regression from the W-FIX
+  edits. Findings by severity: sev-3 History search static, Streams recents hardcoded, Ajustes
+  placeholder (planned W-FIX-4); sev-2 frame-20 card states missing, blank empty queue, Inter
+  not bundled, inert top-bar search (S4); sev-1 focus glow not implemented (design hint; frozen
+  PNG shows no clear glow), queue sub raw path, p4a BACK toast English. a11y gates re-computed
+  by script (ring/note/text pass; white-on-accent = frozen flag). Open: on-device verification
+  of the fix APK, DIAG removal + clean build, W-FIX-3, W-FIX-4, packaging slice (Inter,
+  manifest), supervised decisions (on-accent ink, glow, frame-20 states).

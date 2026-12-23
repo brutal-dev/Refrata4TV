@@ -37,6 +37,18 @@ Item {
         return dias[d.getDay()] + ", " + d.getDate() + " de " + meses[d.getMonth()]
     }
 
+    // W-FIX-1 (2026-12-22): focus entry point — first history row (its focused inner rect),
+    // else the clear button (always present).
+    function focusFirst() {
+        var row = histList.itemAtIndex(0);
+        if (row) {
+            for (var i = 0; i < row.children.length; i++) {
+                if (row.children[i].focus) { row.children[i].forceActiveFocus(); return; }
+            }
+        }
+        clearBtn.forceActiveFocus();
+    }
+
     // ---- header (19:263/264/265) ----
     Text { x: 80; y: 150; text: "HISTÓRICO"; color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2 }
     Text { x: 80; y: 186; text: "Assistidos"; color: theme.text; font.pixelSize: 56; font.weight: Font.Light; font.family: theme.tvDisplayFont }
@@ -63,6 +75,7 @@ Item {
     // ---- clear history (52:116 @(1623,190) 217x56) — double confirm lands with the settings slice ----
     Rectangle {
         id: clearBtn
+        objectName: "hist-clear"   // DIAG(2026-12-22): focus identity
         x: 1623; y: 190
         width: 217; height: 56
         radius: 28
@@ -72,7 +85,7 @@ Item {
         focus: true
         Image { x: 24; y: 18; width: 20; height: 20; source: "assets/trash.svg" }
         Text { x: 54; y: 17; text: "Limpar histórico"; color: theme.text; font.pixelSize: 18 }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
     }
 
     // ---- day sections + rows (ListView section on role "day") ----
@@ -88,7 +101,7 @@ Item {
         model: settings.historyAll
 
         section.property: "day"
-        section.criteria: ViewSection.FirstItem
+        section.criteria: ViewSection.FullString   // W-FIX: 6.8 enum has no FirstItem (silent binding failure); FullString = one section per distinct day
         section.delegate: Item {
             width: 1760
             height: 65   // 20 top pad (0 for the first section via the list origin) + 31 label + 14 gap
@@ -104,6 +117,7 @@ Item {
             required property var modelData
             width: 1760; height: 78   // 64 row + 14 gap to the next delegate
             Rectangle {
+                objectName: "hist-row"   // DIAG(2026-12-22): focus identity
                 width: 1760; height: 64
                 radius: 14
                 color: theme.surface
@@ -145,7 +159,7 @@ Item {
                     text: modelData.plays + "×"
                     color: theme.textDim; font.pixelSize: 18
                 }
-                Rectangle { anchors.fill: parent; radius: 14; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+                Rectangle { anchors.fill: parent; radius: 14; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
                 Keys.onReturnPressed: root.playRequested(modelData.path)
                 Keys.onEnterPressed: root.playRequested(modelData.path)
             }

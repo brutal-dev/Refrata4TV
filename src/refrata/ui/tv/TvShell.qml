@@ -90,8 +90,51 @@ Controls.ApplicationWindow {
     function focusScreen() {
         if (typeof diag !== "undefined") diag.noteSeed();   // DIAG(2026-12-22)
         var it = screenLoader.item;
-        if (it && it.focusFirst !== undefined) it.focusFirst();
-        else if (it) it.forceActiveFocus();
+        if (!it) return;
+        if (it.focusFirst !== undefined) {
+            it.focusFirst();
+        } else {
+            // W-FIX-1 (2026-12-22, G1 on-device): a screen without a declared entry point gets
+            // its first focusable descendant (declaration order) — never the screen root: an
+            // inert root swallows the arrows and shows no ring (observed on-device: focus fell
+            // to the root and in-page navigation was dead).
+            var f = firstFocusable(it);
+            if (f) f.forceActiveFocus();
+        }
+        diagReportFocus(canvas);   // DIAG(2026-12-22): overlay shows who actually holds focus
+    }
+
+    function firstFocusable(it) {
+        if (!it) return null;
+        if (it.focus && it.visible && it.enabled && it.width > 0 && it.height > 0) return it;
+        for (var i = 0; i < it.children.length; i++) {
+            var f = firstFocusable(it.children[i]);
+            if (f) return f;
+        }
+        return null;
+    }
+
+    // DIAG(2026-12-22): report the item that actually holds activeFocus anywhere in the
+    // canvas (tabs + screen), so the overlay is truthful for every screen.
+    function diagReportFocus(scope) {
+        if (typeof diag === "undefined") return;
+        var acc = [];
+        collectActiveFocus(scope, 0, acc);
+        var best = null, bestD = -1;
+        for (var i = 0; i < acc.length; i++)
+            if (acc[i].d > bestD) { bestD = acc[i].d; best = acc[i].it; }
+        diag.noteFocus(best ? (best.objectName || "(sem nome)") : "");
+    }
+
+    // Collect every item whose activeFocus is true and report the deepest one. Ancestors of
+    // a focused item can report activeFocus=true (Qt's hasActiveFocus covers descendants),
+    // while the true holder is the leaf — the 2026-12-22 smoke showed both behaviors across
+    // Qt versions, so collect-then-deepest is correct under either reading.
+    function collectActiveFocus(it, depth, acc) {
+        if (!it) return;
+        if (it.activeFocus) acc.push({ it: it, d: depth });
+        for (var i = 0; i < it.children.length; i++)
+            collectActiveFocus(it.children[i], depth + 1, acc);
     }
     // W2: initial focus always visible. On Android the window activation may run after
     // component completion, so the focus chain is never seeded (observed 2026-12-17/18:
@@ -100,6 +143,12 @@ Controls.ApplicationWindow {
         win.diagActivations++;   // DIAG(2026-12-22)
         if (win.active && !win.playerOpen)
             Qt.callLater(function () { win.focusScreen(); });
+    }
+    // DIAG(2026-12-22): a destroyed focused item never emits activeFocusChanged(false), so
+    // hasFocus goes stale on screen switches and the reseed timer stops. Reset on tab change
+    // (the onLoaded seed above re-seeds immediately anyway).
+    onTabChanged: {
+        if (typeof diag !== "undefined") diag.noteFocus("");
     }
 
     // The screen canvas IS the design frame: screens place content at canvas coordinates and the
@@ -201,7 +250,7 @@ Controls.ApplicationWindow {
                             anchors.fill: parent
                             radius: 12
                             color: "transparent"
-                            border.width: activeFocus ? 3 : 0
+                            border.width: activeFocus ? 6 : 0
                             border.color: theme.accent
                         }
 
@@ -245,6 +294,10 @@ Controls.ApplicationWindow {
                     item.playListRequested.connect(function (paths, i) { win.playList(paths, i) });
                 if (item.tabsFocusRequested !== undefined)
                     item.tabsFocusRequested.connect(function () { tabRep.itemAt(0).forceActiveFocus() });
+                // W-FIX-1 (2026-12-22): seed focus as soon as a screen loads — the old chain
+                // only re-seeded on window activation, so a tab switch left the new screen
+                // unfocused (on-device: focus null inside the page).
+                Qt.callLater(function () { win.focusScreen(); });
             }
         }
     }
@@ -331,17 +384,17 @@ Controls.ApplicationWindow {
             Text { text: "DIAG navegação — build temporário (2026-12-22)"; color: theme.accent; font.pixelSize: 24; font.weight: Font.Bold; font.family: theme.tvTextFont }
             Text {
                 text: "ativa: " + win.active + "   ativações: " + win.diagActivations
-                      + "   seed: " + ((typeof diag !== "undefined") ? diag.seedCount : 0)
+                      + "   seed: " + ((typeof diag !== "undefined" && diag) ? diag.seedCount : 0)
                 color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
             }
             Text {
-                text: "foco: " + ((typeof diag !== "undefined" && diag.hasFocus) ? diag.focusNote : "null")
+                text: "foco: " + ((typeof diag !== "undefined" && diag && diag.hasFocus) ? diag.focusNote : "null")
                       + "   tela: " + screenLoader.source
                 color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
             }
             Text {
-                text: "teclas: " + ((typeof diag !== "undefined") ? diag.keyCount : 0)
-                      + "   última: " + ((typeof diag !== "undefined") ? diag.lastKey : "-")
+                text: "teclas: " + ((typeof diag !== "undefined" && diag) ? diag.keyCount : 0)
+                      + "   última: " + ((typeof diag !== "undefined" && diag) ? diag.lastKey : "-")
                 color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
             }
             Text {

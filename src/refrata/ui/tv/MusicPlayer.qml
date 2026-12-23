@@ -87,6 +87,15 @@ Item {
                     fillMode: Image.PreserveAspectCrop
                     visible: source !== ""
                 }
+                Image {   // W-UX (2026-12-22, user): a cover without artwork shows the
+                           // traditional line-art note (same glyph family/style as the hero
+                           // and dock icons), never an empty square.
+                    anchors.centerIn: parent
+                    width: parent.width * 0.22
+                    height: parent.width * 0.22
+                    source: "assets/note28.svg"
+                    visible: !(parent.dist === 0 && player.artwork !== "")
+                }
             }
             Keys.onLeftPressed: if (index > 0) coversRep.itemAt(index - 1).forceActiveFocus()
             Keys.onRightPressed: if (index < coversRep.count - 1) coversRep.itemAt(index + 1).forceActiveFocus()
@@ -124,7 +133,7 @@ Item {
             color: theme.glassStrong
             focus: true
             Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/prev.svg" }
-            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: player.previous()
             Keys.onEnterPressed: player.previous()
         }
@@ -142,7 +151,7 @@ Item {
                 color: theme.accent
                 focus: true
                 Image { anchors.centerIn: parent; width: 20; height: 20; source: player.playing ? "assets/pause.svg" : "assets/play.svg" }
-                Rectangle { anchors.fill: parent; radius: 27; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
+                Rectangle { anchors.fill: parent; radius: 27; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.text }
                 Keys.onReturnPressed: player.togglePlay()
                 Keys.onEnterPressed: player.togglePlay()
             }
@@ -156,7 +165,7 @@ Item {
             color: theme.glassStrong
             focus: true
             Image { anchors.centerIn: parent; width: 24; height: 24; source: "assets/next.svg" }
-            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onReturnPressed: player.next()
             Keys.onEnterPressed: player.next()
         }

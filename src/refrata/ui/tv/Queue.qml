@@ -15,6 +15,9 @@ Item {
 
     readonly property var queue: player.queue
 
+    // W-FIX-1 (2026-12-22): focus entry point — shuffle control (header row, always present).
+    function focusFirst() { shuffleBtn.forceActiveFocus(); }
+
     function fmt(ms) {
         var s = Math.max(0, Math.floor((ms || 0) / 1000))
         var m = Math.floor(s / 60), r = s % 60
@@ -35,13 +38,14 @@ Item {
     // ---- queue controls (22:184/22:186 icon buttons; 48:119 Limpar fila) ----
     Rectangle {
         id: shuffleBtn
+        objectName: "queue-shuffle"   // DIAG(2026-12-22): focus identity
         x: 1466; y: 182
         width: 56; height: 56
         radius: 28
         color: "transparent"
         focus: true
         Image { anchors.centerIn: parent; width: 28; height: 28; source: "assets/shuffle28.svg" }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
     }
     Rectangle {
         id: repeatBtn
@@ -51,7 +55,7 @@ Item {
         color: "transparent"
         focus: true
         Image { anchors.centerIn: parent; width: 28; height: 28; source: "assets/repeat28.svg" }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
     }
     Rectangle {
         id: clearQueueBtn
@@ -64,7 +68,7 @@ Item {
         focus: true
         Image { x: 24; y: 18; width: 20; height: 20; source: "assets/trash.svg" }
         Text { x: 54; y: 17; text: "Limpar fila"; color: theme.text; font.pixelSize: 18 }
-        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+        Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
     }
 
     // ---- queue rows (19:162..19:186: y 320 step 100) ----
@@ -84,6 +88,7 @@ Item {
             readonly property bool current: index === player.currentIndex
 
             Rectangle {   // row bg: accent-soft on the current line (19:162)
+                objectName: "queue-row"   // DIAG(2026-12-22): focus identity
                 width: 1760; height: 88
                 radius: 14
                 color: current ? theme.accentSoft : theme.surface
@@ -139,7 +144,7 @@ Item {
                     color: theme.textDim; font.pixelSize: 18
                 }
                 Rectangle { anchors.fill: parent; radius: 14; color: "transparent"
-                            border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+                            border.width: activeFocus ? 6 : 0; border.color: theme.accent }
                 Keys.onReturnPressed: root.playListRequested(queueList.model.map(function (q) { return q.path }), index)
                 Keys.onEnterPressed: root.playListRequested(queueList.model.map(function (q) { return q.path }), index)
             }

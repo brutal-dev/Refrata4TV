@@ -11,6 +11,9 @@ Item {
 
     signal playRequested(string url)
 
+    // W-FIX-1 (2026-12-22): focus entry point — the URL input field (first control).
+    function focusFirst() { inputField.forceActiveFocus(); }
+
     readonly property var recents: [
         { u: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", w: "há 2 horas" },
         { u: "https://exemplo.com/live/stream.m3u8", w: "ontem" },
@@ -55,6 +58,7 @@ Item {
             border.color: inputField.activeFocus ? theme.accent : theme.strokeStrong
             focus: true
             id: inputField
+            objectName: "streams-url"   // DIAG(2026-12-22): focus identity
             Image {   // 22:212 link 24 @(144,450) -> (24,20)
                 x: 24; y: 20
                 width: 24; height: 24
@@ -76,7 +80,7 @@ Item {
             focus: true
             Image { x: 24; y: 22; width: 20; height: 20; source: "assets/clipboard.svg" }
             Text { x: 54; y: 21; text: "Colar"; color: theme.text; font.pixelSize: 20; font.weight: Font.Medium }
-            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
         }
         Rectangle {   // 49:126 Reproduzir 172x64 @(1628,430) -> card-relative (1548,100)
             x: 1548; y: 100
@@ -86,7 +90,7 @@ Item {
             focus: true
             Image { x: 24; y: 22; width: 20; height: 20; source: "assets/play.svg" }
             Text { x: 54; y: 21; text: "Reproduzir"; color: theme.onAccent; font.pixelSize: 20; font.weight: Font.Light }
-            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
+            Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.text }
             Keys.onReturnPressed: root.playRequested("https://")
             Keys.onEnterPressed: root.playRequested("https://")
         }
@@ -104,6 +108,7 @@ Item {
         delegate: Rectangle {
             required property int index
             required property var modelData
+            objectName: "stream-" + index   // DIAG(2026-12-22): focus identity
             x: 80; y: 660 + index * 84
             width: 1760; height: 72
             radius: 16
@@ -130,7 +135,7 @@ Item {
                 text: modelData.w
                 color: theme.textDim; font.pixelSize: 18
             }
-            Rectangle { anchors.fill: parent; radius: 16; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+            Rectangle { anchors.fill: parent; radius: 16; color: "transparent"; border.width: activeFocus ? 6 : 0; border.color: theme.accent }
             Keys.onUpPressed: if (index > 0) recRep.itemAt(index - 1).forceActiveFocus()
             Keys.onDownPressed: if (index < root.recents.length - 1) recRep.itemAt(index + 1).forceActiveFocus()
             Keys.onReturnPressed: root.playRequested(modelData.u)
