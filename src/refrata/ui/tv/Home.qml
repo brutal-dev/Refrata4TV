@@ -24,7 +24,8 @@ Item {
 
     // S2: real data — the history shelf drives hero + row; empty library shows the
     // empty state (frame 20 intent) instead of mock cards.
-    readonly property var hist: settings.history
+    // Guard: bindings re-evaluate during teardown, after the context property is gone.
+    readonly property var hist: (settings && settings.history) ? settings.history : []
     readonly property var heroRow: hist.length > 0 ? hist[0] : null
 
     function fmt(ms) {
@@ -220,10 +221,8 @@ Item {
         font.pixelSize: 20
     }
 
-    // ---- hint (23:272 @(80,1010) h19 -> 16px) ----
-    Text {
-        x: 80; y: 1010
-        text: "Foco inicial da tela: CTA do hero (anel accent + glow). D-pad desce para a prateleira."
-        color: theme.textDim; font.pixelSize: 16
-    }
+    // NOTE (2026-12-23, RN-04 supervised unlock): the frozen frames bake a Portuguese
+    // design-handoff note at the canvas bottom; a paraphrase of it used to render here at
+    // (80,1010) and read as stray debug text on the device. Removed with user approval —
+    // design annotations are not product copy. Do not re-add.
 }

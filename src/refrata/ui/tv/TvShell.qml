@@ -252,7 +252,8 @@ Controls.ApplicationWindow {
     readonly property bool musicStage: {
         // Guard: the binding can re-evaluate during teardown, after the context
         // property is gone (observed offscreen at shutdown: "isAudio of null").
-        if (player && player.isAudio) return true;
+        if (!player) return false;
+        if (player.isAudio) return true;
         var p = (player.currentPath || "").toLowerCase();
         return audioExts.some(function (e) { return p.endsWith(e); });
     }

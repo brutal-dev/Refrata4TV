@@ -1096,3 +1096,11 @@
   Portuguese design-handoff notes at the canvas bottom; `Home.qml` mirrored a paraphrase of one
   as a rendered hint line at (80,1010), which reads as stray debug text on the device — removal
   is an RN-04 supervised decision (recommendation: remove); user decision pending.
+- **RN-04 unlock granted + hint line removed + teardown guards (2026-12-23).** The user approved
+  removing the dev-facing focus hint line from `Home.qml` (the frozen frames' bottom note is a
+  design-handoff annotation, not product copy); a NOTE comment records the deviation and forbids
+  re-adding it. The change rides the next armv7a rebuild or the W-FIX-3 slice (no dedicated
+  rebuild). Offscreen parse check also exposed two shutdown TypeErrors (bindings re-evaluating
+  after context teardown): `TvShell.musicStage` (`player.currentPath`) and `Home.hist`
+  (`settings.history`) — both guarded. Gates re-run: 65 tests green, ruff gate scope clean,
+  compileall clean.
