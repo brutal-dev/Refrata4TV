@@ -961,3 +961,45 @@
   LocalSend sideload. Pending: user install + overlay readout (ativa/ativações/seed, foco,
   teclas/última) after pressing D-pad -> root-cause confirmation -> definitive fix build
   (diagnostics removed, regression test added).
+- **On-device analysis via adb (2026-12-22, user authorized full access): root causes
+  confirmed for all four reported symptoms.** The box became reachable over network adb
+  (`10.0.0.195:5555`, model G1/YEG, Android 14 SDK 34, abilist armeabi-v7a only, display
+  physical 3840x2160 / override 1920x1080 / density 320 -> logical 960x540, canvasScale 0.50 —
+  matching the overlay readout). Evidence collected on-device (screencaps + logcat + injected
+  `input keyevent`):
+  - **Cold start:** first launch after install ~70s (pybundle extracted file-by-file on every
+    install; logcat `extracting _python_bundle` spam); relaunch after force-stop = **7.0s to UI,
+    0 extraction lines** (bundle persists in app-private storage). Both exceed RNF-01 (<=3s);
+    the 70s is a one-time-per-install cost, the ~7s is the steady-state gap.
+  - **Navigation (tab level) WORKS with D-pad keycodes:** injected KEYCODE_DPAD_UP moved focus
+    home-cta -> tab-0; DPAD_RIGHT -> tab-1; DPAD_CENTER switched the screen (overlay `foco:
+    tab-1 tela: Videos.qml`, Videos screen rendered). So key delivery to focused items is fine
+    on real hardware; the earlier emulator "delivery gap" does not apply here.
+  - **In-page navigation is structurally dead — root cause:** only `Home.qml` declares
+    `focusFirst()`; Videos/Music/Queue/History/Streams have focusable items + key handlers but
+    **no focus entry point**. On tab switch the shell's `focusScreen()` falls back to
+    `forceActiveFocus()` on the screen **root item** (inert: no Keys handlers, no focus ring) —
+    overlay confirmed `foco: null tela: Videos.qml` with the reseed timer spinning
+    (`seed: 7`) and never landing inside the screen. Arrows inside a page therefore do nothing
+    and nothing is highlighted: symptoms "botões de navegação não funcionais" + "não consigo se
+    situar" both explained. (Home's shelf is empty on a fresh install — no library — so its
+    Down handler also has no target: same user-visible "arrows dead".)
+  - **Focus visibility weak by construction:** the focus ring is a 3-canvas-px border at
+    canvasScale 0.50 -> 1.5 physical px, plus a 1.03 scale bump; on the inert root there is no
+    ring at all. Screencaps confirm no perceptible highlight.
+  - **Ajustes empty:** the documented S4 placeholder (confirmed on-device: title + "chegam com
+    a fatia S4" line).
+  - Diag-build artifact noted: the canvas `Keys.onPressed` catch-all never counts (`teclas: 0`)
+    because specific key handlers on focused items accept the event first (propagation stops) —
+    the counter design was flawed; focus movement itself proved delivery. Diag overlay/code is
+    temporary and will be removed with the fix build.
+  - Other on-device observations: `FT_New_Face failed` x2 (Inter font not bundled — known
+    packaging gap, graceful fallback), stub player as expected (no libVLC), BACK double-press
+    toast (p4a) confirmed earlier.
+  **Fix plan proposed (frontend slice, pending user approval):** (W-FIX-1) `focusFirst()` on
+  every screen + shell fallback that focuses the first focusable descendant instead of the inert
+  root; (W-FIX-2) stronger focus indicator readable at 0.5 scale (RN-04: visual change needs
+  supervised unlock — question to user); (W-FIX-3) startup budget work toward RNF-01 (separate
+  slice); (W-FIX-4) Ajustes screen implementation (S4 slice). Validation path: rebuild with the
+  diag overlay kept, verify on-device via adb injection (screencap readout), then remove diag and
+  ship the clean build.
