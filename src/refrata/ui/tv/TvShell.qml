@@ -213,7 +213,9 @@ Controls.ApplicationWindow {
                         }
 
                         Keys.onLeftPressed: if (index > 0) tabRep.itemAt(index - 1).forceActiveFocus()
-                        Keys.onRightPressed: if (index < win.tabs.length - 1) tabRep.itemAt(index + 1).forceActiveFocus()
+                        Keys.onRightPressed:
+                            if (index < win.tabs.length - 1) tabRep.itemAt(index + 1).forceActiveFocus()
+                            else searchHit.forceActiveFocus()   // last tab hands over to the lupa
                         Keys.onDownPressed: if (win.searchOpen) win.focusSearch(); else win.focusScreen()
                         Keys.onReturnPressed: win.tab = index
                         Keys.onEnterPressed: win.tab = index
@@ -226,6 +228,7 @@ Controls.ApplicationWindow {
             // OK opens the search overlay (W-FIX-4a); accent icon + outline while open
             // (census: "lupa da top bar em estado ativo (outline Brasa)").
             Rectangle {
+                id: searchHit
                 x: 1768; y: 20
                 width: 56; height: 56
                 radius: 28
@@ -244,6 +247,11 @@ Controls.ApplicationWindow {
                     border.width: parent.activeFocus ? 6 : (win.searchOpen ? 2 : 0)
                     border.color: theme.accent
                 }
+                // Reachable from the last tab (RIGHT) and back to it (LEFT); DOWN
+                // enters the page under the overlay (or the field while open).
+                Keys.onLeftPressed: tabRep.itemAt(win.tabs.length - 1).forceActiveFocus()
+                Keys.onRightPressed: if (win.searchOpen) win.focusSearch(); else win.focusScreen()
+                Keys.onDownPressed: if (win.searchOpen) win.focusSearch(); else win.focusScreen()
                 Keys.onReturnPressed: win.openSearch()
                 Keys.onEnterPressed: win.openSearch()
             }
