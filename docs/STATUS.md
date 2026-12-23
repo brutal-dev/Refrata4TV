@@ -1066,3 +1066,23 @@
   overlay reads `foco: sort-0 · tela: Videos.qml` — focusFirst seed and tab navigation work on
   hardware — yet **no ring renders around the focused "Recentes" chip**, confirming the binding
   root cause visually on the G1.
+- **On-device ring verification GREEN + DIAG removal (2026-12-23).** The armv7a rebuild with the
+  `parent.activeFocus` ring fix was statically verified inside the APK (34/34 ring bindings read
+  `parent.activeFocus`, zero bare reads, per-file counts 1/2/4/4/4/2/3/3/11) and installed on the
+  G1. Device captures (`build/figma_audit/ring-device-03-home-now.png`, `-03-cta-zoom.png`,
+  `-04-tab.png`): the white CTA ring renders (4x zoom crop), injected `DPAD_UP` moves focus to
+  `tab-0` and the accent ring renders around the tab while the CTA ring clears — the original
+  "no focus visibility" complaint is closed on hardware. With the cause confirmed, the temporary
+  overlay was removed: every `DIAG(2026-12-22)` block in `ui/tv/*.qml`, the `_Diag` class and its
+  context property in `tvshell.py` (commit `927fbdb`); `objectName` focus anchors kept and relabeled
+  as regression anchors. Hardened `musicStage` against a null `player` during teardown.
+  New regression suite `tests/test_tv_focus_model.py` (12 tests): ring bindings must read a
+  qualified `activeFocus` (bare read = the 2026-12-23 bug class), the 34-ring family locked,
+  `focusFirst()` declared per screen, no DIAG markers left. Suite now **65 passed**; ruff gate
+  scope (`tests/` + `theme.py`) clean; compileall clean. pytest 9.2.0 + ruff installed into the
+  WSL deploy venv to restore the gates (repo `.venv` still absent).
+  Offscreen focus smoke rewritten without `_diag` (`build/spike_focus_smoke.py`): it initially
+  reported "nothing holds focus" — root cause was a traversal bug in the smoke itself (the
+  per-iteration result clobbered the holder it had just recorded), not in the shell; the seed
+  lands on every tab once the collector takes the deepest holder. Clean armv7a rebuild (DIAG-free)
+  pending the smoke run, then copy to `<projects-root>\` and push `dev`.
