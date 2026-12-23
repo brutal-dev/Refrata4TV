@@ -277,6 +277,12 @@ Controls.ApplicationWindow {
                     item.playListRequested.connect(function (paths, i) { win.playList(paths, i) });
                 if (item.tabsFocusRequested !== undefined)
                     item.tabsFocusRequested.connect(function () { tabRep.itemAt(0).forceActiveFocus() });
+                // W-FIX-4b: Ajustes pills UP -> top bar (last tab), so the bar (and the
+                // lupa after RIGHT) stays reachable from the settings screen.
+                if (item.topBarFocusRequested !== undefined)
+                    item.topBarFocusRequested.connect(function () {
+                        tabRep.itemAt(win.tabs.length - 1).forceActiveFocus();
+                    });
                 // W-FIX-1 (2026-12-22): seed focus as soon as a screen loads — the old chain
                 // only re-seeded on window activation, so a tab switch left the new screen
                 // unfocused (on-device: focus null inside the page).

@@ -14,6 +14,10 @@ import QtQuick.Controls
 Item {
     id: root
 
+    // UP on a tab pill hands focus back to the top bar (last tab); the shell wires this
+    // in screenLoader.onLoaded. Without it the top bar is unreachable from Ajustes.
+    signal topBarFocusRequested()
+
     property string tab: "geral"
 
     readonly property var tabs: [
@@ -137,6 +141,7 @@ Item {
                     var r = root.firstEnabledRow("left");
                     if (r) r.forceActiveFocus();
                 }
+                Keys.onUpPressed: root.topBarFocusRequested()
                 Keys.onReturnPressed: root.tab = modelData.key
                 Keys.onEnterPressed: root.tab = modelData.key
                 Component.onCompleted: root.pills[index] = this
@@ -398,6 +403,7 @@ Item {
                 for (var i = 0; i < list.length; i++) if (list[i].item === this) { idx = i; break; }
                 var p = root.navRow(col, idx, -1);
                 if (p) p.forceActiveFocus();
+                else root.focusFirst();   // first row UP returns to the active pill
             }
             Keys.onDownPressed: {
                 var list2 = root.colList(col);
