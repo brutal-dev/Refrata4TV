@@ -1183,3 +1183,37 @@
   Final armv7a rebuild running; on-device script `build/ondevice_verify_final.ps1`
   captures: Ajustes skeleton + accent/resume rows + toggle flip, top-bar/lupa rings, search
   field + frame-23 empty state + re-seed, and the pt-BR toast.
+- **On-device verification harness + two root causes closed (2026-12-23).** First adb
+  verification rounds were invalidated by three device-state factors: (a) the box sleeps
+  between adb sessions (black captures; `settings put global stay_on_while_plugged_in 1` +
+  Wake before every step now mandatory); (b) the tvlauncher task carries a GMS account
+  sign-in flow (box not signed in) that steals the foreground whenever the app leaves —
+  the harness dismisses it with BACK; (c) transient ANR: a launch that lands mid-re-extract
+  blocks the main thread past the 10 s launch window and ActivityManager force-finishes
+  the activity; a retry completes the extraction and launches clean (logcat
+  `python: tvshell: engine unavailable` = bootstrap reached; no ANR on the retry).
+  `build/ondevice_verify_v2.ps1` codifies wake / focus-poll / retry / gate-dismiss; with it
+  the app reached the foreground and rendered.
+  - **W-FIX-4b renders on hardware**: the V2 capture shows the frozen Ajustes design (7
+    icon pills, 2-column cards, accent swatches, toggles, disabled-row helper) and Home
+    with the CTA ring; the lupa is on the top bar.
+  - **Mojibake root cause (fixed, `1204654`)**: `ui/tv/Settings.qml` shipped cp1252
+    double-encoded pt-BR literals (102 sequences — `AparÃªncia`, `ReproduÃ§Ã£o`,
+    `PREFERÃŠNCIAS`, em-dash) written through a broken encoding path; the device rendered
+    the garbling while ASCII strings stayed clean (V2-02 capture). `build/fix_mojibake.py`
+    (dev-only) repairs double-encoded sequences via the cp1252 inverse (2- and 3-char
+    windows), leaving clean UTF-8 untouched; bytes verified clean (`Aparência`,
+    `PREFERÊNCIAS`, `ativo — avcodec-hw any.`); settings smoke green (tab switch, resume
+    toggle wired, disabled row inert) + 71-test suite green.
+  - **Packaging propagation blocked, deferred**: the retargeted patch reaches both
+    bootstrap trees (`pythonforandroid/bootstraps/qt/build` +
+    `build-armeabi-v7a/build/bootstrap_builds/qt`), but the trees gradle compiles are
+    re-assembled every build from a pristine source not yet identified (probes 7-13: no
+    `.git` in the platform checkout, no `pythonforandroid` package in the venv, no
+    templates in deploy_lib). The 18:39 APK carries the fonts/locales (verified in
+    `assets/private.tar`) but NOT the toast/LEANBACK/touchscreen/banner edits. Kept as a
+    separate slice; `banner.png` + `build/make_banner.py` stay committed and ready.
+  - Third armv7a rebuild (mojibake fix + nav-edge `e2d1dd1`) running; after it: static
+    verify (clean bytes in the bundled Settings.qml, fonts, `searchHit`, 37 rings) and an
+    on-device V2 re-run covering clean pt-BR, Ajustes navigation incl. pill-UP→top bar,
+    lupa→search field→frame-23 empty→re-seed, and the BACK toast.
