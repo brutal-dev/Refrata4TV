@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-// Ajustes (W-FIX-4b, frames 09â€“15 = 12:228/71:114/71:198/71:293/71:389/71:476/71:562).
+// Ajustes (W-FIX-4b, frames 09–15 = 12:228/71:114/71:198/71:293/71:389/71:476/71:562).
 // Frozen skeleton: eyebrow @(80,150) 20 accent ls2, title @(80,186) 56, sub @(80,262) 20,
 // tab pills @(80,306) h72 gap 12 (icon 24 @(center,10), label 18 @(center,42)),
 // cards y400 (left x80 w1150, right x1280 w560, gap 30, r32, surface),
@@ -9,7 +9,7 @@ import QtQuick.Controls
 // Micro-quirks of the frozen frames (codec inline desc, sobre pitch 50) are normalized to a
 // maintainable row model; see build/wfix4b_geometry.json "deviations".
 // Policy (user-approved 2026-12-23): rows without a TV backend render frozen with a dimmed
-// (opacity 0.4) non-focusable control + helper "IndisponÃ­vel nesta versÃ£o"; wired rows
+// (opacity 0.4) non-focusable control + helper "Indisponível nesta versão"; wired rows
 // (resume, hwdec, accent swatches) are live.
 Item {
     id: root
@@ -22,7 +22,7 @@ Item {
 
     readonly property var tabs: [
         { key: "geral", label: "Geral", icon: "assets/set-home.svg" },
-        { key: "reproducao", label: "ReproduÃ§Ã£o", icon: "assets/play.svg" },
+        { key: "reproducao", label: "Reprodução", icon: "assets/play.svg" },
         { key: "som", label: "Som", icon: "assets/volume.svg" },
         { key: "legendas", label: "Legendas", icon: "assets/set-subs.svg" },
         { key: "biblioteca", label: "Biblioteca", icon: "assets/set-folder.svg" },
@@ -71,7 +71,7 @@ Item {
     // ---------------------------------------------------------------- header
     Text {
         x: 80; y: 150
-        text: "PREFERÃŠNCIAS"
+        text: "PREFERÊNCIAS"
         color: theme.accent; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: 2
         font.family: theme.tvTextFont
     }
@@ -223,7 +223,7 @@ Item {
                 y: 204
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: "AdaptaÃ§Ã£o Android TV"
+                text: "Adaptação Android TV"
                 color: theme.textDim; font.pixelSize: 22
             }
             Column {
@@ -269,15 +269,15 @@ Item {
                 y: 200
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: "AdaptaÃ§Ã£o Android TV"
+                text: "Adaptação Android TV"
                 color: theme.textDim; font.pixelSize: 22
             }
             Repeater {
                 model: [
                     "Baseado em Refrata v2.2.1",
-                    "GPL-3.0 Â· Â© LucsLabs Studios",
+                    "GPL-3.0 · © LucsLabs Studios",
                     "Projeto fork independente.",
-                    "\"VLC\" Ã© marca da VideoLAN."
+                    "\"VLC\" é marca da VideoLAN."
                 ]
                 delegate: Text {
                     required property var modelData
@@ -313,7 +313,7 @@ Item {
                 font.pixelSize: 22; font.weight: Font.DemiBold
                 font.family: theme.tvTextFont
             }
-            Text {   // row desc (18) â€” below title, or inline when descInline
+            Text {   // row desc (18) — below title, or inline when descInline
                 x: row.descInline ? titleText.x + titleText.width + 16 : 0
                 y: row.descInline ? 2 : 28
                 text: row.descInline || row.desc || ""
@@ -325,7 +325,7 @@ Item {
             Text {   // helper for rows without backend (user-approved 2026-12-23)
                 visible: !enabled
                 x: 0; y: 56
-                text: "IndisponÃ­vel nesta versÃ£o"
+                text: "Indisponível nesta versão"
                 color: theme.textFaint; font.pixelSize: 18; font.styleName: "Italic"
                 font.family: theme.tvTextFont
             }
@@ -643,73 +643,73 @@ Item {
             geral: {
                 title: "Ajustes", sub: "Deixe o player do seu jeito",
                 left: [
-                    { card: "AparÃªncia", rows: [
-                        { key: "idioma", title: "Idioma", desc: "14 idiomas, trocados ao vivo.", ctrl: "dropdown", value: "PortuguÃªs", enabled: false },
-                        { key: "accent", title: "Cor de destaque", desc: "Brasa Ã© a cor padrÃ£o do Refrata.", ctrl: "swatches", enabled: true }
+                    { card: "Aparência", rows: [
+                        { key: "idioma", title: "Idioma", desc: "14 idiomas, trocados ao vivo.", ctrl: "dropdown", value: "Português", enabled: false },
+                        { key: "accent", title: "Cor de destaque", desc: "Brasa é a cor padrão do Refrata.", ctrl: "swatches", enabled: true }
                     ] },
-                    { card: "ReproduÃ§Ã£o", rows: [
-                        { key: "resume", title: "Retomar de onde parou", desc: "Guarda a posiÃ§Ã£o a cada 30 segundos.", ctrl: "toggle", enabled: true }
+                    { card: "Reprodução", rows: [
+                        { key: "resume", title: "Retomar de onde parou", desc: "Guarda a posição a cada 30 segundos.", ctrl: "toggle", enabled: true }
                     ] }
                 ],
                 right: [
                     { static: true },
-                    { card: "DecodificaÃ§Ã£o & Chromecast", rows: [
-                        { key: "codec", title: "Codec padrÃ£o", descInline: "Cinza = indisponÃ­vel neste dispositivo.", ctrl: "segmented", options: ["Auto", "AV1", "VP9", "HEVC", "H.264", "MPEG-2", "VC-1"], value: "Auto", enabled: false },
+                    { card: "Decodificação & Chromecast", rows: [
+                        { key: "codec", title: "Codec padrão", descInline: "Cinza = indisponível neste dispositivo.", ctrl: "segmented", options: ["Auto", "AV1", "VP9", "HEVC", "H.264", "MPEG-2", "VC-1"], value: "Auto", enabled: false },
                         { key: "chromecast", title: "Chromecast", ctrl: "dropdown", value: "Living Room", enabled: false }
                     ] }
                 ]
             },
             reproducao: {
-                title: "ReproduÃ§Ã£o", sub: "Playback e controles do player.",
+                title: "Reprodução", sub: "Playback e controles do player.",
                 left: [ { card: "Playback", rows: [
-                    { key: "resume", title: "Retomar de onde parou", desc: "Guarda a posiÃ§Ã£o a cada 30 segundos.", ctrl: "toggle", enabled: true },
-                    { key: "hwdec", title: "DecodificaÃ§Ã£o por hardware", desc: "ativo â€” avcodec-hw any.", ctrl: "toggle", enabled: true },
-                    { key: "skipintro", title: "Pular abertura automÃ¡tica", desc: "Detecta intro por silÃªncio e avanÃ§a.", ctrl: "toggle", enabled: false },
-                    { key: "netcache", title: "Streaming de rede", desc: "Cache de conteÃºdo de rede: mais cache = mais fluidez em redes instÃ¡veis.", ctrl: "segmented", options: ["Auto", "Leve", "PadrÃ£o", "Pesado"], value: "Auto", enabled: false }
+                    { key: "resume", title: "Retomar de onde parou", desc: "Guarda a posição a cada 30 segundos.", ctrl: "toggle", enabled: true },
+                    { key: "hwdec", title: "Decodificação por hardware", desc: "ativo — avcodec-hw any.", ctrl: "toggle", enabled: true },
+                    { key: "skipintro", title: "Pular abertura automática", desc: "Detecta intro por silêncio e avança.", ctrl: "toggle", enabled: false },
+                    { key: "netcache", title: "Streaming de rede", desc: "Cache de conteúdo de rede: mais cache = mais fluidez em redes instáveis.", ctrl: "segmented", options: ["Auto", "Leve", "Padrão", "Pesado"], value: "Auto", enabled: false }
                 ] } ],
                 right: [ { card: "Controles do player", rows: [
-                    { key: "seek", title: "Intervalo de seek", desc: "Passos do D-pad Â±10s.", ctrl: "segmented", options: ["5s", "10s", "30s"], value: "10s", enabled: false },
-                    { key: "thumbprog", title: "Progresso na miniatura", desc: "Trilha accent no cartÃ£o.", ctrl: "toggle", enabled: false },
-                    { key: "ctrlfade", title: "Controles somem apÃ³s", desc: "Overlay em repouso.", ctrl: "dropdown", value: "4 segundos", enabled: false }
+                    { key: "seek", title: "Intervalo de seek", desc: "Passos do D-pad ±10s.", ctrl: "segmented", options: ["5s", "10s", "30s"], value: "10s", enabled: false },
+                    { key: "thumbprog", title: "Progresso na miniatura", desc: "Trilha accent no cartão.", ctrl: "toggle", enabled: false },
+                    { key: "ctrlfade", title: "Controles somem após", desc: "Overlay em repouso.", ctrl: "dropdown", value: "4 segundos", enabled: false }
                 ] } ]
             },
             som: {
-                title: "Som", sub: "SaÃ­da, normalizaÃ§Ã£o e equalizaÃ§Ã£o.",
-                left: [ { card: "SaÃ­da de Ã¡udio", rows: [
+                title: "Som", sub: "Saída, normalização e equalização.",
+                left: [ { card: "Saída de áudio", rows: [
                     { key: "device", title: "Dispositivo", desc: "HDMI/ARC, Bluetooth ou interno.", ctrl: "dropdown", value: "TV speakers", enabled: false },
-                    { key: "normalize", title: "NormalizaÃ§Ã£o de volume", desc: "Alvo ReplayGain âˆ’14 LUFS.", ctrl: "toggle", enabled: false, frozenOn: true },
-                    { key: "downmix", title: "Downmix de canais", desc: "EstÃ©reo forÃ§ado em TVs 2.0.", ctrl: "segmented", options: ["Auto", "EstÃ©reo", "5.1"], value: "Auto", enabled: false }
+                    { key: "normalize", title: "Normalização de volume", desc: "Alvo ReplayGain −14 LUFS.", ctrl: "toggle", enabled: false, frozenOn: true },
+                    { key: "downmix", title: "Downmix de canais", desc: "Estéreo forçado em TVs 2.0.", ctrl: "segmented", options: ["Auto", "Estéreo", "5.1"], value: "Auto", enabled: false }
                 ] } ],
                 right: [ { card: "Equalizador", rows: [
-                    { key: "eqpreset", title: "Preset", desc: "Curva de equalizaÃ§Ã£o ativa.", ctrl: "segmented", options: ["Flat", "Filme", "MÃºsica", "Voz"], value: "Flat", enabled: false },
-                    { key: "eqgain", title: "Ganho global", desc: "Offset pÃ³s-equalizaÃ§Ã£o.", ctrl: "dropdown", value: "+2 dB", enabled: false },
-                    { key: "eqdialog", title: "Realce de diÃ¡logo", desc: "Vozes elevadas em 5.1.", ctrl: "toggle", enabled: false }
+                    { key: "eqpreset", title: "Preset", desc: "Curva de equalização ativa.", ctrl: "segmented", options: ["Flat", "Filme", "Música", "Voz"], value: "Flat", enabled: false },
+                    { key: "eqgain", title: "Ganho global", desc: "Offset pós-equalização.", ctrl: "dropdown", value: "+2 dB", enabled: false },
+                    { key: "eqdialog", title: "Realce de diálogo", desc: "Vozes elevadas em 5.1.", ctrl: "toggle", enabled: false }
                 ] } ]
             },
             legendas: {
-                title: "Legendas", sub: "AparÃªncia, fonte e busca automÃ¡tica.",
-                left: [ { card: "AparÃªncia da legenda", rows: [
-                    { key: "subsize", title: "Tamanho", desc: "Aumento percentual sobre o tamanho padrÃ£o.", ctrl: "slider", value: 100, enabled: false },
+                title: "Legendas", sub: "Aparência, fonte e busca automática.",
+                left: [ { card: "Aparência da legenda", rows: [
+                    { key: "subsize", title: "Tamanho", desc: "Aumento percentual sobre o tamanho padrão.", ctrl: "slider", value: 100, enabled: false },
                     { key: "subcolor", title: "Cor do texto", desc: "Legibilidade sobre cenas escuras.", ctrl: "swatches5", enabled: false },
                     { key: "subbox", title: "Caixa de fundo", desc: "Contraste sob luz ambiente.", ctrl: "segmented", options: ["Nenhuma", "Caixa", "Half"], value: "Caixa", enabled: false },
-                    { key: "subboxcolor", title: "Cor da caixa", desc: "Cor do fundo atrÃ¡s do texto.", ctrl: "swatches4", enabled: false },
-                    { key: "subboxsize", title: "Tamanho da caixa", desc: "ExtensÃ£o do fundo ao redor do texto.", ctrl: "slider", value: 100, enabled: false }
+                    { key: "subboxcolor", title: "Cor da caixa", desc: "Cor do fundo atrás do texto.", ctrl: "swatches4", enabled: false },
+                    { key: "subboxsize", title: "Tamanho da caixa", desc: "Extensão do fundo ao redor do texto.", ctrl: "slider", value: 100, enabled: false }
                 ] } ],
                 right: [ { card: "Fonte & busca", rows: [
                     { key: "subfont", title: "Fonte", desc: "Tipografia das legendas.", ctrl: "dropdown", value: "Inter", enabled: false },
                     { key: "subsearch", title: "Buscar automaticamente", desc: "OpenSubtitles + embutidas.", ctrl: "toggle", enabled: false, frozenOn: true },
-                    { key: "sublang", title: "Idioma preferido", desc: "Ordem de match dos resultados.", ctrl: "dropdown", value: "PortuguÃªs", enabled: false }
+                    { key: "sublang", title: "Idioma preferido", desc: "Ordem de match dos resultados.", ctrl: "dropdown", value: "Português", enabled: false }
                 ] } ]
             },
             biblioteca: {
                 title: "Biblioteca", sub: "Pastas, scan e metadados.",
                 left: [ { card: "Pastas monitoradas", rows: [
-                    { key: "libmovies", title: "Filmes", desc: "ColeÃ§Ã£o de mÃ­dia local.", ctrl: "dropdown", value: "Videos/Filmes", enabled: false },
-                    { key: "libseries", title: "SÃ©ries", desc: "EpisÃ³dios por temporada.", ctrl: "dropdown", value: "Videos/SÃ©ries", enabled: false },
+                    { key: "libmovies", title: "Filmes", desc: "Coleção de mídia local.", ctrl: "dropdown", value: "Videos/Filmes", enabled: false },
+                    { key: "libseries", title: "Séries", desc: "Episódios por temporada.", ctrl: "dropdown", value: "Videos/Séries", enabled: false },
                     { key: "libscan", title: "Escanear ao abrir", desc: "FSS no runtime Android.", ctrl: "toggle", enabled: false }
                 ] } ],
                 right: [ { card: "Metadados & cache", rows: [
-                    { key: "liblang", title: "Idioma dos metadados", desc: "TÃ­tulos e sinopses.", ctrl: "dropdown", value: "pt-BR", enabled: false },
+                    { key: "liblang", title: "Idioma dos metadados", desc: "Títulos e sinopses.", ctrl: "dropdown", value: "pt-BR", enabled: false },
                     { key: "libcovers", title: "Capas online", desc: "OMDb / TheTVDB.", ctrl: "toggle", enabled: false, frozenOn: true },
                     { key: "libcache", title: "Cache de capas", desc: "1,2 GB em cache.", ctrl: "button", icon: "assets/trash.svg", value: "Limpar cache", enabled: false }
                 ] } ]
@@ -717,25 +717,25 @@ Item {
             sistema: {
                 title: "Sistema", sub: "Updates, logs e armazenamento.",
                 left: [ { card: "Sistema", rows: [
-                    { key: "updchannel", title: "Canal de atualizaÃ§Ã£o", desc: "EstÃ¡vel ou beta do fork.", ctrl: "dropdown", value: "EstÃ¡vel", enabled: false },
-                    { key: "logs", title: "Logs de diagnÃ³stico", desc: "Anel de debug no device.", ctrl: "segmented", options: ["Off", "AnÃ´nimo", "Completo"], value: "AnÃ´nimo", enabled: false },
-                    { key: "telemetry", title: "Telemetria", desc: "MÃ©tricas de crash anÃ´nimas.", ctrl: "toggle", enabled: false }
+                    { key: "updchannel", title: "Canal de atualização", desc: "Estável ou beta do fork.", ctrl: "dropdown", value: "Estável", enabled: false },
+                    { key: "logs", title: "Logs de diagnóstico", desc: "Anel de debug no device.", ctrl: "segmented", options: ["Off", "Anônimo", "Completo"], value: "Anônimo", enabled: false },
+                    { key: "telemetry", title: "Telemetria", desc: "Métricas de crash anônimas.", ctrl: "toggle", enabled: false }
                 ] } ],
                 right: [ { card: "Armazenamento", rows: [
                     { key: "netcache2", title: "Cache de rede", desc: "2,4 GB em cache.", ctrl: "button", icon: "assets/trash.svg", value: "Limpar cache", enabled: false },
-                    { key: "freespace", title: "EspaÃ§o livre", desc: "128 GB disponÃ­veis.", ctrl: "textvalue", value: "128 GB", enabled: false },
-                    { key: "backup", title: "Backup de configuraÃ§Ãµes", desc: "Exporta prefs via adb.", ctrl: "toggle", enabled: false, frozenOn: true }
+                    { key: "freespace", title: "Espaço livre", desc: "128 GB disponíveis.", ctrl: "textvalue", value: "128 GB", enabled: false },
+                    { key: "backup", title: "Backup de configurações", desc: "Exporta prefs via adb.", ctrl: "toggle", enabled: false, frozenOn: true }
                 ] } ]
             },
             sobre: {
                 title: "Sobre", sub: "O fork Refrata4TV.",
                 left: [ { card: "Sobre", staticTop: true, spacing: 16, rows: [
-                    { key: "licenca", title: "LicenÃ§a Â· GPL-3.0", ctrl: "chevron", enabled: false },
-                    { key: "source", title: "CÃ³digo-fonte Â· github/Refrata4TV", ctrl: "chevron", enabled: false },
-                    { key: "credits", title: "CrÃ©ditos Â· LucsLabs Studios & VideoLAN", ctrl: "chevron", enabled: false }
+                    { key: "licenca", title: "Licença · GPL-3.0", ctrl: "chevron", enabled: false },
+                    { key: "source", title: "Código-fonte · github/Refrata4TV", ctrl: "chevron", enabled: false },
+                    { key: "credits", title: "Créditos · LucsLabs Studios & VideoLAN", ctrl: "chevron", enabled: false }
                 ] } ],
-                right: [ { card: "AtualizaÃ§Ãµes", rows: [
-                    { key: "updchannel2", title: "Canal de atualizaÃ§Ã£o", desc: "EstÃ¡vel ou beta do fork.", ctrl: "dropdown", value: "EstÃ¡vel", enabled: false },
+                right: [ { card: "Atualizações", rows: [
+                    { key: "updchannel2", title: "Canal de atualização", desc: "Estável ou beta do fork.", ctrl: "dropdown", value: "Estável", enabled: false },
                     { key: "checknow", title: "Verificar agora", desc: "Checa upstream via GitHub.", ctrl: "button", icon: "assets/refresh.svg", value: "Verificar", filled: true, enabled: false },
                     { key: "changelog", title: "Changelog", desc: "Notas da v2.2.1-tv.1.", ctrl: "button", icon: "assets/list.svg", value: "Abrir", enabled: false }
                 ] } ]
