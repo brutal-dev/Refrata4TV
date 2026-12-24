@@ -1217,3 +1217,18 @@
     verify (clean bytes in the bundled Settings.qml, fonts, `searchHit`, 37 rings) and an
     on-device V2 re-run covering clean pt-BR, Ajustes navigation incl. pill-UP→top bar,
     lupa→search field→frame-23 empty→re-seed, and the BACK toast.
+- **Third rebuild verified + on-device verdicts (2026-12-23).** Static: 0 mojibake
+  markers and clean `Aparência`/`PREFERÊNCIAS` in the bundled Settings.qml; Inter +
+  Fluent ttf and locale json in the private dir; `searchHit` present; 37 rings.
+  On-device (V2 harness, APK installed via `install -r`): **clean pt-BR on hardware**
+  (`PREFERÊNCIAS`, `Reprodução`, `Aparência`, `Português`, `posição`, `©`, `Biblioteca
+  vazia —` em-dash); W-FIX-4b design renders (7 pills, cards, swatches, toggles,
+  disabled-row helper); **focus edges verified** — UP from a pill hands focus to the
+  top bar (accent ring on the last tab), second UP no-ops there, RIGHT lands on the
+  lupa (accent ring); lupa opens the search overlay (field accent ring + IME). Open
+  device gap: with the soft keyboard open, typing a no-match term does not show the
+  frame-23 empty state on hardware (offscreen smoke with the same empty data passes;
+  no QML errors in logcat) — device/IME-specific, tracked as the next debug target.
+  The p4a BACK toast is still English on device (the pt-BR patch does not propagate —
+  deferred packaging slice). Final APK (98,394,971 bytes) copied to
+  `<projects-root>\Refrata4TV-0.1-armeabi-v7a-clean.apk`.
