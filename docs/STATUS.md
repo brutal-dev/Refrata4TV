@@ -1003,3 +1003,232 @@
   slice); (W-FIX-4) Ajustes screen implementation (S4 slice). Validation path: rebuild with the
   diag overlay kept, verify on-device via adb injection (screencap readout), then remove diag and
   ship the clean build.
+- **Fix slice implemented + verified offscreen; armv7a DIAG rebuild running (2026-12-22, user
+  approval "Siga com todos os fix").** (W-FIX-1) `focusFirst()` added to Videos (first sort
+  chip), Music (dock prev), Queue (shuffle), History (first row, else clear), Streams (URL
+  field); the shell `focusScreen()` fallback now focuses the first focusable descendant in
+  declaration order instead of the inert screen root; focus is seeded as soon as a screen loads
+  (`onLoaded` + `Qt.callLater`) and the diag focus state resets on tab change (a destroyed
+  focused item never emits `activeFocusChanged(false)`, so `hasFocus` went stale and the reseed
+  timer stopped). Offscreen smoke over all 7 tabs reports the focus leaf per screen:
+  `home-cta` / `sort-0` / `dock-prev` / `queue-shuffle` / `hist-clear` (empty history) /
+  `streams-url`; Ajustes reports anonymous focus (S4 placeholder has no focusable controls —
+  W-FIX-4). Platform facts recorded while verifying: QML `Item.activeFocus` reads as
+  "self or descendants" in traversals (the report uses a deepest-collector); Repeater delegates
+  are QObject children of the repeater's parent item (reachable via `.children`); Qt names the
+  `ApplicationWindow` content item after the QML file (`QQuickContentItem name='TvShell'`) —
+  internal naming, not app code. (W-FIX-2) all 34 focus rings 3 → 6 canvas px across the 9 tv
+  QML files (3 physical px at canvasScale 0.50 vs the imperceptible 1.5 before); contrast
+  computed by script (`build/contrast_fix2.py`): accent ring 5.42–7.47:1 PASS ≥3:1 on every
+  surface, note glyph 3.04–3.63:1 PASS, white-on-accent CTA ring 2.39:1 = the frozen on-accent
+  flag (not changed — RN-04). (History) `ViewSection.FirstItem` does not exist in Qt 6.8 (the
+  binding failed silently; reproduced in isolation) → `ViewSection.FullString`, one section per
+  day. (Music note) a carousel cover without artwork now shows the traditional beamed-note line
+  art (`note28.svg`, same family as the hero `filmframe.svg`) instead of an empty square; shelf/
+  dock/queue already carried it. **armv7a DIAG APK rebuild launched** (full cross-compile; the
+  tool wipes `.buildozer` at run start).
+- **Figma × frontend end-to-end audit (2026-12-22, user: "utilize todas as skills de
+  ui-ux/figma, para garantir que nada seja ignorado").** Skills: `sdlc-ux-ui`,
+  `sdlc-ux-heuristics`, `sdlc-ux-ui-states`, `sdlc-ux-a11y-check`, `sdlc-frontend` + Figma MCP
+  read-only. Report: `docs/09-figma-frontend-audit.md`. Audit 1 (design side): live Figma
+  (file `wh52BNYV7Z7gChOkzSweRf`, page `03 · Telas`) × frozen baseline — 22 frames sampled
+  pixel-diff 0.000% + MD5 spot-identical → **zero drift; the freeze is still the truth**.
+  Audit 2 (implementation side): offscreen canvas `grabToImage` renders per tab × frozen with
+  the DIAG overlay masked; chrome geometry visually confirmed on 02/05; the mean-error numbers
+  are dominated by non-layout factors (Inter not bundled → fallback glyphs, empty library vs
+  mock content, approved ring) and are documented as such; no layout regression from the W-FIX
+  edits. Findings by severity: sev-3 History search static, Streams recents hardcoded, Ajustes
+  placeholder (planned W-FIX-4); sev-2 frame-20 card states missing, blank empty queue, Inter
+  not bundled, inert top-bar search (S4); sev-1 focus glow not implemented (design hint; frozen
+  PNG shows no clear glow), queue sub raw path, p4a BACK toast English. a11y gates re-computed
+  by script (ring/note/text pass; white-on-accent = frozen flag). Open: on-device verification
+  of the fix APK, DIAG removal + clean build, W-FIX-3, W-FIX-4, packaging slice (Inter,
+  manifest), supervised decisions (on-accent ink, glow, frame-20 states).
+- **On-device verification of the FIX APK + the real focus-ring root cause (2026-12-22/23).**
+  The armv7a FIX APK was statically verified (ABI armeabi-v7a only; `libpython3.11.so` present;
+  bundle inner magic `a70d0d0a` = CPython 3.11; 56 `cpython-311` extension modules inside
+  `libpybundle.so`; qsvg + Multimedia plugins; W-FIX/DIAG markers in the bundled QML; manifest
+  sdk 21 / target 31 / icon / p4a activity; signature ok) and installed on the G1 via adb.
+  First launch after install re-extracts the bundle (~70 s, known one-time-per-install cost).
+  The first screencap caught the box's daydream (`DreamActivity` holding focus) — wake +
+  `svc power stayon` fixed the capture. On-device readout with the diag overlay: `foco:
+  home-cta` (the seed lands on hardware) and injected `DPAD_UP` moved focus to `tab-0` —
+  tab-level navigation works on the real remote path. **New root cause for "no focus
+  visibility": every focus ring binding `activeFocus ? N : 0` lives inside the ring's own
+  Rectangle, where the unqualified `activeFocus` resolves to the ring's property (always
+  false — a non-focusable child) — the rings never rendered on any platform; the 1.5 physical
+  px width was a secondary factor.** Fix: all 34 rings now read `parent.activeFocus` (each
+  ring is a direct child of its focusable control — verified per site); offscreen re-verification
+  shows the white CTA ring and the accent tab ring rendering at 3x/4x zoom crops. The bundle
+  lives inside `libpybundle.so` (gzip of a tar) — verification scripts updated accordingly.
+  armv7a rebuild with the ring fix launched; on-device ring re-check after it.
+  Device screenshot evidence (`build/figma_audit/device-fix-04-videos.png`, old APK): the diag
+  overlay reads `foco: sort-0 · tela: Videos.qml` — focusFirst seed and tab navigation work on
+  hardware — yet **no ring renders around the focused "Recentes" chip**, confirming the binding
+  root cause visually on the G1.
+- **On-device ring verification GREEN + DIAG removal (2026-12-23).** The armv7a rebuild with the
+  `parent.activeFocus` ring fix was statically verified inside the APK (34/34 ring bindings read
+  `parent.activeFocus`, zero bare reads, per-file counts 1/2/4/4/4/2/3/3/11) and installed on the
+  G1. Device captures (`build/figma_audit/ring-device-03-home-now.png`, `-03-cta-zoom.png`,
+  `-04-tab.png`): the white CTA ring renders (4x zoom crop), injected `DPAD_UP` moves focus to
+  `tab-0` and the accent ring renders around the tab while the CTA ring clears — the original
+  "no focus visibility" complaint is closed on hardware. With the cause confirmed, the temporary
+  overlay was removed: every `DIAG(2026-12-22)` block in `ui/tv/*.qml`, the `_Diag` class and its
+  context property in `tvshell.py` (commit `927fbdb`); `objectName` focus anchors kept and relabeled
+  as regression anchors. Hardened `musicStage` against a null `player` during teardown.
+  New regression suite `tests/test_tv_focus_model.py` (12 tests): ring bindings must read a
+  qualified `activeFocus` (bare read = the 2026-12-23 bug class), the 34-ring family locked,
+  `focusFirst()` declared per screen, no DIAG markers left. Suite now **65 passed**; ruff gate
+  scope (`tests/` + `theme.py`) clean; compileall clean. pytest 9.2.0 + ruff installed into the
+  WSL deploy venv to restore the gates (repo `.venv` still absent).
+  Offscreen focus smoke rewritten without `_diag` (`build/spike_focus_smoke.py`): it initially
+  reported "nothing holds focus" — root cause was a traversal bug in the smoke itself (the
+  per-iteration result clobbered the holder it had just recorded), not in the shell; the seed
+  lands on every tab once the collector takes the deepest holder. The smoke is pathologically
+  slow across the 9p mount and tab 6 (Ajustes) is anonymous by design; it is kept as a dev aid —
+  the gates are on-device + pytest. Clean armv7a rebuild (DIAG-free, 97,744,096 bytes) statically
+  verified (zero DIAG markers in QML, `_Diag` gone from `tvshell.pyc`, 34 `parent.activeFocus`
+  rings, `focusFirst` on all six screens, `note28` in the carousel) and verified on-device:
+  rings render with **no overlay** (`build/figma_audit/ring-clean-01-home.png`,
+  `ring-clean-02-tab.png`); copied to `<projects-root>\Refrata4TV-0.1-armeabi-v7a-clean.apk`.
+  Note: the adb daemon had died mid-session and the G1 dropped off the device list —
+  `adb connect 10.0.0.195:5555` restored it. New finding (audit §3): the frozen frames bake in
+  Portuguese design-handoff notes at the canvas bottom; `Home.qml` mirrored a paraphrase of one
+  as a rendered hint line at (80,1010), which reads as stray debug text on the device — removal
+  is an RN-04 supervised decision (recommendation: remove); user decision pending.
+- **RN-04 unlock granted + hint line removed + teardown guards (2026-12-23).** The user approved
+  removing the dev-facing focus hint line from `Home.qml` (the frozen frames' bottom note is a
+  design-handoff annotation, not product copy); a NOTE comment records the deviation and forbids
+  re-adding it. The change rides the next armv7a rebuild or the W-FIX-3 slice (no dedicated
+  rebuild). Offscreen parse check also exposed two shutdown TypeErrors (bindings re-evaluating
+  after context teardown): `TvShell.musicStage` (`player.currentPath`) and `Home.hist`
+  (`settings.history`) — both guarded. Gates re-run: 65 tests green, ruff gate scope clean,
+  compileall clean.
+- **W-FIX-3 startup budget measured + first cut landed (2026-12-23).** New on-device probe
+  (`build/spike_startup_probe.ps1`, dev-only): logcat phase markers (python init / shell setup /
+  last pre-load print) + screencap poll for the first frame. Steady cold start on the G1:
+  **2.62 / 5.21 / 3.94 s** over 3 runs vs RNF-01 ≤3 s — phase split: python init 0.1 s,
+  PySide6 import + shell setup 1.6–3.7 s, QML load + first frame 0.9–2.2 s; the ~70 s first
+  launch is the one-time p4a bundle extraction per install (not a per-start cost). The budget
+  straddles the target on this SoC; attribution recorded in `docs/06-testes.md` (RNF-01 row
+  PARTIAL). First controllable cut: `tvshell._application_class()` — Android now runs on
+  `QGuiApplication`, keeping `QtWidgets` (libQt6Widgets + plugin registration) off the
+  cold-start path; desktop keeps `QApplication` (2026-12-15 finding). Locked by
+  `tests/test_tv_startup.py` (4 tests; suite now 69 green). The Android branch must be
+  re-verified on-device with this slice's rebuild (focus seed, rings, shelf bindings); revert
+  to `QApplication` on Android if it regresses. Unverified lever: QML disk cache (run-as is
+  blocked on the box, `/mnt` ownership) — recorded, not assumed.
+- **W-FIX-3 verified on-device (2026-12-23).** armv7a rebuild (10:54) statically verified (hint
+  line gone from the bundle QML, `_application_class` + `QGuiApplication` present in
+  `tvshell.pyc`, 34 rings, no DIAG) and installed on the G1. Probe re-measured with the new
+  branch: **3.67 / 3.09 / 2.99 s** steady cold start (median 3.09 vs 3.94 on the
+  `QApplication` baseline; shell setup 1.45–1.56 s vs 1.6–3.7 s — the cut removed the
+  QtWidgets load and its variance). The `QGuiApplication` branch is functionally green on
+  hardware: focus seed on the CTA, white ring, `DPAD_UP` → accent tab ring, hint line absent
+  (`ring-wfix3-01-home.png`, `ring-wfix3-02-tab.png`). RNF-01 stays PARTIAL: the residual is
+  native bootstrap + QML compile, not app logic. APK copied to
+  `<projects-root>\Refrata4TV-0.1-armeabi-v7a-clean.apk`.
+- **W-FIX-4a search overlay landed (2026-12-23, commits `1d33800` + `6bc2bca`).** The top-bar
+  lupa is now a 56px focusable button (`top-search`, accent icon + 2px outline while open,
+  reachable by D-pad: last tab RIGHT hands over, lupa LEFT returns, DOWN enters the page);
+  `Search.qml` renders frames 22/23 at frozen geometry (field @(80,140) 1760x64 r32, group
+  headers + 72px rows with thumb/titulo/meta/direita, accent row ring, frame-23 empty state with
+  the 64px accent lupa and centered title/sub). Data: `Library.findByTitle` slot (case/accent
+  folding shared with history; **not** named `search` — `__init__` binds `self.search` to the
+  MediaFilter proxy, so a slot of that name is shadowed and QML calls fail with
+  "'MediaFilter' object is not callable"; locked by `tests/test_library_search.py`).
+  `library.py` no longer hard-imports vlc (optional import + guarded thumbnailer + lazy
+  `FrameRenderer`), so the library scans and searches on devices without libVLC — previously the
+  whole library context was None on the G1. Offscreen smoke (`build/spike_search_smoke.py`,
+  dev-only) is green end to end: field takes focus on open, "zzqxq" shows the frame-23 empty
+  state, a seeded history row shows "Histórico · 1 resultado · Interstellar", Escape closes and
+  re-seeds `home-cta`. Ring-family lock moved 34 → 35 (result-row ring). Suite 71 green; ruff
+  gate scope clean. On-device verification of the overlay rides the next armv7a rebuild; the
+  lupa-reachability fix (`6bc2bca`) may miss that rebuild's pack — static-verify the APK for it
+  and rebuild if absent.
+- **W-FIX-4b Ajustes screen landed (2026-12-23, commit `de38f13`).** `Settings.qml` replicates
+  frames 09–15 at frozen geometry (eyebrow @(80,150), title @(80,186) 56, sub @(80,262), icon
+  pill tabs @(80,306) h72 gap 12, 2-column cards x80/w1150 + x1280/w560 gap 30 r32, row pitch
+  90, controls right edge cardW−70); geometry extracted via Figma `get_metadata` (frames
+  `12:228`, `71:114`, `71:198`, `71:293`, `71:389`, `71:476`, `71:562`) and curated in
+  `build/wfix4b_geometry.json`. **Policy (user-approved 2026-12-23):** rows without a TV backend
+  (Chromecast, codecs, seek, EQ, subtitle style, metadata/cache, telemetry/updates, storage
+  backup) render frozen with a dimmed (opacity 0.4) non-focusable control + helper
+  "Indisponível nesta versão"; wired rows are `settings.resume`, `settings.hwdec` and the accent
+  swatches (`settings.accent`). D-pad model: pills LEFT/RIGHT, DOWN into the left column; rows
+  vertical per column with LEFT/RIGHT column jump (accent row consumes it for swatches); ring
+  family 35 → 37 (pill + row). QML lessons locked by the smoke: `component` declarations need
+  UpperCamelCase names and cannot be used as `Component{}` ids for inline instantiation; a
+  Repeater delegate's attached `modelData` shadows a same-named property (binding loop) — the
+  row/control components take an explicit `row` property; `Item.data` is read-only (renamed the
+  data accessor to `tabData()`). Offscreen smoke `build/spike_settings_smoke.py` green with zero
+  warnings (seed on active pill, inner tab switch, resume toggle flips `settings.resume`,
+  disabled row inert). Suite 71 green; ruff gate scope clean.
+- **Packaging slice landed (2026-12-23, commits `35e9d19` + nav-edge `e2d1dd1`).** The
+  buildozer.spec is regenerated by the deploy tool every run, so packaging fixes go through
+  idempotent artifact patches (`build/patch_p4a_bootstrap.py`, wired into `dev_build.sh`,
+  same precedent as `patch_pyside_deploy.py`): (1) `deploy_lib/android/buildozer.py`
+  include_exts append gains `ttf,json` so the bundled Inter/Fluent fonts and locale json
+  stage into the APK private dir (the `stage_android_src.py` known-gap); (2) the bootstrap
+  back-toast in `PythonActivity.java` is pt-BR ("Pressione novamente para fechar o app",
+  audit §5 BACK·toast); (3) `AndroidManifest.tmpl.xml` gains LEANBACK_LAUNCHER,
+  touchscreen `uses-feature required=false` and the `android.app.banner` meta-data; (4) the
+  320x180 banner (`packaging/android-deploy/banner.png`, generated by `build/make_banner.py`
+  with offscreen Qt — shapes only, no font dependency) is seeded into the bootstrap res and
+  the dists res `drawable-xhdpi/app_banner.png`. Focus edges fixed in the same window:
+  Ajustes pill UP hands focus to the top bar (last tab; lupa one RIGHT away) and the first
+  enabled row UP returns to the active pill — the top bar was unreachable from Ajustes.
+  **Not in the running rebuild's pack** (staged before these edits): the nav-edge rides the
+  next rebuild; everything else (W-FIX-4a/4b, lupa reachability, packaging) is in it.
+  Final armv7a rebuild running; on-device script `build/ondevice_verify_final.ps1`
+  captures: Ajustes skeleton + accent/resume rows + toggle flip, top-bar/lupa rings, search
+  field + frame-23 empty state + re-seed, and the pt-BR toast.
+- **On-device verification harness + two root causes closed (2026-12-23).** First adb
+  verification rounds were invalidated by three device-state factors: (a) the box sleeps
+  between adb sessions (black captures; `settings put global stay_on_while_plugged_in 1` +
+  Wake before every step now mandatory); (b) the tvlauncher task carries a GMS account
+  sign-in flow (box not signed in) that steals the foreground whenever the app leaves —
+  the harness dismisses it with BACK; (c) transient ANR: a launch that lands mid-re-extract
+  blocks the main thread past the 10 s launch window and ActivityManager force-finishes
+  the activity; a retry completes the extraction and launches clean (logcat
+  `python: tvshell: engine unavailable` = bootstrap reached; no ANR on the retry).
+  `build/ondevice_verify_v2.ps1` codifies wake / focus-poll / retry / gate-dismiss; with it
+  the app reached the foreground and rendered.
+  - **W-FIX-4b renders on hardware**: the V2 capture shows the frozen Ajustes design (7
+    icon pills, 2-column cards, accent swatches, toggles, disabled-row helper) and Home
+    with the CTA ring; the lupa is on the top bar.
+  - **Mojibake root cause (fixed, `1204654`)**: `ui/tv/Settings.qml` shipped cp1252
+    double-encoded pt-BR literals (102 sequences — `AparÃªncia`, `ReproduÃ§Ã£o`,
+    `PREFERÃŠNCIAS`, em-dash) written through a broken encoding path; the device rendered
+    the garbling while ASCII strings stayed clean (V2-02 capture). `build/fix_mojibake.py`
+    (dev-only) repairs double-encoded sequences via the cp1252 inverse (2- and 3-char
+    windows), leaving clean UTF-8 untouched; bytes verified clean (`Aparência`,
+    `PREFERÊNCIAS`, `ativo — avcodec-hw any.`); settings smoke green (tab switch, resume
+    toggle wired, disabled row inert) + 71-test suite green.
+  - **Packaging propagation blocked, deferred**: the retargeted patch reaches both
+    bootstrap trees (`pythonforandroid/bootstraps/qt/build` +
+    `build-armeabi-v7a/build/bootstrap_builds/qt`), but the trees gradle compiles are
+    re-assembled every build from a pristine source not yet identified (probes 7-13: no
+    `.git` in the platform checkout, no `pythonforandroid` package in the venv, no
+    templates in deploy_lib). The 18:39 APK carries the fonts/locales (verified in
+    `assets/private.tar`) but NOT the toast/LEANBACK/touchscreen/banner edits. Kept as a
+    separate slice; `banner.png` + `build/make_banner.py` stay committed and ready.
+  - Third armv7a rebuild (mojibake fix + nav-edge `e2d1dd1`) running; after it: static
+    verify (clean bytes in the bundled Settings.qml, fonts, `searchHit`, 37 rings) and an
+    on-device V2 re-run covering clean pt-BR, Ajustes navigation incl. pill-UP→top bar,
+    lupa→search field→frame-23 empty→re-seed, and the BACK toast.
+- **Third rebuild verified + on-device verdicts (2026-12-23).** Static: 0 mojibake
+  markers and clean `Aparência`/`PREFERÊNCIAS` in the bundled Settings.qml; Inter +
+  Fluent ttf and locale json in the private dir; `searchHit` present; 37 rings.
+  On-device (V2 harness, APK installed via `install -r`): **clean pt-BR on hardware**
+  (`PREFERÊNCIAS`, `Reprodução`, `Aparência`, `Português`, `posição`, `©`, `Biblioteca
+  vazia —` em-dash); W-FIX-4b design renders (7 pills, cards, swatches, toggles,
+  disabled-row helper); **focus edges verified** — UP from a pill hands focus to the
+  top bar (accent ring on the last tab), second UP no-ops there, RIGHT lands on the
+  lupa (accent ring); lupa opens the search overlay (field accent ring + IME). Open
+  device gap: with the soft keyboard open, typing a no-match term does not show the
+  frame-23 empty state on hardware (offscreen smoke with the same empty data passes;
+  no QML errors in logcat) — device/IME-specific, tracked as the next debug target.
+  The p4a BACK toast is still English on device (the pt-BR patch does not propagate —
+  deferred packaging slice). Final APK (98,394,971 bytes) copied to
+  `<projects-root>\Refrata4TV-0.1-armeabi-v7a-clean.apk`.

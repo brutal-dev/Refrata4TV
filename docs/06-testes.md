@@ -86,7 +86,7 @@ Environment: Windows, uv-managed Python 3.12.16, PySide6 6.8.1, pytest 9.2.0, ru
 
 | RNF | Value | Test case | Result |
 |---|---|---|---|
-| RNF-01 cold start | ≤3 s (AVD + physical) | M-16 | deferred (needs build) |
+| RNF-01 cold start | ≤3 s (AVD + physical) | M-16 | **PARTIAL on physical (2026-12-23)**: steady cold start on the G1 = 2.62 / 5.21 / 3.94 s (3 runs, `build/spike_startup_probe.ps1`); phases: python init 0.1 s, PySide6 import + shell setup 1.6–3.7 s, QML load + first frame 0.9–2.2 s; first launch after install adds a one-time p4a bundle extraction (~70 s, per install, not per start). Budget straddles the 3 s target on this SoC; AVD reference not measured. Attribution + follow-ups in `docs/STATUS.md` |
 | RNF-02 focus latency | ≤16 ms | M-16 | deferred |
 | RNF-03 playback perf | 1080p HW decode; AV1 default; CPU announced | M-07 | deferred |
 | RNF-04 10-foot readability | ≥24px type; ≥5% overscan margin | frozen design (baseline v13, view-only RN-04); M-14 | PASS (repo: baseline frozen) · M-14 deferred |

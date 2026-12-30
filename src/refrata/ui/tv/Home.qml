@@ -24,7 +24,8 @@ Item {
 
     // S2: real data — the history shelf drives hero + row; empty library shows the
     // empty state (frame 20 intent) instead of mock cards.
-    readonly property var hist: settings.history
+    // Guard: bindings re-evaluate during teardown, after the context property is gone.
+    readonly property var hist: (settings && settings.history) ? settings.history : []
     readonly property var heroRow: hist.length > 0 ? hist[0] : null
 
     function fmt(ms) {
@@ -102,7 +103,7 @@ Item {
             color: theme.textDim; font.pixelSize: 20
         }
         Rectangle { anchors.fill: parent; anchors.margins: -6; radius: 16; color: "transparent"
-                    border.width: activeFocus ? 3 : 0; border.color: theme.accent }
+                    border.width: parent.activeFocus ? 6 : 0; border.color: theme.accent }
     }
 
     // ---- hero (23:207 @(80,140) 1760x400) ----
@@ -158,15 +159,12 @@ Item {
             radius: 28
             color: theme.accent
             focus: true
-            objectName: "home-cta"   // DIAG(2026-12-22): focus identity
-            onActiveFocusChanged:
-                if (typeof diag !== "undefined")
-                    diag.noteFocus(activeFocus ? objectName : "");
+            objectName: "home-cta"   // focus identity (regression anchor)
             scale: activeFocus ? 1.05 : 1.0
             Behavior on scale { NumberAnimation { duration: 90 } }
             Image { x: 24; y: 18; width: 20; height: 20; source: "assets/play.svg" }
             Text { x: 54; y: 17; text: "Continuar"; color: theme.onAccent; font.pixelSize: 18; font.weight: Font.DemiBold }
-            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: activeFocus ? 3 : 0; border.color: theme.text }
+            Rectangle { anchors.fill: parent; radius: 28; color: "transparent"; border.width: parent.activeFocus ? 6 : 0; border.color: theme.text }
             Keys.onDownPressed: {
                 // Empty state has no shelf item (frame 20 intent): keep focus on the
                 // CTA instead of throwing TypeError on itemAt(0) === null.
@@ -197,10 +195,7 @@ Item {
                 id: shelfRep
                 model: root.hist
                 delegate: MediaCard {
-                    objectName: "card-" + index   // DIAG(2026-12-22): focus identity
-                    onActiveFocusChanged:
-                        if (typeof diag !== "undefined")
-                            diag.noteFocus(activeFocus ? objectName : "");
+                    objectName: "card-" + index   // focus identity (regression anchor)
                     title: modelData.title
                     meta: {
                         var i = (typeof library !== "undefined" && library) ? library.info(modelData.path) : {}
@@ -226,10 +221,8 @@ Item {
         font.pixelSize: 20
     }
 
-    // ---- hint (23:272 @(80,1010) h19 -> 16px) ----
-    Text {
-        x: 80; y: 1010
-        text: "Foco inicial da tela: CTA do hero (anel accent + glow). D-pad desce para a prateleira."
-        color: theme.textDim; font.pixelSize: 16
-    }
+    // NOTE (2026-12-23, RN-04 supervised unlock): the frozen frames bake a Portuguese
+    // design-handoff note at the canvas bottom; a paraphrase of it used to render here at
+    // (80,1010) and read as stray debug text on the device. Removed with user approval —
+    // design annotations are not product copy. Do not re-add.
 }

@@ -24,26 +24,6 @@ Controls.ApplicationWindow {
     readonly property var tabs: ["Início", "Vídeos", "Músicas", "A seguir", "Histórico", "Streams", "Ajustes"]
     property int tab: 0
 
-    // DIAG(2026-12-22): temporary navigation diagnostics for the G1 report (arrows dead,
-    // no focus ring; BACK works). Single switch + counters. Qt Quick ignores key events
-    // entirely when no item holds activeFocus, so the overlay reports activation, the
-    // seed chain, who holds focus and which keys reach QML. Remove every block marked
-    // DIAG(2026-12-22) (this file + Home.qml + tvshell.py _Diag) once confirmed.
-    readonly property bool diagnostics: true
-    property int diagActivations: 0
-
-    // DIAG(2026-12-22): human-readable Qt key names for the overlay.
-    function diagKeyName(k) {
-        if (k === Qt.Key_Up) return "CIMA";
-        if (k === Qt.Key_Down) return "BAIXO";
-        if (k === Qt.Key_Left) return "ESQ";
-        if (k === Qt.Key_Right) return "DIR";
-        if (k === Qt.Key_Return || k === Qt.Key_Enter) return "OK";
-        if (k === Qt.Key_Escape) return "ESC";
-        if (typeof Qt.Key_Back !== "undefined" && k === Qt.Key_Back) return "BACK";
-        return "OUTRA";
-    }
-
     // Density-resistant canvas: the frozen 1920x1080 frame scales to the logical screen.
     // Desktop (density 1) -> scale 1:1, frozen geometry and fidelity captures unchanged.
     readonly property real canvasScale: Math.min(win.width / 1920, win.height / 1080)
@@ -56,10 +36,23 @@ Controls.ApplicationWindow {
         else win.tab = 0;
     }
 
+    // ---- search overlay (W-FIX-4a, frames 22/23): above the screens, under the top bar ----
+    property bool searchOpen: false
+    function openSearch() { win.searchOpen = true; }
+    function closeSearch() {
+        win.searchOpen = false;   // the Loader unmounts Search.qml (query resets)
+        Qt.callLater(function () { win.focusScreen(); });   // re-seed the screen under it
+    }
+    function focusSearch() {
+        var it = searchLoader.item;
+        if (it && it.focusFirst !== undefined) it.focusFirst();
+    }
+
     // ---- player (S3): overlay over the screens; Back closes it first, then leaves ----
     property bool playerOpen: false
     function esc() {
         if (win.playerOpen) win.closePlayer();
+        else if (win.searchOpen) win.closeSearch();
         else win.leave();
     }
     function openPlayer(idx) {
@@ -88,18 +81,41 @@ Controls.ApplicationWindow {
     // Down from the tab row: give focus to the loaded screen. Screens that want a
     // specific entry point declare `function focusFirst()` (W2 focus model).
     function focusScreen() {
-        if (typeof diag !== "undefined") diag.noteSeed();   // DIAG(2026-12-22)
         var it = screenLoader.item;
-        if (it && it.focusFirst !== undefined) it.focusFirst();
-        else if (it) it.forceActiveFocus();
+        if (!it) return;
+        if (it.focusFirst !== undefined) {
+            it.focusFirst();
+        } else {
+            // W-FIX-1 (2026-12-22, G1 on-device): a screen without a declared entry point gets
+            // its first focusable descendant (declaration order) — never the screen root: an
+            // inert root swallows the arrows and shows no ring (observed on-device: focus fell
+            // to the root and in-page navigation was dead).
+            var f = firstFocusable(it);
+            if (f) f.forceActiveFocus();
+        }
     }
+
+    function firstFocusable(it) {
+        if (!it) return null;
+        if (it.focus && it.visible && it.enabled && it.width > 0 && it.height > 0) return it;
+        for (var i = 0; i < it.children.length; i++) {
+            var f = firstFocusable(it.children[i]);
+            if (f) return f;
+        }
+        return null;
+    }
+
     // W2: initial focus always visible. On Android the window activation may run after
     // component completion, so the focus chain is never seeded (observed 2026-12-17/18:
     // no item held activeFocus, every arrow key dead). Re-seed on every activation.
     onActiveChanged: {
-        win.diagActivations++;   // DIAG(2026-12-22)
         if (win.active && !win.playerOpen)
-            Qt.callLater(function () { win.focusScreen(); });
+            Qt.callLater(function () {
+                // With the search open the screen under the overlay must NOT take focus
+                // (its ring would be invisible and the keys would land hidden).
+                if (win.searchOpen) win.focusSearch();
+                else win.focusScreen();
+            });
     }
 
     // The screen canvas IS the design frame: screens place content at canvas coordinates and the
@@ -116,20 +132,14 @@ Controls.ApplicationWindow {
         // Escape bubbles up from the focused screen item (the screen Loader no longer
         // owns focus, so its own Escape handler moved here).
         Keys.onEscapePressed: win.esc()
-        // DIAG(2026-12-22): catch-all — key events propagate up the parent chain to the
-        // canvas (the window contentItem's child), so this fires for every key that
-        // reaches QML while some item holds activeFocus. Qt ignores keys entirely when
-        // nothing is focused, so a rising counter here proves delivery.
-        Keys.onPressed:
-            if (typeof diag !== "undefined")
-                diag.noteKey(win.diagKeyName(event.key) + " (" + event.key + ")");
 
         Item {
             anchors.fill: parent
 
         // ---- Top bar (replaces the desktop Sidebar; design frames 02–08) ----
+        // z 3: stays visible above the search overlay (frames 22/23 keep the top bar).
         Rectangle {
-            z: 2
+            z: 3
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
@@ -171,10 +181,7 @@ Controls.ApplicationWindow {
                         radius: 12
                         color: "transparent"
                         focus: true
-                        objectName: "tab-" + index   // DIAG(2026-12-22): focus identity
-                        onActiveFocusChanged:
-                            if (typeof diag !== "undefined")
-                                diag.noteFocus(activeFocus ? objectName : "");
+                        objectName: "tab-" + index   // focus identity (regression anchor)
                         scale: activeFocus ? 1.03 : 1.0
                         Behavior on scale { NumberAnimation { duration: 90 } }
 
@@ -201,13 +208,15 @@ Controls.ApplicationWindow {
                             anchors.fill: parent
                             radius: 12
                             color: "transparent"
-                            border.width: activeFocus ? 3 : 0
+                            border.width: parent.activeFocus ? 6 : 0
                             border.color: theme.accent
                         }
 
                         Keys.onLeftPressed: if (index > 0) tabRep.itemAt(index - 1).forceActiveFocus()
-                        Keys.onRightPressed: if (index < win.tabs.length - 1) tabRep.itemAt(index + 1).forceActiveFocus()
-                        Keys.onDownPressed: win.focusScreen()
+                        Keys.onRightPressed:
+                            if (index < win.tabs.length - 1) tabRep.itemAt(index + 1).forceActiveFocus()
+                            else searchHit.forceActiveFocus()   // last tab hands over to the lupa
+                        Keys.onDownPressed: if (win.searchOpen) win.focusSearch(); else win.focusScreen()
                         Keys.onReturnPressed: win.tab = index
                         Keys.onEnterPressed: win.tab = index
                         Keys.onEscapePressed: win.esc()
@@ -215,13 +224,36 @@ Controls.ApplicationWindow {
                 }
             }
 
-            // search affordance (frame 22/23 live in S4; icon only here) — the frame's vector
-            Image {
-                anchors.right: parent.right
-                anchors.rightMargin: 108   // design: 32x32 icon at x=1780
-                anchors.verticalCenter: parent.verticalCenter
-                width: 32; height: 32
-                source: "assets/search.svg"
+            // Search button (frozen 150:376 lupa-hit-56 @(1768,20) 56x56 + icon 32 @(1780,32)).
+            // OK opens the search overlay (W-FIX-4a); accent icon + outline while open
+            // (census: "lupa da top bar em estado ativo (outline Brasa)").
+            Rectangle {
+                id: searchHit
+                x: 1768; y: 20
+                width: 56; height: 56
+                radius: 28
+                color: "transparent"
+                focus: true
+                objectName: "top-search"   // focus identity (regression anchor)
+                Image {
+                    anchors.centerIn: parent
+                    width: 32; height: 32
+                    source: win.searchOpen ? "assets/search-accent.svg" : "assets/search.svg"
+                }
+                Rectangle {   // focus ring (W-FIX-2 family); 2px accent outline while open
+                    anchors.fill: parent
+                    radius: 28
+                    color: "transparent"
+                    border.width: parent.activeFocus ? 6 : (win.searchOpen ? 2 : 0)
+                    border.color: theme.accent
+                }
+                // Reachable from the last tab (RIGHT) and back to it (LEFT); DOWN
+                // enters the page under the overlay (or the field while open).
+                Keys.onLeftPressed: tabRep.itemAt(win.tabs.length - 1).forceActiveFocus()
+                Keys.onRightPressed: if (win.searchOpen) win.focusSearch(); else win.focusScreen()
+                Keys.onDownPressed: if (win.searchOpen) win.focusSearch(); else win.focusScreen()
+                Keys.onReturnPressed: win.openSearch()
+                Keys.onEnterPressed: win.openSearch()
             }
         }
 
@@ -245,6 +277,32 @@ Controls.ApplicationWindow {
                     item.playListRequested.connect(function (paths, i) { win.playList(paths, i) });
                 if (item.tabsFocusRequested !== undefined)
                     item.tabsFocusRequested.connect(function () { tabRep.itemAt(0).forceActiveFocus() });
+                // W-FIX-4b: Ajustes pills UP -> top bar (last tab), so the bar (and the
+                // lupa after RIGHT) stays reachable from the settings screen.
+                if (item.topBarFocusRequested !== undefined)
+                    item.topBarFocusRequested.connect(function () {
+                        tabRep.itemAt(win.tabs.length - 1).forceActiveFocus();
+                    });
+                // W-FIX-1 (2026-12-22): seed focus as soon as a screen loads — the old chain
+                // only re-seeded on window activation, so a tab switch left the new screen
+                // unfocused (on-device: focus null inside the page).
+                Qt.callLater(function () { win.focusScreen(); });
+            }
+        }
+
+        // ---- Search overlay (W-FIX-4a, frames 22/23): above the screens, under the top bar ----
+        Loader {
+            id: searchLoader
+            anchors.fill: parent
+            z: 2
+            active: win.searchOpen
+            source: win.searchOpen ? "Search.qml" : ""
+            onLoaded: {
+                if (!item) return;
+                if (item.playRequested !== undefined)
+                    item.playRequested.connect(function (p) { win.playPath(p) });
+                if (item.closeRequested !== undefined)
+                    item.closeRequested.connect(win.closeSearch);
             }
         }
     }
@@ -258,6 +316,9 @@ Controls.ApplicationWindow {
                                       ".wma", ".alac", ".aiff", ".ape", ".mka", ".mid", ".midi",
                                       ".amr", ".ac3", ".dts"]
     readonly property bool musicStage: {
+        // Guard: the binding can re-evaluate during teardown, after the context
+        // property is gone (observed offscreen at shutdown: "isAudio of null").
+        if (!player) return false;
         if (player.isAudio) return true;
         var p = (player.currentPath || "").toLowerCase();
         return audioExts.some(function (e) { return p.endsWith(e); });
@@ -311,61 +372,5 @@ Controls.ApplicationWindow {
         }
     }
 
-    // ---- DIAG(2026-12-22): temporary on-screen diagnostics (G1 navigation investigation).
-    // Remove this panel + diagReseed + every DIAG(2026-12-22) block once the cause is
-    // confirmed. Font 24 canvas units so it stays readable after canvasScale on TV densities.
-    Rectangle {
-        visible: win.diagnostics
-        z: 100
-        x: 80
-        y: 872
-        width: 980
-        height: 192
-        radius: 12
-        color: Qt.rgba(0, 0, 0, 0.85)
-        border.width: 1
-        border.color: theme.accent
-        Column {
-            anchors.centerIn: parent
-            spacing: 5
-            Text { text: "DIAG navegação — build temporário (2026-12-22)"; color: theme.accent; font.pixelSize: 24; font.weight: Font.Bold; font.family: theme.tvTextFont }
-            Text {
-                text: "ativa: " + win.active + "   ativações: " + win.diagActivations
-                      + "   seed: " + ((typeof diag !== "undefined") ? diag.seedCount : 0)
-                color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
-            }
-            Text {
-                text: "foco: " + ((typeof diag !== "undefined" && diag.hasFocus) ? diag.focusNote : "null")
-                      + "   tela: " + screenLoader.source
-                color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
-            }
-            Text {
-                text: "teclas: " + ((typeof diag !== "undefined") ? diag.keyCount : 0)
-                      + "   última: " + ((typeof diag !== "undefined") ? diag.lastKey : "-")
-                color: theme.text; font.pixelSize: 24; font.family: theme.tvTextFont
-            }
-            Text {
-                text: "janela: " + win.width + "x" + win.height
-                      + "   escala: " + win.canvasScale.toFixed(2)
-                      + "   qt: " + Qt.platform.os
-                color: theme.textDim; font.pixelSize: 24; font.family: theme.tvTextFont
-            }
-        }
-    }
-
-    // DIAG(2026-12-22): experiment — re-seed focus every 400ms while nothing holds it.
-    // If the ring appears and the keys counter rises, the seed mechanism works and the
-    // original chain's timing/activation was the failure; if seed grows while foco stays
-    // "null", forceActiveFocus never lands on this device. Also the candidate fix direction.
-    Timer {
-        id: diagReseed
-        interval: 400
-        repeat: true
-        running: win.diagnostics && !win.playerOpen
-        onTriggered: {
-            if (win.active && typeof diag !== "undefined" && !diag.hasFocus)
-                win.focusScreen();
-        }
-    }
     }
 }

@@ -154,73 +154,6 @@ class _StubPlayer(QObject):
     def addSink(self, sink): pass
 
 
-class _Diag(QObject):
-    """TEMPORARY on-device diagnostics (2026-12-22 G1 navigation investigation).
-
-    The G1 report: D-pad arrows do not navigate and no focus ring is visible,
-    while BACK works (the p4a qt-bootstrap activity double-back toast proves
-    Android delivers keys). Qt Quick ignores key events entirely when no item
-    holds activeFocus (QQuickDeliveryAgent::deliverKeyEvent), so the overlay in
-    TvShell.qml reports: window activation, the focus-seed chain, who holds
-    focus, and which keys reach QML while something is focused.
-
-    Remove this class, its context property and every block marked
-    DIAG(2026-12-22) (TvShell.qml, Home.qml) once the cause is confirmed."""
-
-    keyChanged = Signal()
-    focusChanged = Signal()
-    stateChanged = Signal()
-
-    def __init__(self):
-        super().__init__()
-        self._keys = 0
-        self._last_key = "-"
-        self._focus = "-"
-        self._has_focus = False
-        self._seeds = 0
-
-    @Property(int, notify=keyChanged)
-    def keyCount(self):
-        return self._keys
-
-    @Property(str, notify=keyChanged)
-    def lastKey(self):
-        return self._last_key
-
-    @Property(str, notify=focusChanged)
-    def focusNote(self):
-        return self._focus
-
-    @Property(bool, notify=focusChanged)
-    def hasFocus(self):
-        return self._has_focus
-
-    @Property(int, notify=stateChanged)
-    def seedCount(self):
-        return self._seeds
-
-    @Slot(str)
-    def noteKey(self, label):
-        self._keys += 1
-        self._last_key = str(label)
-        self.keyChanged.emit()
-
-    @Slot(str)
-    def noteFocus(self, who):
-        # "" means "this item lost focus"; the last non-empty note wins.
-        if who:
-            self._focus = str(who)
-            self._has_focus = True
-        else:
-            self._has_focus = False
-        self.focusChanged.emit()
-
-    @Slot()
-    def noteSeed(self):
-        self._seeds += 1
-        self.stateChanged.emit()
-
-
 class _TvCtl(QObject):
     """Dev control hook (REFRATA_TV_CONTROL=1): lets tools/fidelity.py drive the shell
     (switch tabs, open/close the player) from Python while ffmpeg captures the window.
@@ -257,6 +190,26 @@ def _demo_media() -> list[str]:
     return sorted(os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(DEMO_EXT))
 
 
+def _application_class():
+    """Qt application class for the platform (W-FIX-3 startup budget, 2026-12-23).
+
+    Android runs on ``QGuiApplication``: widgets are not needed there and importing
+    ``QtWidgets`` puts ``libQt6Widgets`` + its plugin registration on the cold-start
+    path (measured steady cold start straddles RNF-01's 3 s; see docs/06-testes.md).
+    Desktop keeps ``QApplication`` — the 2026-12-15 harness finding: with a bare
+    ``QGuiApplication`` the QML context properties evaluated null at binding time.
+    The Android branch is verified on-device with the W-FIX-3 rebuild (focus seed,
+    rings, shelf bindings); revert to ``QApplication`` on Android if it regresses.
+    """
+    if os.environ.get("ANDROID_ROOT") or os.environ.get("ANDROID_ARGUMENT") or os.environ.get("ANDROID_DATA"):
+        from PySide6.QtGui import QGuiApplication
+
+        return QGuiApplication
+    from PySide6.QtWidgets import QApplication
+
+    return QApplication
+
+
 def build(argv=None):
     """Bootstrap the harness (app, settings, theme, player, QML engine, root window).
     Shared by run() and by tools/fidelity.py so both drive the exact same shell."""
@@ -267,7 +220,6 @@ def build(argv=None):
 
     from PySide6.QtCore import QUrl
     from PySide6.QtQml import QQmlApplicationEngine
-    from PySide6.QtWidgets import QApplication
 
     from . import vlcpath
     from .settings import Settings
@@ -275,9 +227,10 @@ def build(argv=None):
 
     vlcpath.configure()   # point python-vlc at a libVLC before anything imports it
 
-    # QApplication (widgets), matching __main__: with a bare QGuiApplication the QML
-    # context properties evaluate null at binding time (verified 2026-12-15).
-    app = QApplication.instance() or QApplication(argv or sys.argv)
+    # App class per platform (W-FIX-3): QGuiApplication on Android (widgets not needed,
+    # QtWidgets off the cold-start path), QApplication on desktop (2026-12-15 finding).
+    app_cls = _application_class()
+    app = app_cls.instance() or app_cls(argv or sys.argv)
     settings = Settings()
     theme = Theme(settings)
 
@@ -335,14 +288,6 @@ def build(argv=None):
         print(f"tvshell: library unavailable ({exc})", file=sys.stderr)
         ctx.setContextProperty("library", None)
     ctx.setContextProperty("titleSuffix", os.environ.get("REFRATA_TV_TITLE_SUFFIX", ""))
-    # DIAG(2026-12-22): temporary on-device diagnostics object (see _Diag). Remove with the
-    # marked blocks in ui/tv/TvShell.qml + ui/tv/Home.qml once the navigation cause is confirmed.
-    # The context holds the property, not a Python reference (same contract as settings/theme):
-    # a temporary here would be GC'd right after this call and every diag.* binding would see
-    # null. Keep it alive on the engine object, which every caller of build() holds.
-    diag = _Diag()
-    ctx.setContextProperty("diag", diag)
-    engine._diag = diag   # keep-alive anchor (DIAG)
     engine.load(QUrl.fromLocalFile(str(vlcpath.ui_dir() / "tv" / "TvShell.qml")))
     if not engine.rootObjects():
         print("tvshell: failed to load ui/tv/TvShell.qml", file=sys.stderr)
